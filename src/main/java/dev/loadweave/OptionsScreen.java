@@ -21,7 +21,7 @@ public final class OptionsScreen extends Screen {
     private record Page(String key, List<Feature> features) {}
 
     private static final List<Page> PAGES = List.of(
-        new Page("play", List.of(Feature.SIDEBAR, Feature.AMBIENT, Feature.PACING, Feature.RELOAD_FIX, Feature.SKY_FIX)),
+        new Page("play", List.of(Feature.MESHES, Feature.SIDEBAR, Feature.AMBIENT, Feature.PACING, Feature.RELOAD_FIX, Feature.SKY_FIX)),
         new Page("loading", List.of(Feature.LOADING_PAGES, Feature.SMOOTH, Feature.TRANSITIONS, Feature.BACKGROUND, Feature.FAST_LANGUAGE)),
         new Page("resources", List.of(Feature.ZIP, Feature.FONTS, Feature.TRANSLATIONS, Feature.ATLAS, Feature.SHAPES, Feature.REPORT))
     );

@@ -1,6 +1,7 @@
 package dev.loadweave;
 
 public enum Feature {
+    MESHES("entityMeshes", true),
     SIDEBAR("sidebarText", true),
     AMBIENT("ambientEffects", true),
     PACING("steadyFrames", true),

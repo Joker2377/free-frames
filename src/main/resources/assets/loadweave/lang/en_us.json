@@ -19,6 +19,8 @@
   "loadweave.on": "On",
   "loadweave.off": "Off",
   "loadweave.unavailable": "Unavailable",
+  "loadweave.entityMeshes": "Entity meshes",
+  "loadweave.entityMeshes.hint": "Keeps player, mob, armor and item shapes on the graphics card, so the CPU sends only their pose each frame.",
   "loadweave.sidebarText": "Scoreboard text",
   "loadweave.sidebarText.hint": "Reuse visual order and widths for unchanged literal lines. Names, styles and scores are checked every frame.",
   "loadweave.ambientEffects": "Ambient block checks",

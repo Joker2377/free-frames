@@ -19,6 +19,8 @@
   "loadweave.on": "開",
   "loadweave.off": "關",
   "loadweave.unavailable": "無法使用",
+  "loadweave.entityMeshes": "實體網格",
+  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲與物品的形狀留在顯示卡，每幀只由 CPU 送出姿勢。",
   "loadweave.sidebarText": "快取計分板文字",
   "loadweave.sidebarText.hint": "重用未變動的側欄純文字順序與字寬。每幀仍會檢查名稱、樣式和分數。",
   "loadweave.ambientEffects": "略過無效的環境檢查",

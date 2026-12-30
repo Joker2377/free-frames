@@ -11,7 +11,10 @@ public record Compatibility(Set<String> mods, boolean game262, int processors, S
     private static final List<String> RELOAD_SCREENS = List.of("rrls", "fastpackload", "forcecloseworldloadingscreen", "quick-pack");
     private static final List<String> LANGUAGE_SWITCHES = List.of("languagereload", "language-reload");
 
+    private static final List<String> MODEL_SHAPES = List.of("entity_model_features", "bendy-lib", "bendable_cuboids", "skinlayers3d");
+
     private static final Map<Feature, List<List<String>>> SAME_JOB = Map.ofEntries(
+        Map.entry(Feature.MESHES, List.of(MODEL_SHAPES)),
         Map.entry(Feature.SHAPES, List.of(List.of("modernfix"))),
         Map.entry(Feature.ATLAS, List.of(List.of("modernfix"))),
         Map.entry(Feature.REPORT, List.of(List.of("modernfix", "polydium"))),
@@ -46,7 +49,7 @@ public record Compatibility(Set<String> mods, boolean game262, int processors, S
         }
         return switch (feature) {
             case REPORT -> processors < DevicePolicy.REPORT_PROCESSORS ? "cpu" : null;
-            case RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
+            case MESHES, RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
             case PACING -> !game262 ? "version" : !os.startsWith("Windows") ? "device"
                 : processors < DevicePolicy.PACING_PROCESSORS ? "cpu" : null;
             default -> null;

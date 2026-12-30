@@ -19,6 +19,8 @@
   "loadweave.on": "开",
   "loadweave.off": "关",
   "loadweave.unavailable": "不可用",
+  "loadweave.entityMeshes": "实体网格",
+  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲与物品的形状留在显卡，每帧只由 CPU 送出姿势。",
   "loadweave.sidebarText": "缓存计分板文字",
   "loadweave.sidebarText.hint": "复用未变化的侧栏纯文本顺序和字宽。每帧仍检查名称、样式和分数。",
   "loadweave.ambientEffects": "跳过无效的环境检查",

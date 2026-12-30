@@ -14,7 +14,7 @@ public final class Probe {
     static void dump(String s){ synchronized(H){ H.entrySet().stream().sorted((a,b)->Double.compare(b.getValue()[1],a.getValue()[1])).limit(7).forEach(e->System.out.printf("PROBE stall %s n=%.0f total=%.0fms max=%.1f  %s%n",s,e.getValue()[0],e.getValue()[1],e.getValue()[2],e.getKey())); H.clear(); } }
     public static void frame(Minecraft mc) throws Exception {
         long now=System.nanoTime(); if(rt==null) sampler(); fs=now; rec=phase==1||phase==3||phase==7; boolean tk=ticked; long tn=tickNs; ticked=false; tickNs=0;
-        if(phase==9) return; if(switching){ Switch.frame(mc); return; }
+        if(phase==9) return; if(Picture.active){ Picture.frame(mc); return; } if(switching){ Switch.frame(mc); return; }
         if(mc.player==null||mc.level==null||mc.getSingleplayerServer()==null||mc.gui.overlay()!=null) return;
         if (phase < 0 && (!mc.player.connection.hasClientLoaded() || mc.gui.screen() != null)) return;
         if(phase<0){ phase=0; t0=now; file(mc,"base.txt"); System.out.println("PROBE start"); }
@@ -25,7 +25,7 @@ public final class Probe {
         last=now;
         if(phase==0&&el>12){ if(Boolean.getBoolean("probe.switch")) switching=true; else if(FIGHT){ go(2,now); file(mc,SCENE); } else go(1,now); }
         else if(phase==1&&el>10){ report("terrain"); if(Boolean.getBoolean("probe.quick")){ System.out.println("PROBE done"); phase=9; mc.stop(); return; } go(2,now); file(mc,SCENE); }
-        else if(phase==2&&el>8){ particles(mc); System.out.println("PROBE entities="+mc.level.getEntityCount()+" particles="+mc.particleEngine.countParticles());
+        else if(phase==2&&el>8){ if(Boolean.getBoolean("probe.picture")){ Picture.active=true; return; } particles(mc); System.out.println("PROBE entities="+mc.level.getEntityCount()+" particles="+mc.particleEngine.countParticles());
             if(Boolean.getBoolean("probe.shot")&&!shot){ shot=true; net.minecraft.client.Screenshot.grab(mc.gameDirectory,"pvp.png",mc.gameRenderer.mainRenderTarget(),1,c->{}); t0=now-7_000_000_000L; return; } go(3,now); }
         else if(phase==3&&el>SECONDS){ report("pvp"); if(FIGHT){ System.out.println("PROBE done"); phase=9; mc.stop(); return; } go(4,now); file(mc,"fly.txt"); }
     }
