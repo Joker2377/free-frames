@@ -78,18 +78,18 @@ public final class PackCheck {
             }
             if (stage == Stage.SETTINGS) {
                 if (++timer == 6) screenshot(client, "settings");
-                if (timer == 10) press(client, "畫面切換");
+                if (timer == 10) press(client, text("loading"));
                 if (timer == 14) screenshot(client, "transitions");
-                if (timer == 20) press(client, "資源載入");
+                if (timer == 20) press(client, text("resources"));
                 if (timer == 25) screenshot(client, "resources");
                 if (timer < 31) return;
-                press(client, "背景解析翻譯");
+                press(client, text(Feature.TRANSLATIONS.key));
                 check(Feature.TRANSLATIONS.active(), "unsaved edit leaked");
                 press(client, net.minecraft.network.chat.CommonComponents.GUI_CANCEL.getString());
                 check(Feature.TRANSLATIONS.active(), "cancel committed edit");
                 client.gui.setScreen(new OptionsScreen(client.gui.screen()));
-                press(client, "資源載入");
-                press(client, "背景解析翻譯");
+                press(client, text("resources"));
+                press(client, text(Feature.TRANSLATIONS.key));
                 press(client, net.minecraft.network.chat.CommonComponents.GUI_DONE.getString());
                 check(!Feature.TRANSLATIONS.active(), "translation toggle did not change");
                 check(client.gui.screen() instanceof TitleScreen, "lost parent screen");
@@ -260,6 +260,10 @@ public final class PackCheck {
         press(client, "全部關閉");
         press(client, done);
         check(Feature.TRANSLATIONS.active(), "not switched on again");
+    }
+
+    private static String text(String key) {
+        return net.minecraft.network.chat.Component.translatable("loadweave." + key).getString();
     }
 
     private static void press(Minecraft client, String prefix) {

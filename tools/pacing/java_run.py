@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from environment import META, PLAYER_PROFILE, Game, jdk, write_args
 
 WORK = ROOT / ".work/pacing"
-LONGEST_RUN = 150
+LONGEST_RUN = 240
 OWN_CONFIGS = ("noloadingscreen.json", "loadweave.json")
 FIXED_OPTIONS = {
     "fullscreen": "false",
