@@ -17,5 +17,5 @@
     "java": ">=25",
     "fabric-api": "*"
   },
-  "suggests": {"modmenu": "*", "polydium": "*"}
+  "suggests": {"modmenu": "*", "sodium": "*", "polydium": "*", "ixeris": "*"}
 }

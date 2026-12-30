@@ -4,6 +4,7 @@ import dev.loadweave.Area;
 import dev.loadweave.Feature;
 import dev.loadweave.Log;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -29,6 +30,17 @@ public final class EntityMeshes {
     private static boolean shaderPack = ShaderPacks.inUse();
     private static boolean level;
     private static MeshFrame frame;
+
+    private static final ClassValue<Boolean> DRAWS_ITSELF = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            try {
+                return Arrays.stream(type.getMethods()).anyMatch(method -> method.getName().equals("renderToBuffer") && method.getDeclaringClass() != Model.class);
+            } catch (LinkageError unknown) {
+                return true;
+            }
+        }
+    };
 
     private EntityMeshes() {}
 
@@ -98,7 +110,7 @@ public final class EntityMeshes {
         try {
             var model = submit.model();
             var mesh = mesh(model.root());
-            if (mesh == null) return false;
+            if (mesh == null || DRAWS_ITSELF.get(model.getClass())) return false;
             var pose = submit.pose().pose();
             int bones = frame.poses.get(model, submit.state(), pose);
             if (bones == PoseCache.MISSING) {
