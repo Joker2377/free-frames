@@ -19,7 +19,7 @@ public enum Area {
         touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer", "getVertexBuilder")),
     MODEL_MESHES(Models.TRUSTED_FOR_MOBS, Models.PLACES),
     PLAYER_MESHES(Models.TRUSTED, Models.PLACES),
-    SIDEBAR(Set.of(),
+    SIDEBAR(Set.of("polydium"),
         changed("net.minecraft.client.gui.Font", "width"),
         changed("net.minecraft.network.chat.MutableComponent", "getVisualOrderText")),
     AMBIENT(Set.of("lithium", "polydium", "flashback", "waterdripsound"),

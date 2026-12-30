@@ -235,6 +235,7 @@
   {"mod": "skinlayers3d", "project": "3dskinlayers", "read": "source", "reason": "立體外層只加在 PlayerModel 與 SkullModel 的部件，那些模型歸 PLAYER_MESHES", "areas": {"MODEL_MESHES": ["c431a03733aae9de"]}},
   {"mod": "overflowanimations", "project": "animations", "read": "source", "reason": "只改變 PlayerCapeModel 的角度，那個模型歸 PLAYER_MESHES", "areas": {"MODEL_MESHES": ["9686ed4f9a7f6345"]}},
   {"mod": "lithium", "project": "lithium", "read": "source", "reason": "只快取流體與方塊的查詢，結果相同", "areas": {"AMBIENT": ["054d84069481a856", "659b558c35ea60d1"]}},
+  {"mod": "polydium", "project": "polydium", "read": "bytecode", "reason": "只快取文字寬度，數值相同", "areas": {"SIDEBAR": ["a7b910d5184e3963"]}},
   {"mod": "polydium", "project": "polydium", "read": "bytecode", "reason": "只快取查詢，結果相同", "areas": {"AMBIENT": ["203fd5ace8eca5fa", "cd61175b65651a74"]}},
   {"mod": "flashback", "project": "flashback", "read": "bytecode", "reason": "只在匯出影片時重設亂數", "areas": {"AMBIENT": ["5d50d02f12b50dc2"]}},
   {"mod": "waterdripsound", "project": "dripsounds", "read": "bytecode", "reason": "只改變掃描範圍並為流體加聲音；範圍外的方塊一律照原版處理", "areas": {"AMBIENT": ["c15cbfc98f022a11"]}},
