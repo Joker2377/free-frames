@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "dev.loadweave.AmbientArea")
 abstract class AmbientSwitch {
-    @Inject(method = {"scan", "hasEffect"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "hasEffect", at = @At("HEAD"), cancellable = true, require = 0)
     private void behaviour$plain(CallbackInfoReturnable<Boolean> cir) {
         Effects.asked++;
         if (Effects.plain) cir.setReturnValue(true);

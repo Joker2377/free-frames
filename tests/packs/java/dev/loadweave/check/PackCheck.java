@@ -15,6 +15,7 @@ import java.util.HexFormat;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractSelectionList;
@@ -169,7 +170,7 @@ public final class PackCheck {
                     begin(client, Stage.FOREGROUND);
                 }
                 case FOREGROUND -> {
-                    if (!Settings.SYSTEM.mods().contains("rrls")) check(fullscreen > 0, "fullscreen fallback inactive");
+                    if (!FabricLoader.getInstance().isModLoaded("rrls")) check(fullscreen > 0, "fullscreen fallback inactive");
                     set(Feature.BACKGROUND, true);
                     begin(client, Stage.CHANGE);
                     client.getLanguageManager().setSelected("en_us");
@@ -207,7 +208,7 @@ public final class PackCheck {
                     begin(client, Stage.NATIVE_FADE);
                 }
                 case NATIVE_FADE -> {
-                    if (!Settings.SYSTEM.mods().contains("rrls")) check(fullscreen > 0 && elapsed >= 2000, "vanilla fade ignored");
+                    if (!FabricLoader.getInstance().isModLoaded("rrls")) check(fullscreen > 0 && elapsed >= 2000, "vanilla fade ignored");
                     stage = Stage.DONE;
                     System.out.println("LOADWEAVE_PACKS_OK");
                     client.stop();

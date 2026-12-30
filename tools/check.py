@@ -227,7 +227,7 @@ if __name__ == "__main__":
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--heavy", action="store_true")
     source = (ROOT / "src/main/java/dev/loadweave/Feature.java").read_text(encoding="utf8")
-    features = re.findall(r'\b[A-Z_]+\("([a-zA-Z]+)", (?:true|false)\)', source)
+    features = re.findall(r'\b[A-Z_]+\("([a-zA-Z]+)", (?:true|false)[,)]', source)
     cli.add_argument("--disable", action="append", default=[], choices=[*features, "all"])
     cli.add_argument("--compare", choices=[*features, "all"])
     cli.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
