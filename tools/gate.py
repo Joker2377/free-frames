@@ -96,9 +96,9 @@ def steps():
         yield Step(f"picture-{name}", "games", [tool("pacing/java_run.py", 1, case)], "picture",
                    goal="與原版不同的像素不超過 0.003%，對照組為 0", excusable=True)
     behaviour = ["behaviour.py", "--jar", DIST / filename("26.2"), "--learn", 5]
-    yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True,
+    yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True, env={"LOADWEAVE_GATE": "1", "LOADWEAVE_OFFLINE": "0"},
                goal="和常見的衝突模組一起裝時畫面與效果正確，全部關閉時等於沒安裝")
-    yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, goal="使用者的模組組：同上")
+    yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, env={"LOADWEAVE_GATE": "1", "LOADWEAVE_OFFLINE": "0"}, goal="使用者的模組組：同上")
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
     yield Step("read-diff", "manual", goal="讀過與上一版的全部差異，沒有未完成的程式、別人的程式或寫死的裝置假設")
     yield Step("changelog", "manual", goal="更新內容與說明文件已寫好，含已知問題")

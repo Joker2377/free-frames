@@ -130,7 +130,8 @@ def wait_until_free():
     while True:
         running = subprocess.run(["powershell", "-NoProfile", "-Command", question], capture_output=True, text=True).stdout
         busy = any(re.search(rf"[\\/ ]{re.escape(name)}\b", running) for name in BUSY)
-        if not LOCK.exists() and not busy and running.count("@args.txt") < MOST_GAMES:
+        free = "LOADWEAVE_GATE" in os.environ or not LOCK.exists() and not busy
+        if free and running.count("@args.txt") < MOST_GAMES:
             return
         time.sleep(10)
 
