@@ -61,13 +61,13 @@ def previous_jar(version):
 def steps():
     jar = f"-loadweave,{DIST / filename('26.2')}"
     pictures = {
-        "geared": "+D:-Dprobe.scene=geared",
+        "geared": "+D:-Dprobe.scene=geared,+D:-Dprobe.ages=60",
         "vanilla-pack": "+D:-Dprobe.scene=geared,+nopacks",
-        "states": "+D:-Dprobe.scene=states",
+        "states": "+D:-Dprobe.scene=states,+D:-Dprobe.ages=60",
         "downloaded": "+D:-Dprobe.scene=downloaded",
-        "mobs": "+D:-Dprobe.scene=mobs",
+        "mobs": "+D:-Dprobe.scene=mobs,+D:-Dprobe.ages=140",
         "opengl": '+D:-Dprobe.scene=geared,+opt:preferredGraphicsBackend~"opengl"',
-        "nopolydium": "+D:-Dprobe.scene=mobs,-polydium",
+        "nopolydium": "+D:-Dprobe.scene=mobs,+D:-Dprobe.ages=140,-polydium",
     }
     players = {
         "switch": "+D:-Dprobe.switch=true,+D:-Dprobe.ambient=true",

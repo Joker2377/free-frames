@@ -24,6 +24,8 @@ final class Picture {
             }
             mc.particleEngine.clearParticles();
             if (now - start < 3e9) return;
+            new java.io.File(mc.gameDirectory, "screenshots").mkdirs();
+            if (Sweep.frame(mc, Picture::meshes)) return;
             step = 0; start = now;
             return;
         }
@@ -39,7 +41,7 @@ final class Picture {
         try {
             var field = Class.forName("dev.loadweave.entity.EntityMeshes").getDeclaredField("failed");
             field.setAccessible(true);
-            if (on && step % NAMES.length == 1 && System.nanoTime() - start > 1.4e9 && field.getBoolean(null)) System.out.println("PROBE meshes failed");
+            if (on && step >= 0 && step % NAMES.length == 1 && System.nanoTime() - start > 1.4e9 && field.getBoolean(null)) System.out.println("PROBE meshes failed");
             field.setBoolean(null, !on);
         } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
         try { Class.forName("org.polyfrost.polydium.client.PolydiumToggles").getField("modelInstancing").setBoolean(null, on); }

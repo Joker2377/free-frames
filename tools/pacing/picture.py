@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 
 if sys.platform == "win32":
@@ -6,6 +7,7 @@ if sys.platform == "win32":
 from PIL import Image, ImageChops
 
 MAX_CHANGED = 0.00003
+MAX_SOLID = 8
 VIEWS = range(3)
 
 
@@ -33,7 +35,18 @@ def check(directory):
             report = " ".join(f">{n}: {r:.5%}" for n, r in zip((0, 2, 8, 32), ratios))
             print(f"view {view} {label:<7} {report} max {peak} {'OK' if ok else 'FAIL'}")
             passed &= ok
-    return passed
+    return moving(directory) and passed
+
+
+def moving(directory):
+    log = (directory / "console.log").read_text("utf-8", errors="replace")
+    asked = re.findall(r"-Dprobe\.ages=(\d+)", (directory / "args.txt").read_text("utf-8", errors="replace"))
+    found = re.findall(r"PROBE sweep (age=\d+ view=\d+ solid=(\d+) .*)", log)
+    complete = not asked or len(found) == int(asked[-1]) * len(VIEWS)
+    wrong = [line for line, solid in found if int(solid) > MAX_SOLID]
+    if asked:
+        print(f"moving {len(found)} moments, {len(wrong)} wrong {'OK' if complete and not wrong else 'FAIL'}", *wrong[:12], sep="\n  ")
+    return complete and not wrong
 
 
 if __name__ == "__main__":

@@ -14,6 +14,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -23,7 +24,7 @@ import org.joml.Matrix4f;
 public final class EntityMeshes {
     private static final int MAX_MODELS = 4096;
     private static final float TOLERANCE = 1.0E-4F;
-    private static final Set<Pair> refused = new HashSet<>();
+    private static final Set<Subject> refused = new HashSet<>();
     private static final List<PartMesh> meshes = new ArrayList<>();
     private static int generation;
     private static boolean failed;
@@ -44,16 +45,26 @@ public final class EntityMeshes {
 
     private EntityMeshes() {}
 
-    private record Pair(ModelPart root, Object state) {
+    private record Subject(Object shape, Object state) {
         @Override
         public boolean equals(Object other) {
-            return other instanceof Pair pair && pair.root == root && Objects.equals(pair.state, state);
+            return other instanceof Subject subject && subject.shape == shape && Objects.equals(subject.state, state);
         }
 
         @Override
         public int hashCode() {
-            return System.identityHashCode(root) * 31 + Objects.hashCode(state);
+            return System.identityHashCode(shape) * 31 + Objects.hashCode(state);
         }
+    }
+
+    private static void refuse(Model<?> model, Object state) {
+        refused.add(new Subject(model.root(), state));
+        if (state instanceof EntityRenderState) refused.add(new Subject(model.getClass(), state));
+    }
+
+    private static boolean isRefused(Model<?> model, Object state) {
+        return !refused.isEmpty() && (refused.contains(new Subject(model.root(), state))
+            || state instanceof EntityRenderState && refused.contains(new Subject(model.getClass(), state)));
     }
 
     private enum Shape { EVEN, STRETCHED, SKEWED }
@@ -81,7 +92,7 @@ public final class EntityMeshes {
     public static void submitted(Model<?> model, Object state, RenderType type, TextureAtlasSprite sprite) {
         if (type.isOutline() || !takesModels()) return;
         boolean unsupported = type.hasBlending() && !MeshPart.TRANSLUCENT.ready() || MeshPipelines.of(type) == null || AnimatedSprites.cannotKeepRunning(sprite);
-        if (unsupported) refused.add(new Pair(model.root(), state));
+        if (unsupported) refuse(model, state);
     }
 
     public static MeshGroup models(List<ModelFeatureRenderer.Submit<?>> submits, boolean ordered, DrawOrder order,
@@ -106,18 +117,24 @@ public final class EntityMeshes {
 
     private static <S> boolean take(ModelFeatureRenderer.Submit<S> submit, MeshGroup group, int before) {
         var pipeline = submit.sheetedDecalPose() == null ? MeshPipelines.of(submit.renderType()) : null;
-        if (pipeline == null || isPlayer(submit.model()) && Area.PLAYER_MESHES.shared() || !refused.isEmpty() && refused.contains(new Pair(submit.model().root(), submit.state()))) return false;
+        if (pipeline == null || isPlayer(submit.model()) && Area.PLAYER_MESHES.shared() || isRefused(submit.model(), submit.state())) return false;
         try {
             var model = submit.model();
             var mesh = mesh(model.root());
-            if (mesh == null || DRAWS_ITSELF.get(model.getClass())) return false;
+            if (mesh == null || DRAWS_ITSELF.get(model.getClass())) {
+                refuse(model, submit.state());
+                return false;
+            }
             var pose = submit.pose().pose();
             int bones = frame.poses.get(model, submit.state(), pose);
             if (bones == PoseCache.MISSING) {
                 bones = place(submit, mesh, pose);
                 frame.poses.put(model, submit.state(), pose, bones);
             }
-            if (bones == PoseCache.REFUSED) return false;
+            if (bones == PoseCache.REFUSED) {
+                refuse(model, submit.state());
+                return false;
+            }
             if (submit.sprite() != null) AnimatedSprites.drawn(submit.sprite());
             group.add(submit.renderType(), pipeline, mesh.mesh, before, bones, submit.tintedColor(), submit.overlayCoords(), submit.lightCoords(), submit.sprite());
             return true;
