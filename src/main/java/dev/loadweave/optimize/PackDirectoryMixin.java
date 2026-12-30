@@ -3,6 +3,7 @@ package dev.loadweave.optimize;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.loadweave.Feature;
 import dev.loadweave.PackDirectory;
 import java.lang.ref.SoftReference;
 import java.util.Enumeration;
@@ -28,6 +29,7 @@ abstract class PackDirectoryMixin {
     private Enumeration<? extends ZipEntry> loadweave$matching(ZipFile zip, Operation<Enumeration<? extends ZipEntry>> original,
             @Local(argsOnly = true) PackType type, @Local(argsOnly = true, ordinal = 0) String namespace,
             @Local(argsOnly = true, ordinal = 1) String path) {
+        if (!Feature.ZIP.active()) return original.call(zip);
         var directory = loadweave$directory.get();
         if (directory == null || !directory.owns(zip)) directory = loadweave$index(zip);
         var matches = directory.lookup(type.getDirectory(), namespace, path);

@@ -23,7 +23,7 @@ public final class Settings {
         }
     }
 
-    public static boolean active(Feature feature) {
+    static boolean chosen(Feature feature) {
         return AVAILABLE.contains(feature) && (feature.restart ? STARTUP : selected).contains(feature);
     }
 

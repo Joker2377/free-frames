@@ -55,5 +55,6 @@
   "loadweave.parallelReport.hint": "Collects the data for crash reports on another CPU thread while the game starts. Turn it off if the game has trouble starting.",
   "loadweave.blocked.version": "Available for Minecraft 26.2 only.",
   "loadweave.blocked.cpu": "Disabled on systems with few CPU threads.",
-  "loadweave.blocked.other": "Another installed mod changes the same part of the game."
+  "loadweave.blocked.other": "Left to %s, which changes the same part of the game.",
+  "loadweave.blocked.part": "%s changes a part of this, so that part is drawn by the game."
 }

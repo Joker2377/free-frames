@@ -2,6 +2,7 @@ package dev.loadweave.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import org.joml.Matrix4f;
 
@@ -20,17 +21,28 @@ public final class PartMesh {
     private static final class Node {
         final ModelPart part;
         final List<ModelPart.Cube> cubes;
+        final int cubeCount;
+        final Map<String, ModelPart> children;
+        final int childCount;
         final Node parent;
         final int bone;
         final Matrix4f place = new Matrix4f();
         boolean hidden;
         boolean stretched;
 
-        Node(ModelPart part, List<ModelPart.Cube> cubes, Node parent, int bone) {
+        Node(ModelPart part, Node parent, int bone) {
             this.part = part;
-            this.cubes = cubes;
+            this.cubes = ((PartAccess) (Object) part).loadweave$cubes();
+            this.cubeCount = cubes.size();
+            this.children = ((PartAccess) (Object) part).loadweave$children();
+            this.childCount = children.size();
             this.parent = parent;
-            this.bone = bone;
+            this.bone = cubes.isEmpty() ? -1 : bone;
+        }
+
+        boolean changed() {
+            var now = (PartAccess) (Object) part;
+            return now.loadweave$cubes() != cubes || cubes.size() != cubeCount || now.loadweave$children() != children || children.size() != childCount;
         }
     }
 
@@ -40,7 +52,9 @@ public final class PartMesh {
         int bones = (int) nodes.stream().filter(node -> node.bone >= 0).count();
         int quads = 0;
         for (var node : nodes) {
+            if (node.part.getClass() != ModelPart.class) return null;
             for (var cube : node.cubes) {
+                if (cube.getClass() != ModelPart.Cube.class) return null;
                 for (var polygon : cube.polygons) if (polygon.vertices().length != Mesh.QUAD_VERTICES) return null;
                 quads += cube.polygons.length;
             }
@@ -61,11 +75,10 @@ public final class PartMesh {
     }
 
     private static int collect(ModelPart part, Node parent, List<Node> nodes, int bone) {
-        var access = (PartAccess) (Object) part;
-        var cubes = access.loadweave$cubes();
-        var node = new Node(part, cubes, parent, cubes.isEmpty() ? -1 : bone++);
+        var node = new Node(part, parent, bone);
         nodes.add(node);
-        for (var child : access.loadweave$children().values()) bone = collect(child, node, nodes, bone);
+        if (node.bone >= 0) bone++;
+        for (var child : node.children.values()) bone = collect(child, node, nodes, bone);
         return bone;
     }
 
@@ -73,6 +86,7 @@ public final class PartMesh {
         int start = out.reserve(bones);
         if (start < 0) return false;
         for (var node : nodes) {
+            if (node.changed()) return false;
             var part = node.part;
             var parent = node.parent;
             node.hidden = !part.visible || parent != null && parent.hidden;

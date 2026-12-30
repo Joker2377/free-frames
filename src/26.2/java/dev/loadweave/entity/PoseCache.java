@@ -1,5 +1,6 @@
 package dev.loadweave.entity;
 
+import java.util.Objects;
 import org.joml.Matrix4f;
 
 final class PoseCache {
@@ -13,10 +14,10 @@ final class PoseCache {
 
     private int slot(Object owner, Object state, Matrix4f pose) {
         int mask = owners.length - 1;
-        int hash = System.identityHashCode(owner) * 31 + System.identityHashCode(state) + Float.floatToRawIntBits(pose.m30()) * 17
+        int hash = System.identityHashCode(owner) * 31 + Objects.hashCode(state) + Float.floatToRawIntBits(pose.m30()) * 17
             + Float.floatToRawIntBits(pose.m32());
         int at = (hash ^ hash >>> 15) & mask;
-        while (owners[at] != null && !(owners[at] == owner && states[at] == state && poses[at].equals(pose))) at = at + 1 & mask;
+        while (owners[at] != null && !(owners[at] == owner && Objects.equals(states[at], state) && poses[at].equals(pose))) at = at + 1 & mask;
         return at;
     }
 

@@ -8,4 +8,10 @@ public interface PartAccess {
     List<ModelPart.Cube> loadweave$cubes();
 
     Map<String, ModelPart> loadweave$children();
+
+    boolean loadweave$known(int generation);
+
+    PartMesh loadweave$mesh();
+
+    void loadweave$mesh(int generation, PartMesh mesh);
 }

@@ -39,4 +39,12 @@ class PoseCacheTest {
         for (int i = 0; i < models.length; i++) cache.put(models[i] = new Object(), cache, new Matrix4f().translate(i, 0, 0), i);
         for (int i = 0; i < models.length; i++) assertEquals(i, cache.get(models[i], cache, new Matrix4f().translate(i, 0, 0)));
     }
+
+    @Test
+    void layersWithEqualStatesShareBones() {
+        var model = new Object();
+        cache.put(model, Float.valueOf(0.25F), new Matrix4f(), 7);
+        assertEquals(7, cache.get(model, Float.valueOf(0.25F), new Matrix4f()));
+        assertEquals(PoseCache.MISSING, cache.get(model, null, new Matrix4f()));
+    }
 }

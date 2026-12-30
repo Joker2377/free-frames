@@ -32,7 +32,7 @@ final class Picture {
         if (now - start < 1.5e9) return;
         Screenshot.grab(mc.gameDirectory, NAMES[step % NAMES.length] + step / NAMES.length + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> {});
         start = now;
-        if (++step == NAMES.length * VIEWS.length) { items(); System.out.println("PROBE done"); Probe.phase = 9; active = false; mc.stop(); }
+        if (++step == NAMES.length * VIEWS.length) { items(); Yields.print(); System.out.println("PROBE done"); Probe.phase = 9; active = false; mc.stop(); }
     }
 
     private static void meshes(boolean on) {

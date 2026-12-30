@@ -95,15 +95,15 @@ public final class OptionsScreen extends Screen {
     }
 
     private Button toggle(Feature feature, int width) {
-        var blocked = FeatureText.blocked(feature);
+        var notice = FeatureText.notice(feature);
         var tooltip = text(feature.key + ".hint");
-        if (blocked != null) tooltip.append("\n").append(blocked);
+        if (notice != null) tooltip.append("\n").append(notice);
         var toggle = Button.builder(label(feature), button -> {
             if (!choices.remove(feature)) choices.add(feature);
             button.setMessage(label(feature));
             showPreset();
         }).width(width).tooltip(Tooltip.create(tooltip)).build();
-        toggle.active = blocked == null;
+        toggle.active = !unavailable(feature);
         toggles.put(feature, toggle);
         return toggle;
     }
@@ -115,10 +115,14 @@ public final class OptionsScreen extends Screen {
         preset.setTooltip(Tooltip.create(text("preset.hint").append("\n").append(text(key + ".hint"))));
     }
 
+    private static boolean unavailable(Feature feature) {
+        return Settings.SYSTEM.unavailable(feature) != null || feature.yields();
+    }
+
     private Component label(Feature feature) {
         var name = FeatureText.name(feature);
         if (feature.restart) name.append(" *");
-        if (Settings.SYSTEM.unavailable(feature) != null) return name.append("  ").append(text("unavailable"));
+        if (unavailable(feature)) return name.append("  ").append(text("unavailable"));
         return name.append("  ").append(FeatureText.state(choices.contains(feature)));
     }
 

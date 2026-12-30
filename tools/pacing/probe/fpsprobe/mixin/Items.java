@@ -1,8 +1,20 @@
 package fpsprobe.mixin;
-import fpsprobe.Probe; import java.util.List;
-import net.minecraft.client.renderer.feature.*;
-import org.spongepowered.asm.mixin.*; import org.spongepowered.asm.mixin.injection.*; import org.spongepowered.asm.mixin.injection.callback.*;
-@Mixin(value=ItemFeatureRenderer.class,priority=500)
+
+import fpsprobe.Probe;
+import java.util.List;
+import net.minecraft.client.renderer.feature.FeatureFrameContext;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = RenderTypeFeatureRenderer.class, priority = 500)
 abstract class Items {
-    @Inject(method="buildGroup",at=@At("HEAD")) private void items(FeatureFrameContext c,List<ItemFeatureRenderer.Submit> l,CallbackInfo ci){ Probe.items(l); }
+    @SuppressWarnings("unchecked")
+    @Inject(method = "prepareGroup", at = @At("HEAD"))
+    private void items(FeatureFrameContext context, List<?> submits, boolean ordered, CallbackInfo ci) {
+        if ((Object) this instanceof ItemFeatureRenderer) Probe.items((List<ItemFeatureRenderer.Submit>) submits);
+    }
 }

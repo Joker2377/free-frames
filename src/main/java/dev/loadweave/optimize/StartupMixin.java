@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import dev.loadweave.Feature;
 import dev.loadweave.ReportWarmup;
 import net.minecraft.client.main.Main;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class StartupMixin {
     @WrapOperation(method = "main", at = @At(value = "INVOKE", target = "Lnet/minecraft/CrashReport;preload()V"))
     private static void loadweave$start(Operation<Void> original, @Share("report") LocalRef<ReportWarmup> report) {
-        report.set(new ReportWarmup(() -> original.call()));
+        if (Feature.REPORT.active()) report.set(new ReportWarmup(() -> original.call()));
+        else original.call();
     }
 
     @Inject(method = "main", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/Bootstrap;validate()V"))

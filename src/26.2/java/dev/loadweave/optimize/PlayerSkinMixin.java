@@ -21,7 +21,7 @@ abstract class PlayerSkinMixin {
         target = "Lnet/minecraft/client/model/EntityModel;renderType(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"))
     private RenderType loadweave$skipBlending(EntityModel<?> model, Identifier skin, Operation<RenderType> original) {
         var type = original.call(model, skin);
-        if (!((Object) this instanceof AvatarRenderer<?>) || type.pipeline() != RenderPipelines.ENTITY_TRANSLUCENT || !EntityMeshes.enabled()) return type;
+        if (!((Object) this instanceof AvatarRenderer<?>) || type.pipeline() != RenderPipelines.ENTITY_TRANSLUCENT || !EntityMeshes.takesModels()) return type;
         return Minecraft.getInstance().getTextureManager().getTexture(skin) instanceof PlainSkin texture && texture.loadweave$plain()
             ? RenderTypes.entityCutout(skin) : type;
     }

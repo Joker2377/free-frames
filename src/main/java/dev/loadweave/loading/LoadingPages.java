@@ -170,7 +170,7 @@ public final class LoadingPages {
     }
 
     private static boolean reloadsInGame() {
-        return Feature.BACKGROUND.active() || Settings.SYSTEM.unavailable(Feature.BACKGROUND) != null;
+        return Feature.BACKGROUND.active() || Feature.BACKGROUND.yields();
     }
 
     private static void release(HeldFrame frame) {

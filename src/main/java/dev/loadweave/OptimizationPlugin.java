@@ -19,17 +19,17 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
             case "LanguageSwitchMixin" -> available(Feature.FAST_LANGUAGE);
             case "TranslationMixin" -> available(Feature.TRANSLATIONS);
             case "FontBatchAccess", "FontPreparationMixin", "FontResultMixin", "FontSelectionAccess" -> available(Feature.FONTS);
-            case "PackDirectoryMixin" -> Feature.ZIP.active();
-            case "AtlasRegionMixin" -> Feature.ATLAS.active();
-            case "StartupMixin", "ReserveMixin" -> Feature.REPORT.active();
-            case "BlocksMixin", "SupportMixin" -> Feature.SHAPES.active();
-            case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Feature.SIDEBAR.active();
-            case "AmbientSectionMixin", "AmbientEffectsMixin" -> Feature.AMBIENT.active();
-            case "PartAccessMixin", "ModelMeshMixin", "DrawOrderMixin", "FeatureMeshMixin", "MeshUploadMixin", "MeshSubmitMixin", "MeshFrameMixin",
-                 "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "DownloadedSkinMixin", "PackSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Feature.MESHES.active();
-            case "PipelineLifetimeMixin" -> Feature.RELOAD_FIX.active();
-            case "SkyStateMixin", "SkyExtractionMixin", "SkyPassMixin" -> Feature.SKY_FIX.active();
-            case "PacedSurfaceMixin", "PacedEncoderMixin" -> Feature.PACING.active();
+            case "PackDirectoryMixin" -> Settings.chosen(Feature.ZIP);
+            case "AtlasRegionMixin" -> Settings.chosen(Feature.ATLAS);
+            case "StartupMixin", "ReserveMixin" -> Settings.chosen(Feature.REPORT);
+            case "BlocksMixin", "SupportMixin" -> Settings.chosen(Feature.SHAPES);
+            case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Settings.chosen(Feature.SIDEBAR);
+            case "AmbientSectionMixin", "AmbientEffectsMixin", "AttributeSystemAccess", "AttributeLayersAccess" -> Settings.chosen(Feature.AMBIENT);
+            case "PartAccessMixin", "DrawOrderMixin", "FeatureMeshMixin", "MeshUploadMixin", "MeshSubmitMixin", "MeshFrameMixin",
+                 "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "DownloadedSkinMixin", "PackSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Settings.chosen(Feature.MESHES);
+            case "PipelineLifetimeMixin" -> Settings.chosen(Feature.RELOAD_FIX);
+            case "SkyStateMixin", "SkyExtractionMixin", "SkyPassMixin" -> Settings.chosen(Feature.SKY_FIX);
+            case "PacedSurfaceMixin", "PacedEncoderMixin" -> Settings.chosen(Feature.PACING);
             default -> throw new IllegalStateException("Unknown LoadWeave mixin " + name);
         };
     }

@@ -1,23 +1,21 @@
 package dev.loadweave.entity;
 
+import dev.loadweave.Area;
 import java.util.EnumSet;
 import java.util.Set;
 
 enum MeshPart {
-    ITEMS(MeshHook.UPLOAD, MeshHook.DRAW_REST, MeshHook.FINISH, MeshHook.END_FRAME, MeshHook.SHADERS),
-    MODELS(ITEMS, MeshHook.SUBMIT),
-    TRANSLUCENT(MODELS, MeshHook.ORDER, MeshHook.DRAW_BETWEEN);
+    ITEMS(Area.ITEM_MESHES, MeshHook.UPLOAD, MeshHook.DRAW_REST, MeshHook.FINISH, MeshHook.END_FRAME, MeshHook.SHADERS),
+    MODELS(Area.MODEL_MESHES, MeshHook.UPLOAD, MeshHook.DRAW_REST, MeshHook.FINISH, MeshHook.END_FRAME, MeshHook.SHADERS, MeshHook.SUBMIT),
+    TRANSLUCENT(Area.MODEL_MESHES, MeshHook.UPLOAD, MeshHook.DRAW_REST, MeshHook.FINISH, MeshHook.END_FRAME, MeshHook.SHADERS, MeshHook.SUBMIT, MeshHook.ORDER, MeshHook.DRAW_BETWEEN);
 
+    private final Area area;
     private final Set<MeshHook> needed;
     private boolean ready;
 
-    MeshPart(MeshHook... needed) {
-        this.needed = EnumSet.of(needed[0], needed);
-    }
-
-    MeshPart(MeshPart basis, MeshHook... more) {
-        this(more);
-        needed.addAll(basis.needed);
+    MeshPart(Area area, MeshHook first, MeshHook... more) {
+        this.area = area;
+        this.needed = EnumSet.of(first, more);
     }
 
     boolean ready() {
@@ -25,6 +23,6 @@ enum MeshPart {
     }
 
     static void update() {
-        for (var part : values()) part.ready = part.needed.stream().allMatch(MeshHook::hasRun);
+        for (var part : values()) part.ready = part.needed.stream().allMatch(MeshHook::hasRun) && !part.area.shared();
     }
 }

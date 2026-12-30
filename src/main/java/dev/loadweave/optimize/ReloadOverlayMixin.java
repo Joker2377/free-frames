@@ -30,7 +30,7 @@ abstract class ReloadOverlayMixin {
     private void loadweave$choosePresentation(CallbackInfo ci) {
         loadweave$background = fadeIn && Feature.BACKGROUND.active() && minecraft.isGameLoadFinished();
         loadweave$shorten = loadweave$background
-            || Feature.SMOOTH.active() && (!fadeIn || Settings.SYSTEM.unavailable(Feature.BACKGROUND) == null);
+            || Feature.SMOOTH.active() && (!fadeIn || !Feature.BACKGROUND.yields());
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)

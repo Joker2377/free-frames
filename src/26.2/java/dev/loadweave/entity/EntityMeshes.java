@@ -5,9 +5,11 @@ import dev.loadweave.Log;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -27,21 +29,25 @@ public final class EntityMeshes {
 
     private EntityMeshes() {}
 
-    private record Pair(Object model, Object state) {
+    private record Pair(ModelPart root, Object state) {
         @Override
         public boolean equals(Object other) {
-            return other instanceof Pair pair && pair.model == model && pair.state == state;
+            return other instanceof Pair pair && pair.root == root && Objects.equals(pair.state, state);
         }
 
         @Override
         public int hashCode() {
-            return System.identityHashCode(model) * 31 + System.identityHashCode(state);
+            return System.identityHashCode(root) * 31 + Objects.hashCode(state);
         }
     }
 
     private enum Shape { EVEN, STRETCHED, SKEWED }
 
-    public static boolean enabled() {
+    public static boolean takesModels() {
+        return MeshPart.MODELS.ready() && enabled();
+    }
+
+    private static boolean enabled() {
         return !failed && !shaderPack && Feature.MESHES.active();
     }
 
@@ -54,9 +60,9 @@ public final class EntityMeshes {
     }
 
     public static void submitted(Model<?> model, Object state, RenderType type, TextureAtlasSprite sprite) {
-        if (!MeshPart.MODELS.ready() || !enabled() || type.isOutline()) return;
+        if (type.isOutline() || !takesModels()) return;
         boolean unsupported = type.hasBlending() && !MeshPart.TRANSLUCENT.ready() || MeshPipelines.of(type) == null || AnimatedSprites.cannotKeepRunning(sprite);
-        if (unsupported) refused.add(new Pair(model, state));
+        if (unsupported) refused.add(new Pair(model.root(), state));
     }
 
     public static MeshGroup models(List<ModelFeatureRenderer.Submit<?>> submits, boolean ordered, DrawOrder order,
@@ -81,10 +87,10 @@ public final class EntityMeshes {
 
     private static <S> boolean take(ModelFeatureRenderer.Submit<S> submit, MeshGroup group, int before) {
         var pipeline = submit.sheetedDecalPose() == null ? MeshPipelines.of(submit.renderType()) : null;
-        if (pipeline == null || !refused.isEmpty() && refused.contains(new Pair(submit.model(), submit.state()))) return false;
+        if (pipeline == null || !refused.isEmpty() && refused.contains(new Pair(submit.model().root(), submit.state()))) return false;
         try {
             var model = submit.model();
-            var mesh = mesh(model);
+            var mesh = mesh(model.root());
             if (mesh == null) return false;
             var pose = submit.pose().pose();
             int bones = frame.poses.get(model, submit.state(), pose);
@@ -112,10 +118,10 @@ public final class EntityMeshes {
         return PoseCache.REFUSED;
     }
 
-    private static PartMesh mesh(Model<?> model) {
-        var holder = (MeshModel) model;
-        if (holder.loadweave$known(generation)) return holder.loadweave$mesh(generation);
-        var mesh = meshes.size() < MAX_MODELS ? PartMesh.of(model.root()) : null;
+    private static PartMesh mesh(ModelPart root) {
+        var holder = (PartAccess) (Object) root;
+        if (holder.loadweave$known(generation)) return holder.loadweave$mesh();
+        var mesh = meshes.size() < MAX_MODELS ? PartMesh.of(root) : null;
         if (mesh != null) meshes.add(mesh);
         holder.loadweave$mesh(generation, mesh);
         return mesh;

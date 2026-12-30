@@ -2,6 +2,7 @@ package dev.loadweave.optimize;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.loadweave.AmbientArea;
+import dev.loadweave.Feature;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
@@ -21,7 +22,7 @@ abstract class AmbientEffectsMixin {
     @ModifyExpressionValue(method = "animateTick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMarkerParticleTarget()Lnet/minecraft/world/level/block/Block;"))
     private Block loadweave$scan(Block marker, int x, int y, int z) {
-        loadweave$scanning = marker == null;
+        loadweave$scanning = marker == null && Feature.AMBIENT.active();
         if (loadweave$scanning) loadweave$empty = !loadweave$area.scan((ClientLevel) (Object) this, x, y, z);
         return marker;
     }
