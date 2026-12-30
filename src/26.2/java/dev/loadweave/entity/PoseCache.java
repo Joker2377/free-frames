@@ -1,6 +1,5 @@
 package dev.loadweave.entity;
 
-import java.util.Arrays;
 import org.joml.Matrix4f;
 
 final class PoseCache {
@@ -48,13 +47,5 @@ final class PoseCache {
         bones = new int[capacity];
         size = 0;
         for (int i = 0; i < oldOwners.length; i++) if (oldOwners[i] != null) put(oldOwners[i], oldStates[i], oldPoses[i], oldBones[i]);
-    }
-
-    void clear() {
-        if (size == 0) return;
-        Arrays.fill(owners, null);
-        Arrays.fill(states, null);
-        Arrays.fill(poses, null);
-        size = 0;
     }
 }

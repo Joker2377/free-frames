@@ -22,6 +22,7 @@ public final class EntityMeshes {
     private static int generation;
     private static boolean failed;
     private static boolean shaderPack = ShaderPacks.inUse();
+    private static boolean level;
     private static MeshFrame frame;
 
     private EntityMeshes() {}
@@ -44,6 +45,14 @@ public final class EntityMeshes {
         return !failed && !shaderPack && Feature.MESHES.active();
     }
 
+    public static void startLevel() {
+        level = true;
+    }
+
+    private static boolean takes(MeshPart part) {
+        return level && part.ready() && enabled();
+    }
+
     public static void submitted(Model<?> model, Object state, RenderType type, TextureAtlasSprite sprite) {
         if (!MeshPart.MODELS.ready() || !enabled() || type.isOutline()) return;
         boolean unsupported = type.hasBlending() && !MeshPart.TRANSLUCENT.ready() || MeshPipelines.of(type) == null || AnimatedSprites.cannotKeepRunning(sprite);
@@ -52,7 +61,7 @@ public final class EntityMeshes {
 
     public static MeshGroup models(List<ModelFeatureRenderer.Submit<?>> submits, boolean ordered, DrawOrder order,
         Consumer<List<ModelFeatureRenderer.Submit<?>>> original) {
-        if (!enabled() || !(ordered ? MeshPart.TRANSLUCENT : MeshPart.MODELS).ready()) {
+        if (!takes(ordered ? MeshPart.TRANSLUCENT : MeshPart.MODELS)) {
             original.accept(submits);
             return null;
         }
@@ -133,7 +142,7 @@ public final class EntityMeshes {
     }
 
     public static MeshGroup items(List<ItemFeatureRenderer.Submit> submits, boolean ordered, Consumer<List<ItemFeatureRenderer.Submit>> original) {
-        if (ordered || !enabled() || !MeshPart.ITEMS.ready()) {
+        if (ordered || !takes(MeshPart.ITEMS)) {
             original.accept(submits);
             return null;
         }
@@ -155,6 +164,7 @@ public final class EntityMeshes {
     }
 
     public static void upload() {
+        level = false;
         if (frame == null) return;
         try {
             frame.upload();
@@ -167,6 +177,7 @@ public final class EntityMeshes {
     }
 
     public static void endFrame() {
+        level = false;
         refused.clear();
         MeshPart.update();
         if (!Feature.MESHES.active()) return;

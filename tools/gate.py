@@ -78,6 +78,7 @@ def steps():
     yield Step("audit", "static", [tool("check.py", "audit")])
     yield Step("clean", "static", [tool("release.py", "check")])
     yield Step("conflicts", "static", [tool("conflicts.py")], env={"LOADWEAVE_OFFLINE": "0"})
+    yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"LOADWEAVE_OFFLINE": "0"})
     for version in VERSIONS:
         for section in ("core", "compat"):
             yield Step(f"{section}-{version}", "games", [tool("suite.py", section, "--game", version)])

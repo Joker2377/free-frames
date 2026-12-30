@@ -23,13 +23,16 @@ API = "https://api.modrinth.com/v2/"
 CACHE = WORK / "conflicts"
 PER_PAGE = 20
 MAX_ENTRY = 256 << 20
-KNOWN = json.loads((ROOT / "tools/conflicts.json").read_bytes())
+CLIENT = ["client_side:required", "client_side:optional"]
+KNOWN = json.loads(Path(__file__).with_suffix(".json").read_bytes())
 SOURCE = ROOT / "src/main/java/dev/loadweave"
 LEVELS = ["low", "job", "medium", "high", "declared"]
+READ = {"source": "原始碼", "bytecode": "位元組碼", "hook": "只看掛載位置"}
 STATES = {"new": "未審", "pending": "待修改", "reviewed": "已審", "yields": "已讓出"}
 TITLES = {"declared": "宣告不相容", "high": "高", "medium": "中", "job": "可能做同一件事"}
 HOOKS = {"Overwrite", "Redirect", "Inject", "ModifyVariable", "ModifyArg", "ModifyArgs", "ModifyConstant", "WrapOperation",
          "WrapMethod", "WrapWithCondition", "ModifyExpressionValue", "ModifyReturnValue", "ModifyReceiver"}
+MARKERS = {name.split(".")[0].encode() for rules in KNOWN["indirect"].values() for names in rules.values() for name in names}
 PLAIN = {"Unique", "Shadow", "Accessor", "Invoker", "Intrinsic"}
 
 
@@ -50,8 +53,10 @@ def ask(path, max_age, **query):
     return data
 
 
-def projects(pages, max_age):
-    hits, facets = [], [["project_type:mod"], ["categories:optimization"], ["categories:fabric"]]
+def projects(category, pages, max_age):
+    hits, facets = [], [["project_type:mod"], ["categories:" + category], ["categories:fabric"]]
+    if category == "all":
+        facets[1:2] = [CLIENT, ["versions:" + v for v in VERSIONS]]
     for page in range(pages):
         hits += ask("search", max_age, facets=facets, index="downloads", limit=PER_PAGE, offset=page * PER_PAGE)["hits"]
     return list({hit["project_id"]: hit for hit in hits}.values())
@@ -131,6 +136,18 @@ def read_json(z, name):
     return json.loads(text, strict=False)
 
 
+def uses(z, files, skipped):
+    found = []
+    for file in files:
+        if file.endswith(".class") and file not in skipped and any(marker in (data := entry(z, file)) for marker in MARKERS):
+            node = parse(data)
+            for feature, rules in KNOWN["indirect"].items():
+                hits = {"extends " + node["parent"]} & {"extends " + c for c in rules["extends"]}
+                hits |= {used for used in node["uses"] if used in rules["uses"] or used.rsplit(".", 1)[-1] in rules["calls"]}
+                found += [[feature, hit, node["name"]] for hit in hits]
+    return found
+
+
 def read_mod(data, name):
     mods, problems = [], []
     with zipfile.ZipFile(io.BytesIO(data) if isinstance(data, bytes) else data) as z:
@@ -138,7 +155,7 @@ def read_mod(data, name):
         if "fabric.mod.json" not in files:
             return [], [name + "：沒有 fabric.mod.json"]
         meta = read_json(z, "fabric.mod.json")
-        mod = dict(id=meta["id"], version=str(meta.get("version")), mixins=[],
+        mod = dict(id=meta["id"], version=str(meta.get("version")), mixins=[], uses=[],
                    **{key: meta.get(key) or {} for key in ("breaks", "conflicts", "depends")}, provides=meta.get("provides") or [])
         for config in meta.get("mixins") or []:
             side = config.get("environment", "*") if isinstance(config, dict) else "*"
@@ -159,6 +176,10 @@ def read_mod(data, name):
                         mod["mixins"].append(found | dict(plugin=listing.get("plugin"), listed=file in listed))
                 except Exception as failure:
                     problems.append(f"{meta['id']}：無法解析 {file}（{failure!r}）")
+        try:
+            mod["uses"] = uses(z, sorted(files), {m["name"] + ".class" for m in mod["mixins"]})
+        except Exception as failure:
+            problems.append(f"{meta['id']}：無法檢查類別的使用（{failure!r}）")
         mods.append(mod)
         for nested in meta.get("jars") or []:
             if nested["file"] in files:
@@ -261,7 +282,11 @@ class Report:
                 for hook in mix["hooks"]:
                     for method in vanilla.resolve(target, hook):
                         self.hooks[target, method].append((feature, mix, hook))
-        self.bypassed = {owner: f for f, group in KNOWN["bypassed"].items() if f in self.features for owner in group}
+        self.bypassed = defaultdict(dict)
+        for feature, group in KNOWN["bypassed"].items():
+            for place in group if feature in self.features else ():
+                owner, _, method = place.partition(".")
+                self.bypassed[owner][method or "*"] = feature
 
     def add(self, mod, project, rank, feature, place, mine, theirs):
         key = mod["id"], feature, place
@@ -281,6 +306,9 @@ class Report:
             for mix in mod["mixins"]:
                 for target in mix["targets"]:
                     self.compare_class(mod, project, mix, target)
+            for feature, what, where in mod["uses"]:
+                if feature in self.features:
+                    self.add(mod, project, "medium", feature, "間接：" + short(what), "", short(where))
         text = f"{project['title']} {project['description']}"
         for feature, pattern in KNOWN["jobs"].items():
             if feature in self.features and not ids & self.yields.get(feature, set()) and re.search(pattern, text, re.I):
@@ -290,13 +318,16 @@ class Report:
         for feature in self.classes.get(target, ()):
             if mix["hooks"]:
                 self.add(mod, project, "low", feature, short(target), "", mix["name"].rsplit("/", 1)[-1])
+        if not mix["hooks"] and "*" in self.bypassed.get(target, ()):
+            self.add(mod, project, "medium", self.bypassed[target]["*"], "間接：" + short(target), "", short(mix["name"]))
         for hook in mix["hooks"]:
             for method in self.vanilla.resolve(target, hook):
                 place = f"{short(target)}.{method[0]}"
                 for feature, own, mine in self.hooks.get((target, method), ()):
                     self.add(mod, project, level(mine, hook), feature, place, describe(own, mine), describe(mix, hook))
-                if target in self.bypassed and method in self.vanilla.methods(target):
-                    self.add(mod, project, "medium", self.bypassed[target], place, "略過原版的繪製", describe(mix, hook))
+                feature = self.bypassed[target].get(method[0], self.bypassed[target].get("*")) if target in self.bypassed else None
+                if feature and method in self.vanilla.methods(target):
+                    self.add(mod, project, "medium", feature, place, "略過原版的這個方法", describe(mix, hook))
 
 
 def review(finding):
@@ -321,18 +352,18 @@ def check(version, chosen, analyses, owners, yields):
         known = review(f)
         f |= {k: sorted(f[k]) for k in ("projects", "mine", "theirs")}
         f["status"] = "yields" if f["yields"] else "new" if not known else "pending" if known["decision"] == "yield" else "reviewed"
-        f["decision"], f["reason"] = (known["decision"], known["reason"]) if known else (None, None)
+        f |= {k: known and known[k] for k in ("decision", "reason", "read")}
     return dict(version=version, jar=path.name, checked=sum(version in files for _, files in chosen), findings=findings, problems=sorted(set(problems)))
 
 
-def markdown(results, total, date):
-    lines = [f"# 相容性靜態檢查（{date}）", "", f"Modrinth 下載數前 {total} 個 Fabric 優化模組。", ""]
+def markdown(results, total, date, category):
+    lines = [f"# 相容性靜態檢查（{date}）", "", f"Modrinth 下載數前 {total} 個 Fabric 模組，分類 {category}。", ""]
     for result in results:
         lines += [f"## {result['version']}（{result['jar']}，{result['checked']} 個模組有對應檔案）", "",
-                  "| 等級 | 狀態 | 模組 | 功能 | 位置 | 我們 | 對方 |", "| --- | --- | --- | --- | --- | --- | --- |"]
+                  "| 等級 | 狀態 | 讀法 | 模組 | 功能 | 位置 | 我們 | 對方 |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
         for f in result["findings"]:
             if f["level"] != "low":
-                cells = [TITLES[f["level"]], STATES[f["status"]], f"{f['mod']} {f['version']}", f["feature"], f["place"], "<br>".join(f["mine"]), "<br>".join(f["theirs"])]
+                cells = [TITLES[f["level"]], STATES[f["status"]], READ.get(f["read"], ""), f"{f['mod']} {f['version']}", f["feature"], f["place"], "<br>".join(f["mine"]), "<br>".join(f["theirs"])]
                 lines.append("| " + " | ".join(c.replace("|", "\\|").replace("\n", " ") for c in cells) + " |")
         lines += ["", "只有同一個類別：" + "、".join(sorted({f["mod"] for f in result["findings"] if f["level"] == "low"})), ""]
         lines += ["無法檢查：", *("- " + p for p in result["problems"]), ""] if result["problems"] else []
@@ -342,6 +373,7 @@ def markdown(results, total, date):
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("versions", nargs="*", metavar="MC")
+    cli.add_argument("--category", default="optimization", help="a Modrinth category, or all")
     cli.add_argument("--pages", type=int, default=20)
     cli.add_argument("--max-age", type=float, default=24, metavar="HOURS", help="reuse answers of the API up to this age")
     args = cli.parse_args()
@@ -349,7 +381,7 @@ def main():
     if unknown := set(versions) - set(VERSIONS):
         cli.error("沒有這個版本 " + ", ".join(sorted(unknown)))
     owners, yields = own_features()
-    listed = projects(args.pages, args.max_age)
+    listed = projects(args.category, args.pages, args.max_age)
     chosen = [(project, newest(project, versions, args.max_age)) for project in listed]
     files = {file["hashes"]["sha512"]: file for _, found in chosen for _, file in found.values()}
     print(f"{len(listed)} 個專案，{sum(bool(found) for _, found in chosen)} 個支援這些版本，{len(files)} 個檔案", flush=True)
@@ -361,10 +393,11 @@ def main():
         analyses |= zip(ready, pool.map(analyse, ready.values(), chunksize=4))
     results = [check(v, chosen, analyses, owners, yields) for v in versions]
     output = BUILD / "checks"
+    name = "conflicts" if args.category == "optimization" else "conflicts-" + args.category
     output.mkdir(parents=True, exist_ok=True)
     date = time.strftime("%Y-%m-%d")
-    (output / "conflicts.json").write_text(json.dumps(dict(date=date, projects=len(listed), results=results), ensure_ascii=False, indent=1), encoding="utf-8")
-    (output / "conflicts.md").write_text(markdown(results, len(listed), date), encoding="utf-8")
+    (output / (name + ".json")).write_text(json.dumps(dict(date=date, category=args.category, projects=len(listed), results=results), ensure_ascii=False, indent=1), encoding="utf-8")
+    (output / (name + ".md")).write_text(markdown(results, len(listed), date, args.category), encoding="utf-8")
     failed = False
     for result in results:
         counts = defaultdict(int)
@@ -377,7 +410,7 @@ def main():
             if f["level"] != "low" and f["status"] in ("new", "pending"):
                 failed |= f["status"] == "pending" or f["level"] in ("declared", "high")
                 print("   ", STATES[f["status"]], TITLES[f["level"]], f["mod"], f["feature"], f["place"], sep="  ")
-    print("詳細結果", output / "conflicts.md")
+    print("詳細結果", output / (name + ".md"))
     return 1 if failed else 0
 
 

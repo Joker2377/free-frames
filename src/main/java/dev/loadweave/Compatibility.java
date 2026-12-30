@@ -9,14 +9,16 @@ import net.fabricmc.loader.api.FabricLoader;
 
 public record Compatibility(Set<String> mods, boolean game262, int processors) {
     private static final List<String> RELOAD_SCREENS = List.of("rrls", "fastpackload", "forcecloseworldloadingscreen", "quick-pack", "feather_legacy");
+    private static final List<String> LOADING_LOOKS = List.of("fancymenu", "drippyloadingscreen", "bedrockify", "dark-loading-screen", "puzzle");
     private static final List<String> LANGUAGE_SWITCHES = List.of("languagereload", "language-reload");
 
     private static final List<String> MODEL_SHAPES = List.of("entity_model_features", "bendy-lib", "bendable_cuboids", "skinlayers3d", "spa_packs",
-        "resolutionscaler");
+        "resolutionscaler", "entity_texture_features", "fusion", "hmi_animations", "punchy", "physicsmod", "geckolib");
+    private static final List<String> BLOCK_EFFECTS = List.of("asyncparticles", "visuality", "particlerain", "particular", "polytone", "subtle_effects");
 
     private static final Map<Feature, List<List<String>>> SAME_JOB = Map.ofEntries(
         Map.entry(Feature.MESHES, List.of(MODEL_SHAPES)),
-        Map.entry(Feature.AMBIENT, List.of(List.of("asyncparticles"))),
+        Map.entry(Feature.AMBIENT, List.of(BLOCK_EFFECTS)),
         Map.entry(Feature.SHAPES, List.of(List.of("modernfix"))),
         Map.entry(Feature.ATLAS, List.of(List.of("modernfix"))),
         Map.entry(Feature.REPORT, List.of(List.of("modernfix", "polydium", "stfu"))),
@@ -25,7 +27,7 @@ public record Compatibility(Set<String> mods, boolean game262, int processors) {
         Map.entry(Feature.FONTS, List.of(List.of("modernfix", "fastpackload"))),
         Map.entry(Feature.ZIP, List.of(List.of("fastpackload", "quick-pack", "polydium"))),
         Map.entry(Feature.TRANSITIONS, List.of(List.of("noloadingscreen", "forcecloseworldloadingscreen"))),
-        Map.entry(Feature.LOADING_PAGES, List.of(RELOAD_SCREENS, List.of("fancymenu"))),
+        Map.entry(Feature.LOADING_PAGES, List.of(RELOAD_SCREENS, LOADING_LOOKS)),
         Map.entry(Feature.BACKGROUND, List.of(RELOAD_SCREENS, List.of("polydium"))));
 
     public static Compatibility detect() {

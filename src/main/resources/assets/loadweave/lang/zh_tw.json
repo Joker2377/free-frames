@@ -55,5 +55,5 @@
   "loadweave.parallelReport.hint": "啟動時用另一個 CPU 執行緒收集當機報告的資料，縮短啟動時間。遊戲啟動有問題時請關閉。",
   "loadweave.blocked.version": "僅適用於 Minecraft 26.2。",
   "loadweave.blocked.cpu": "可用的 CPU 執行緒較少，已自動停用。",
-  "loadweave.blocked.other": "已安裝的其他模組會處理這件事。"
+  "loadweave.blocked.other": "已安裝的其他模組會改動同一部分，已自動停用。"
 }

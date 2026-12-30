@@ -1,285 +1,156 @@
 {
-  "bypassed": {
-    "MESHES": [
-      "net/minecraft/client/model/geom/ModelPart",
-      "net/minecraft/client/model/geom/ModelPart$Cube",
-      "net/minecraft/client/model/geom/ModelPart$Polygon",
-      "net/minecraft/client/model/geom/ModelPart$Vertex",
-      "net/minecraft/client/model/Model",
-      "net/minecraft/client/renderer/feature/ModelFeatureRenderer",
-      "net/minecraft/client/renderer/feature/ItemFeatureRenderer",
-      "net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer",
-      "net/minecraft/client/renderer/SubmitNodeCollection"
-    ]
-  },
-  "jobs": {
-    "MESHES": "entity (model|render)|instanc|render.*entit|entit.*render",
-    "SIDEBAR": "scoreboard|sidebar",
-    "AMBIENT": "animate ?tick|ambient|random display",
-    "PACING": "frame ?(pacing|time)|low latency|input lag|reflex",
-    "LOADING_PAGES": "loading (screen|bar|overlay|terrain)|world load",
-    "TRANSITIONS": "loading (screen|terrain)|world load",
-    "BACKGROUND": "resource ?pack|reload",
-    "FAST_LANGUAGE": "language",
-    "TRANSLATIONS": "language",
-    "ZIP": "resource ?pack|\\bzip\\b",
-    "FONTS": "\\bfonts?\\b",
-    "REPORT": "startup|launch time|boot",
-    "SHAPES": "voxel ?shape|blockstate cache",
-    "ATLAS": "atlas|stitch|sprite"
-  },
-  "reviewed": [
-    {
-      "mods": ["spa_packs"],
-      "features": ["MESHES"],
-      "level": "medium",
-      "decision": "yield",
-      "reason": "在 ModelPart.render 彎曲四肢，實體網格不呼叫這個方法，彎曲會消失"
-    },
-    {
-      "mods": ["resolutionscaler"],
-      "features": ["MESHES"],
-      "level": "medium",
-      "decision": "yield",
-      "reason": "在 ModelPart.compile 記錄每個頂點的移動，供時間性放大與補幀使用；實體網格略過它，移動的實體會有殘影"
-    },
-    {
-      "mods": ["asyncparticles"],
-      "features": ["AMBIENT"],
-      "level": "medium",
-      "decision": "yield",
-      "reason": "把 animateTick 移到工作執行緒，環境方塊索引會同時被渲染執行緒的 setBlockState 修改，可能漏掉方塊"
-    },
-    {
-      "mods": ["stfu"],
-      "features": ["REPORT"],
-      "level": "high",
-      "decision": "yield",
-      "reason": "把 CrashReport.preload 換成設定目前執行緒的優先權；LoadWeave 在背景執行緒呼叫它，會設錯執行緒"
-    },
-    {
-      "mods": ["feather_legacy"],
-      "features": ["LOADING_PAGES"],
-      "level": "high",
-      "decision": "yield",
-      "reason": "自行畫整個 LoadingOverlay 並取消原版，與背景重載和統一載入畫面互相覆蓋"
-    },
-    {
-      "mods": ["iris", "polydium-iris-vulkan"],
-      "features": ["SKY_FIX"],
-      "level": "high",
-      "decision": "none",
-      "reason": "LoadWeave 只在沒有天空資料的那一幀取消。Iris 的階段會留在天空，下一個階段會重設"
-    },
-    {
-      "mods": ["polydium"],
-      "features": ["SKY_FIX"],
-      "level": "high",
-      "decision": "none",
-      "reason": "延後繪製天空時仍呼叫原本的方法，取消照樣有效"
-    },
-    {
-      "mods": ["polydium"],
-      "features": ["LOADING_PAGES"],
-      "level": "high",
-      "decision": "none",
-      "reason": "只取消遊戲中重載的覆蓋畫面。背景重載已讓給 Polydium，啟動畫面不受影響"
-    },
-    {
-      "mods": ["moonrise"],
-      "features": ["AMBIENT"],
-      "level": "high",
-      "decision": "none",
-      "reason": "覆寫後仍在 RETURN 清除索引，注入點不受影響"
-    },
-    {
-      "mods": ["sodium_extras"],
-      "features": ["FAST_LANGUAGE"],
-      "level": "high",
-      "decision": "none",
-      "reason": "兩邊做同一件事，只有外層會執行，結果相同"
-    },
-    {
-      "mods": ["chloride", "lazy-language-loader"],
-      "features": ["FAST_LANGUAGE", "TRANSLATIONS"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "兩邊做同一件事，只有外層會執行，結果相同"
-    },
-    {
-      "mods": ["fpsmaster"],
-      "features": ["LOADING_PAGES"],
-      "level": "high",
-      "decision": "none",
-      "reason": "只在世界內開啟畫面時換背景，不影響載入進度"
-    },
-    {
-      "mods": ["lightspeed"],
-      "features": ["ZIP", "LOADING_PAGES", "REPORT"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "ZIP 索引重複但只有外層會執行。啟動覆蓋畫面的關閉動作可重複"
-    },
-    {
-      "mods": ["modernfix"],
-      "features": ["ZIP"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "自己的索引在開頭就取消，LoadWeave 的索引不會建立"
-    },
-    {
-      "mods": ["quick-pack"],
-      "features": ["FONTS"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只換掉 selectProviders 內的迴圈，結果相同"
-    },
-    {
-      "mods": ["polydium"],
-      "features": ["MESHES"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "Polydium 的實體合批只處理 LoadWeave 沒有拿走的實體"
-    },
-    {
-      "mods": ["polydium"],
-      "features": ["PACING"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "交換鏈張數可疊加，呈現執行緒在取得下一張前會等完"
-    },
-    {
-      "mods": ["polydium"],
-      "features": ["AMBIENT", "RELOAD_FIX", "SHAPES", "SIDEBAR", "SKY_FIX"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只快取查詢或在頭尾清除自己的資料"
-    },
-    {
-      "mods": ["sodium"],
-      "features": ["MESHES", "SHAPES"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "方塊座標的來源資料保留原樣，覆寫的位移算式相同"
-    },
-    {
-      "mods": ["iris", "polydium-iris-vulkan", "super_resolution"],
-      "features": ["MESHES"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只在使用光影包時需要，LoadWeave 用 Iris 的公開介面偵測並停用實體網格"
-    },
-    {
-      "mods": ["polydium-iris-vulkan"],
-      "features": ["PACING"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只在提交前送出自己的命令"
-    },
-    {
-      "mods": ["reflex", "sodium-extra"],
-      "features": ["PACING"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "加上延遲標記或改變解析度，不改變提交順序"
-    },
-    {
-      "mods": ["slipstream"],
-      "features": ["PACING"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "改用自己的呈現方式。略過的幀不會呼叫穩定幀時間，其餘只等前一次提交完成"
-    },
-    {
-      "mods": ["entityculling", "lithium", "fabric-block-api-v1", "moonrise", "fpsmaster"],
-      "features": ["AMBIENT"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只加入自己的計數或判斷，不改變方塊的寫入與讀取"
-    },
-    {
-      "mods": ["fabric-registry-sync-v0", "carpet-ams-addition", "debugify"],
-      "features": ["SHAPES"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "在建立方塊時加入自己的工作，不改變形狀的計算"
-    },
-    {
-      "mods": ["cwb", "distanthorizons", "exploitpreventer", "ixeris", "smoothboot"],
-      "features": ["REPORT"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "在別的位置加入啟動工作，不改變報告的準備與等待"
-    },
-    {
-      "mods": ["c2me-opts-accel-opencl", "fabric-screen-api-v1", "gnetum", "sodium-extra", "ticksync-impl", "fpsmaster", "fabric-mod-protocol-api-v1", "stfu"],
-      "features": ["LOADING_PAGES"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "加入自己的介面或縮短覆蓋畫面，不改變每一幀的進入點"
-    },
-    {
-      "mods": ["b100lib"],
-      "features": ["TRANSLATIONS"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "在開頭載入自己的語言檔，LoadWeave 仍會呼叫這個方法"
-    },
-    {
-      "mods": ["tekst", "fpsmaster"],
-      "features": ["SIDEBAR"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "清除自己的快取或替換傳入的文字，快取以文字物件為鍵"
-    },
-    {
-      "mods": ["fabric-rendering-v1", "mercurizer", "sodium-extra", "chloride"],
-      "features": ["SKY_FIX"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "只改變繪製目標或天空的數值"
-    },
-    {
-      "mods": ["fabric-renderer-api-v1", "fabric-rendering-v1", "togglenametags", "betterblockentities", "immediatelyfast"],
-      "features": ["MESHES", "RELOAD_FIX"],
-      "level": "medium",
-      "decision": "none",
-      "reason": "不改變模型的形狀，或處理別種提交內容"
-    },
-    {
-      "mods": ["async-pack-scan", "nopackcompatcheck", "opack2reload", "resourcepackchecker", "rpc", "rrls", "forcecloseworldloadingscreen"],
-      "features": ["ZIP", "TRANSITIONS"],
-      "level": "job",
-      "decision": "none",
-      "reason": "處理資源包的掃描畫面、提示或是否重載，不讀取 ZIP 的目錄"
-    },
-    {
-      "mods": ["betterblockentities", "betterrenderdistance", "fastchestrevived", "i-see-you-over-there", "obe"],
-      "features": ["MESHES"],
-      "level": "job",
-      "decision": "none",
-      "reason": "處理方塊實體或可見距離，不處理實體模型"
-    },
-    {
-      "mods": ["ksyxis"],
-      "features": ["LOADING_PAGES", "TRANSITIONS"],
-      "level": "job",
-      "decision": "none",
-      "reason": "減少要產生的區塊，不碰載入畫面"
-    },
-    {
-      "mods": ["lazy-language-loader"],
-      "features": ["FAST_LANGUAGE", "TRANSLATIONS"],
-      "level": "job",
-      "decision": "none",
-      "reason": "見同一個模組的另一筆"
-    },
-    {
-      "mods": ["rawinputbuffer", "reflex", "smoothboot"],
-      "features": ["PACING", "REPORT"],
-      "level": "job",
-      "decision": "none",
-      "reason": "處理輸入、延遲標記或執行緒優先權"
-    }
+ "bypassed": {
+  "MESHES": [
+   "net/minecraft/client/model/geom/ModelPart",
+   "net/minecraft/client/model/geom/ModelPart$Cube",
+   "net/minecraft/client/model/geom/ModelPart$Polygon",
+   "net/minecraft/client/model/geom/ModelPart$Vertex",
+   "net/minecraft/client/model/Model",
+   "net/minecraft/client/renderer/feature/ModelFeatureRenderer",
+   "net/minecraft/client/renderer/feature/ItemFeatureRenderer",
+   "net/minecraft/client/renderer/feature/RenderTypeFeatureRenderer",
+   "net/minecraft/client/renderer/SubmitNodeCollection",
+   "net/minecraft/client/renderer/SubmitNodeStorage",
+   "net/minecraft/client/renderer/OrderedSubmitNodeCollector",
+   "net/minecraft/client/renderer/StagedVertexBuffer",
+   "net/minecraft/client/renderer/RenderPipelines",
+   "net/minecraft/client/renderer/ShaderManager",
+   "net/minecraft/client/renderer/rendertype/RenderType",
+   "net/minecraft/client/renderer/rendertype/RenderTypes",
+   "net/minecraft/client/renderer/entity/LivingEntityRenderer.getRenderType",
+   "net/minecraft/client/resources/model/geometry/BakedQuad",
+   "com/mojang/blaze3d/vertex/BufferBuilder",
+   "com/mojang/blaze3d/vertex/VertexConsumer"
+  ],
+  "AMBIENT": [
+   "net/minecraft/world/level/block/Block.animateTick"
+  ],
+  "PACING": [
+   "com/mojang/blaze3d/systems/GpuSurface",
+   "com/mojang/blaze3d/vulkan/VulkanDevice",
+   "com/mojang/blaze3d/vulkan/VulkanQueue"
+  ],
+  "SIDEBAR": [
+   "net/minecraft/network/chat/MutableComponent.getVisualOrderText",
+   "net/minecraft/locale/Language.getVisualOrder",
+   "net/minecraft/client/gui/Font.width",
+   "net/minecraft/client/StringSplitter.stringWidth"
   ]
+ },
+ "indirect": {
+  "MESHES": {
+   "extends": [
+    "net/minecraft/client/model/geom/ModelPart",
+    "net/minecraft/client/model/geom/ModelPart$Cube"
+   ],
+   "calls": [
+    "renderToBuffer"
+   ],
+   "uses": [
+    "net/minecraft/client/model/geom/ModelPart.render",
+    "net/minecraft/client/model/geom/ModelPart.cubes",
+    "net/minecraft/client/model/geom/ModelPart.children",
+    "net/minecraft/client/model/geom/ModelPart$Cube.polygons"
+   ]
+  }
+ },
+ "jobs": {
+  "MESHES": "entity (model|render)|instanc|render.*entit|entit.*render",
+  "SIDEBAR": "scoreboard|sidebar",
+  "AMBIENT": "animate ?tick|ambient|random display",
+  "PACING": "frame ?(pacing|time)|low latency|input lag|reflex",
+  "LOADING_PAGES": "loading (screen|bar|overlay|terrain)|world load",
+  "TRANSITIONS": "loading (screen|terrain)|world load",
+  "BACKGROUND": "resource ?pack|reload",
+  "FAST_LANGUAGE": "language",
+  "TRANSLATIONS": "language",
+  "ZIP": "resource ?pack|\\bzip\\b",
+  "FONTS": "\\bfonts?\\b",
+  "REPORT": "startup|launch time|boot",
+  "SHAPES": "voxel ?shape|blockstate cache",
+  "ATLAS": "atlas|stitch|sprite"
+ },
+ "reviewed": [
+  {"mods": ["spa_packs"], "features": ["MESHES"], "level": "medium", "decision": "yield", "reason": "在 ModelPart.render 彎曲四肢，實體網格不呼叫這個方法，彎曲會消失", "read": "source"},
+  {"mods": ["resolutionscaler"], "features": ["MESHES"], "level": "medium", "decision": "yield", "reason": "在 ModelPart.compile 記錄每個頂點的移動，供時間性放大與補幀使用；實體網格略過它，移動的實體會有殘影", "read": "bytecode"},
+  {"mods": ["asyncparticles"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "reason": "把 animateTick 移到工作執行緒，環境方塊索引會同時被渲染執行緒的 setBlockState 修改，可能漏掉方塊", "read": "source"},
+  {"mods": ["stfu"], "features": ["REPORT"], "level": "high", "decision": "yield", "reason": "把 CrashReport.preload 換成設定目前執行緒的優先權；LoadWeave 在背景執行緒呼叫它，會設錯執行緒", "read": "source"},
+  {"mods": ["feather_legacy"], "features": ["LOADING_PAGES"], "level": "high", "decision": "yield", "reason": "自行畫整個 LoadingOverlay 並取消原版，與背景重載和統一載入畫面互相覆蓋", "read": "bytecode"},
+  {"mods": ["iris", "polydium-iris-vulkan"], "features": ["SKY_FIX"], "level": "high", "decision": "none", "reason": "LoadWeave 只在沒有天空資料的那一幀取消。Iris 的階段會留在天空，下一個階段會重設", "read": "source"},
+  {"mods": ["polydium"], "features": ["SKY_FIX"], "level": "high", "decision": "none", "reason": "延後繪製天空時仍呼叫原本的方法，取消照樣有效", "read": "bytecode"},
+  {"mods": ["polydium"], "features": ["LOADING_PAGES"], "level": "high", "decision": "none", "reason": "只取消遊戲中重載的覆蓋畫面。背景重載已讓給 Polydium，啟動畫面不受影響", "read": "source"},
+  {"mods": ["moonrise"], "features": ["AMBIENT"], "level": "high", "decision": "none", "reason": "覆寫後仍在 RETURN 清除索引，注入點不受影響", "read": "source"},
+  {"mods": ["sodium_extras"], "features": ["FAST_LANGUAGE"], "level": "high", "decision": "none", "reason": "兩邊做同一件事，只有外層會執行，結果相同", "read": "source"},
+  {"mods": ["chloride", "lazy-language-loader"], "features": ["FAST_LANGUAGE", "TRANSLATIONS"], "level": "medium", "decision": "none", "reason": "兩邊做同一件事，只有外層會執行，結果相同", "read": "source"},
+  {"mods": ["fpsmaster"], "features": ["LOADING_PAGES"], "level": "high", "decision": "none", "reason": "只在世界內開啟畫面時換背景，不影響載入進度", "read": "bytecode"},
+  {"mods": ["lightspeed"], "features": ["ZIP", "LOADING_PAGES", "REPORT"], "level": "medium", "decision": "none", "reason": "ZIP 索引重複但只有外層會執行。啟動覆蓋畫面的關閉動作可重複", "read": "source"},
+  {"mods": ["modernfix"], "features": ["ZIP"], "level": "medium", "decision": "none", "reason": "自己的索引在開頭就取消，LoadWeave 的索引不會建立", "read": "bytecode"},
+  {"mods": ["quick-pack"], "features": ["FONTS"], "level": "medium", "decision": "none", "reason": "只換掉 selectProviders 內的迴圈，結果相同", "read": "source"},
+  {"mods": ["polydium"], "features": ["MESHES"], "level": "medium", "decision": "none", "reason": "Polydium 的實體合批只處理 LoadWeave 沒有拿走的實體", "read": "bytecode"},
+  {"mods": ["polydium"], "features": ["PACING"], "level": "medium", "decision": "none", "reason": "交換鏈張數可疊加，呈現執行緒在取得下一張前會等完", "read": "bytecode"},
+  {"mods": ["polydium"], "features": ["AMBIENT", "RELOAD_FIX", "SHAPES", "SIDEBAR", "SKY_FIX"], "level": "medium", "decision": "none", "reason": "只快取查詢或在頭尾清除自己的資料", "read": "bytecode"},
+  {"mods": ["sodium"], "features": ["MESHES", "SHAPES"], "level": "medium", "decision": "none", "reason": "方塊座標的來源資料保留原樣，覆寫的位移算式相同", "read": "source"},
+  {"mods": ["iris", "polydium-iris-vulkan", "super_resolution"], "features": ["MESHES"], "level": "medium", "decision": "none", "reason": "只在使用光影包時需要，LoadWeave 用 Iris 的公開介面偵測並停用實體網格", "read": "source"},
+  {"mods": ["polydium-iris-vulkan"], "features": ["PACING"], "level": "medium", "decision": "none", "reason": "只在提交前送出自己的命令", "read": "bytecode"},
+  {"mods": ["reflex", "sodium-extra"], "features": ["PACING"], "level": "medium", "decision": "none", "reason": "加上延遲標記或改變解析度，不改變提交順序", "read": "source"},
+  {"mods": ["slipstream"], "features": ["PACING"], "level": "medium", "decision": "none", "reason": "改用自己的呈現方式。略過的幀不會呼叫穩定幀時間，其餘只等前一次提交完成", "read": "source"},
+  {"mods": ["entityculling", "lithium", "fabric-block-api-v1", "moonrise", "fpsmaster"], "features": ["AMBIENT"], "level": "medium", "decision": "none", "reason": "只加入自己的計數或判斷，不改變方塊的寫入與讀取", "read": "source"},
+  {"mods": ["fabric-registry-sync-v0", "carpet-ams-addition", "debugify"], "features": ["SHAPES"], "level": "medium", "decision": "none", "reason": "在建立方塊時加入自己的工作，不改變形狀的計算", "read": "source"},
+  {"mods": ["cwb", "distanthorizons", "exploitpreventer", "ixeris", "smoothboot"], "features": ["REPORT"], "level": "medium", "decision": "none", "reason": "在別的位置加入啟動工作，不改變報告的準備與等待", "read": "source"},
+  {"mods": ["c2me-opts-accel-opencl", "fabric-screen-api-v1", "gnetum", "sodium-extra", "ticksync-impl", "fpsmaster", "fabric-mod-protocol-api-v1", "stfu"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "none", "reason": "加入自己的介面或縮短覆蓋畫面，不改變每一幀的進入點", "read": "bytecode"},
+  {"mods": ["b100lib"], "features": ["TRANSLATIONS"], "level": "medium", "decision": "none", "reason": "在開頭載入自己的語言檔，LoadWeave 仍會呼叫這個方法", "read": "bytecode"},
+  {"mods": ["tekst", "fpsmaster"], "features": ["SIDEBAR"], "level": "medium", "decision": "none", "reason": "清除自己的快取或替換傳入的文字，快取以文字物件為鍵", "read": "source"},
+  {"mods": ["fabric-rendering-v1", "mercurizer", "sodium-extra", "chloride"], "features": ["SKY_FIX"], "level": "medium", "decision": "none", "reason": "只改變繪製目標或天空的數值", "read": "source"},
+  {"mods": ["fabric-renderer-api-v1", "fabric-rendering-v1", "togglenametags", "betterblockentities", "immediatelyfast"], "features": ["MESHES", "RELOAD_FIX"], "level": "medium", "decision": "none", "reason": "不改變模型的形狀，或處理別種提交內容", "read": "bytecode"},
+  {"mods": ["async-pack-scan", "nopackcompatcheck", "opack2reload", "resourcepackchecker", "rpc", "rrls", "forcecloseworldloadingscreen"], "features": ["ZIP", "TRANSITIONS"], "level": "job", "decision": "none", "reason": "處理資源包的掃描畫面、提示或是否重載，不讀取 ZIP 的目錄", "read": "hook"},
+  {"mods": ["betterblockentities", "betterrenderdistance", "fastchestrevived", "i-see-you-over-there", "obe"], "features": ["MESHES"], "level": "job", "decision": "none", "reason": "處理方塊實體或可見距離，不處理實體模型", "read": "hook"},
+  {"mods": ["ksyxis"], "features": ["LOADING_PAGES", "TRANSITIONS"], "level": "job", "decision": "none", "reason": "減少要產生的區塊，不碰載入畫面", "read": "hook"},
+  {"mods": ["lazy-language-loader"], "features": ["FAST_LANGUAGE", "TRANSLATIONS"], "level": "job", "decision": "none", "reason": "見同一個模組的另一筆", "read": "source"},
+  {"mods": ["rawinputbuffer", "reflex", "smoothboot"], "features": ["PACING", "REPORT"], "level": "job", "decision": "none", "reason": "處理輸入、延遲標記或執行緒優先權", "read": "hook"},
+  {"mods": ["entity_texture_features"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "發光與附魔貼圖在 ModelPart.render 結尾再畫一次，貼圖替換在 getVertexBuilder；實體網格都不呼叫"},
+  {"mods": ["fusion"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "FusionModelPart 覆寫 render，每一幀換掉子部件與方塊；實體網格只建一次且不呼叫 render"},
+  {"mods": ["hmi_animations"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "在 ItemFeatureRenderer.prepareSubmit 取消原版並自己畫手持物品，在 translateAndRotate 還原手臂姿勢；兩者都被略過"},
+  {"mods": ["punchy"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "hook", "reason": "在 ModelPart.translateAndRotate 改變部件的矩陣，實體網格不呼叫它。授權禁止反編譯，只依掛載位置判斷"},
+  {"mods": ["physicsmod"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "在 prepareModel、ModelPart.render 與 compile 收集方塊，用於死亡碎裂、布偶與火焰；實體網格都不呼叫"},
+  {"mods": ["geckolib"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "在 setupAnim 隱藏其他部件，在 prepareModel 結尾還原；實體網格只呼叫前者，GeckoLib 生物身上的原版盔甲會一直隱藏"},
+  {"mods": ["xaerominimap"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "雷達圖示靠 prepareModel、renderToBuffer 與 ModelPart.compile 追蹤模型；實測圖示曾少掉帽子等圖層。它用自己的提交清單，實體網格改為只接手世界主畫面後不再受影響"},
+  {"mods": ["visuality"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "在 Block.animateTick 結尾為一般方塊加粒子，環境方塊索引會略過這些方塊"},
+  {"mods": ["particlerain"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "read": "source", "reason": "在 doAnimateTick 結尾為每個方塊加效果，一般方塊會提早結束"},
+  {"mods": ["particular"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "在 animateTick 之後為草、花與空氣加螢火蟲與灰塵，一般方塊會提早結束"},
+  {"mods": ["polytone"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "包住 animateTick 執行資源包定義的方塊粒子，一般方塊會提早結束"},
+  {"mods": ["subtle_effects"], "features": ["AMBIENT"], "level": "medium", "decision": "yield", "read": "bytecode", "reason": "在 animateTick 之前加螢火蟲、生態域與瀑布效果，一般方塊會提早結束"},
+  {"mods": ["bedrockify"], "features": ["LOADING_PAGES"], "level": "high", "decision": "yield", "read": "source", "reason": "自己畫整個 LevelLoadingScreen 並取消原版，統一載入畫面的進度條會疊在上面"},
+  {"mods": ["drippyloadingscreen"], "features": ["LOADING_PAGES", "TRANSITIONS", "SIDEBAR"], "level": "high", "decision": "yield", "read": "bytecode", "reason": "自訂整個 LoadingOverlay，統一載入畫面會取消它的進度條並畫自己的", "places": ["LoadingOverlay.*"]},
+  {"mods": ["dark-loading-screen", "puzzle"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "yield", "read": "source", "reason": "自訂進度條的顏色，統一載入畫面取消原版進度條，設定會失效"},
+  {"mods": ["fallingleaves"], "features": ["AMBIENT"], "level": "medium", "decision": "none", "read": "source", "reason": "樹葉方塊自己覆寫 animateTick，照常執行。只有使用者在設定中加入的一般方塊不會掉葉子；預設清單是空的"},
+  {"mods": ["flashback"], "features": ["AMBIENT"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只在匯出影片時重設亂數"},
+  {"mods": ["waterdripsound"], "features": ["AMBIENT"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "預設範圍與原版相同。把範圍倍率調到 1 以上時，32 格外的方塊可能沒有聲音"},
+  {"mods": ["tweakeroo"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "bytecode", "reason": "只在開頭依設定隱藏整個計分板"},
+  {"mods": ["betterf3", "noxesium"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "source", "reason": "依設定隱藏或縮放整個計分板，仍呼叫原本的方法"},
+  {"mods": ["skyhanni"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "source", "reason": "依設定隱藏計分板或換掉傳入的文字；快取以文字物件為鍵。寬度修改在文字不變時可能晚一次更新"},
+  {"mods": ["skyblocker", "chattools", "asyncparticles"], "features": ["SIDEBAR"], "level": "medium", "decision": "none", "read": "source", "reason": "只處理自己的文字、離線訊息或亂數來源"},
+  {"mods": ["drippyloadingscreen"], "features": ["SIDEBAR"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只在字型套用後記下完成"},
+  {"mods": ["invmove"], "features": ["LOADING_PAGES"], "level": "high", "decision": "none", "read": "source", "reason": "只依設定隱藏背包等畫面的背景"},
+  {"mods": ["skyblocker"], "features": ["LOADING_PAGES"], "level": "high", "decision": "none", "read": "source", "reason": "在 Hypixel 隱藏 LevelLoadingScreen；統一載入畫面的進度條仍可能短暫出現"},
+  {"mods": ["viafabricplus"], "features": ["LOADING_PAGES", "REPORT", "TRANSLATIONS"], "level": "medium", "decision": "none", "read": "source", "reason": "在畫面結尾加上 Classic 伺服器的進度文字、選擇原因或在開頭啟動；不改變我們的進入點"},
+  {"mods": ["fadeless", "kiwi"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "none", "read": "source", "reason": "只縮短覆蓋畫面的淡出，或在畫面更新中加入自己的圖層"},
+  {"mods": ["flashback", "walksylib"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只在淡出時結束覆蓋畫面或預熱自己的面板"},
+  {"mods": ["carpet", "immersiveui"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "none", "read": "source", "reason": "只在離線時清除自己的資料，或在背景之後加動畫"},
+  {"mods": ["architectury", "axiom", "blur", "inventoryprofilesnext", "lambdynlights", "malilib", "physicsmod", "pingwheel", "polytone", "replaymod", "shatterlib", "skyhanni", "spruceui", "subtle_effects", "tcdcommons", "xaerolib", "xaerominimap", "xaeroworldmap"], "features": ["LOADING_PAGES"], "level": "medium", "decision": "none", "read": "hook", "reason": "在 Gui.extractRenderState 的頭尾或畫面呼叫的前後加入自己的介面，沒有取消", "places": ["Gui.extractRenderState"]},
+  {"mods": ["jade", "collective", "flashback"], "features": ["TRANSLATIONS"], "level": "medium", "decision": "none", "read": "source", "reason": "在語言載入結尾讀取自己的語言檔，我們仍呼叫這個方法"},
+  {"mods": ["axiom", "respackopts"], "features": ["TRANSLATIONS"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "在語言載入結尾更新自己的文字，我們仍呼叫這個方法"},
+  {"mods": ["euphoria_patcher", "notenoughcrashes"], "features": ["REPORT"], "level": "medium", "decision": "none", "read": "source", "reason": "只在 Main.main 開頭初始化自己"},
+  {"mods": ["physicsmod"], "features": ["REPORT"], "level": "medium", "decision": "none", "read": "hook", "reason": "只在 Main.main 加入自己的工作"},
+  {"mods": ["nuit", "skyboxify"], "features": ["SKY_FIX", "ZIP"], "level": "high", "decision": "none", "read": "source", "reason": "我們只在天空資料還沒有擷取時取消；它們的天空都在擷取之後才畫"},
+  {"mods": ["fancymenu"], "features": ["PACING", "ZIP", "MESHES"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "提交前回收自己的 Vulkan 資源，著色器只在找不到時補上；目錄為空時我們用原版的清單"},
+  {"mods": ["firstperson", "waveycapes", "shouldersurfing", "spell_engine", "skyhanni", "render-chest", "tslatentitystatus", "subtle_effects"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "source", "reason": "在提交前改變可見性、顏色或繪製類型，或使用自己的提交階段，實體網格照樣採用"},
+  {"mods": ["render-chest", "xaeroplus", "xaerolib", "naturalist", "betternether", "malilib"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只有存取子、外框、頂點上限或另外提交的模型"},
+  {"mods": ["azurelib", "friendsandfoes", "endrem", "betterend", "owo", "polytone", "snow", "puzzle", "noxesium", "euphoria_patcher"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "source", "reason": "只讀取模型、改寫著色器原始碼或用自訂幾何另外繪製，不改變我們拿走的提交"},
+  {"mods": ["graveyard", "journeymap", "fabric-renderer-indigo"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "hook", "reason": "只有存取子或讀取方塊形狀，沒有掛在我們略過的方法"},
+  {"mods": ["debugify", "lazyyyyy", "mercurizer", "obe", "moreculling", "sodium-extra"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "source", "reason": "只改變烽火台的剔除、區塊著色器或方塊實體，或沒有內容"},
+  {"mods": ["fpsmaster", "gpu_booster", "gputape", "seedrenderer"], "features": ["MESHES"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只有存取子，或快取繪製類型與自己的著色器"},
+  {"mods": ["resolutionscaler"], "features": ["PACING"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只有存取子"},
+  {"mods": ["ambientenvironment", "ambientsounds", "cobweb", "coolrain", "dark-loading-screen", "drippyloadingscreen", "entity_texture_features", "fabric-language-kotlin", "fusion", "globalpacks", "i18nupdatemod", "lithostitched", "lootr", "no-resource-pack-warnings", "nuit", "optigui", "polytone", "puzzle", "resourcepackoverrides", "resourcify", "respackopts"], "features": ["AMBIENT", "ZIP", "LOADING_PAGES", "TRANSITIONS", "FAST_LANGUAGE", "TRANSLATIONS", "ATLAS", "MESHES"], "level": "job", "decision": "none", "read": "hook", "reason": "說明提到相近的事，但沒有掛在這項功能的方法上"},
+  {"mods": ["mercurizer"], "features": ["PACING"], "level": "medium", "decision": "none", "read": "source", "reason": "只修改 Sodium 著色器的編譯"}
+ ]
 }

@@ -16,13 +16,15 @@ class CompatibilityTest {
 
     @Test
     void everythingRunsOnItsOwn() {
-        assertEquals(EnumSet.allOf(Feature.class), with("minecraft", "fabric-api", "sodium", "skyboxify").available());
+        assertEquals(EnumSet.allOf(Feature.class), with("minecraft", "fabric-api", "sodium", "skyboxify", "xaerominimap").available());
     }
 
     @ParameterizedTest
     @CsvSource({"modernfix, ATLAS", "modernfix, FONTS", "polydium, ZIP", "polydium, BACKGROUND", "rrls, LOADING_PAGES",
         "fancymenu, LOADING_PAGES", "languagereload, FAST_LANGUAGE", "noloadingscreen, TRANSITIONS",
-        "spa_packs, MESHES", "resolutionscaler, MESHES", "skinlayers3d, MESHES", "feather_legacy, LOADING_PAGES", "stfu, REPORT", "asyncparticles, AMBIENT"})
+        "spa_packs, MESHES", "resolutionscaler, MESHES", "skinlayers3d, MESHES", "feather_legacy, LOADING_PAGES", "stfu, REPORT", "asyncparticles, AMBIENT",
+        "geckolib, MESHES", "physicsmod, MESHES", "entity_texture_features, MESHES", "visuality, AMBIENT", "polytone, AMBIENT",
+        "drippyloadingscreen, LOADING_PAGES", "puzzle, LOADING_PAGES"})
     void stepsAsideForTheSameJob(String mod, Feature feature) {
         assertEquals("other", with(mod).unavailable(feature));
     }

@@ -31,6 +31,14 @@ class Reader:
     def class_name(self, index):
         return self.pool[struct.unpack(">H", self.pool[index][1])[0]]
 
+    def members_used(self):
+        found = set()
+        for item in self.pool.values():
+            if isinstance(item, tuple) and item[0] in (9, 10, 11):
+                owner, member = struct.unpack(">HH", item[1])
+                found.add(self.class_name(owner) + "." + self.pool[struct.unpack(">HH", self.pool[member][1])[0]])
+        return found
+
     def value(self):
         tag = chr(self.take("B"))
         if tag == "e":
@@ -73,8 +81,8 @@ def parse(data):
     reader.constants()
     reader.take("H")
     name = reader.class_name(reader.take("H"))
-    reader.take("H")
+    parent = reader.take("H")
     interfaces = reader.take("H")
     reader.at += 2 * interfaces
     reader.members()
-    return dict(name=name, methods=reader.members(), annotations=reader.annotations())
+    return dict(name=name, parent=reader.class_name(parent) if parent else None, uses=reader.members_used(), methods=reader.members(), annotations=reader.annotations())
