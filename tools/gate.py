@@ -41,6 +41,7 @@ class Step:
     env: dict = field(default_factory=dict)
     goal: str = "結束碼 0"
     excusable: bool = False
+    alone: bool = False
 
 
 def tool(name, *args):
@@ -94,6 +95,10 @@ def steps():
         case = f"picture-{name}={jar},+opt:particles~2,+D:-Dprobe.picture=true,{HIDE_FPS},{flags}"
         yield Step(f"picture-{name}", "games", [tool("pacing/java_run.py", 1, case)], "picture",
                    goal="與原版不同的像素不超過 0.003%，對照組為 0", excusable=True)
+    behaviour = ["behaviour.py", "--jar", DIST / filename("26.2"), "--learn", 5]
+    yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True,
+               goal="和常見的衝突模組一起裝時畫面與效果正確，全部關閉時等於沒安裝")
+    yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, goal="使用者的模組組：同上")
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
     yield Step("read-diff", "manual", goal="讀過與上一版的全部差異，沒有未完成的程式、別人的程式或寫死的裝置假設")
     yield Step("changelog", "manual", goal="更新內容與說明文件已寫好，含已知問題")
@@ -243,12 +248,15 @@ def run(chosen, results):
     if any(results.state(step) == "fail" for step in static):
         print("前面的檢查沒過，不啟動遊戲。")
         return
+    later = [step for step in games if step.alone]
+    games = [step for step in games if not step.alone]
     shared = [step for step in games if step.kind != "exit"]
     with ThreadPoolExecutor(LANES) as pool:
         jobs = [pool.submit(in_order, shared, results)] if shared else []
         jobs += [pool.submit(perform, step, results) for step in games if step.kind == "exit"]
         for job in jobs:
             job.result()
+    in_order(later, results)
     last = [step for step in chosen if step.stage == "speed"]
     if last:
         with alone():
