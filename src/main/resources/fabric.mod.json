@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "loadweave",
+  "version": "0.0.0",
+  "name": "LoadWeave",
+  "description": "Smoother loading screens, faster resource reloads and less work per frame in busy worlds. Open /loadweave to configure.",
+  "authors": ["LoadWeave contributors"],
+  "license": "LicenseRef-All-Rights-Reserved",
+  "icon": "assets/loadweave/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.loadweave.LoadWeave"],
+    "modmenu": ["dev.loadweave.MenuIntegration"]
+  },
+  "mixins": ["loadweave.mixins.json"],
+  "depends": {
+    "java": ">=25",
+    "fabric-api-base": "*",
+    "fabric-resource-loader-v1": "*",
+    "fabric-command-api-v2": "*"
+  },
+  "suggests": {"modmenu": "*"}
+}

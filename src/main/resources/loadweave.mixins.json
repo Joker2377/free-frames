@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.loadweave.optimize",
+  "plugin": "dev.loadweave.OptimizationPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8.7",
+  "client": [],
+  "injectors": {"defaultRequire": 0}
+}

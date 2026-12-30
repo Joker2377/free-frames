@@ -1,0 +1,43 @@
+package dev.loadweave;
+
+import java.util.List;
+import java.util.Set;
+import org.objectweb.asm.tree.ClassNode;
+import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
+import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+
+public final class OptimizationPlugin implements IMixinConfigPlugin {
+    @Override public void onLoad(String pkg) {}
+
+    @Override
+    public boolean shouldApplyMixin(String targetClassName, String name) {
+        return switch (name.substring(name.lastIndexOf('.') + 1)) {
+            case "GuiOverlayAccess", "LoadingFrameMixin", "ReloadAccess", "ReloadPhaseAccess", "ReloadOverlayMixin", "ConnectAccess", "LevelLoadingAccess", "LevelLoadingMixin",
+                 "LoadingBackgroundMixin", "TransferMixin" -> true;
+            case "MessagePageMixin", "ReconfigPageMixin" -> available(Feature.LOADING_PAGES);
+            case "TerrainTrackerMixin" -> available(Feature.TRANSITIONS);
+            case "LanguageSwitchMixin" -> available(Feature.FAST_LANGUAGE);
+            case "TranslationMixin" -> available(Feature.TRANSLATIONS);
+            case "FontBatchAccess", "FontPreparationMixin", "FontResultMixin", "FontSelectionAccess" -> available(Feature.FONTS);
+            case "PackDirectoryMixin" -> Feature.ZIP.active();
+            case "AtlasRegionMixin" -> Feature.ATLAS.active();
+            case "StartupMixin", "ReserveMixin" -> Feature.REPORT.active();
+            case "BlocksMixin", "SupportMixin" -> Feature.SHAPES.active();
+            case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Feature.SIDEBAR.active();
+            case "AmbientSectionMixin", "AmbientEffectsMixin" -> Feature.AMBIENT.active();
+            case "PipelineLifetimeMixin" -> Feature.RELOAD_FIX.active();
+            case "PacedSurfaceMixin", "PacedEncoderMixin" -> Feature.PACING.active();
+            default -> throw new IllegalStateException("Unknown LoadWeave mixin " + name);
+        };
+    }
+
+    private static boolean available(Feature feature) {
+        return Settings.SYSTEM.unavailable(feature) == null;
+    }
+
+    @Override public String getRefMapperConfig() { return null; }
+    @Override public void acceptTargets(Set<String> mine, Set<String> others) {}
+    @Override public List<String> getMixins() { return null; }
+    @Override public void preApply(String name, ClassNode node, String mixin, IMixinInfo info) {}
+    @Override public void postApply(String name, ClassNode node, String mixin, IMixinInfo info) {}
+}

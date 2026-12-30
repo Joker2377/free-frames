@@ -1,0 +1,3 @@
+kill @e[type=!player]
+fill -20 199 -20 20 199 20 minecraft:air
+tp @a 0.5 110 0.5

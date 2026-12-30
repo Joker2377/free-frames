@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "loadweave_verify",
+  "version": "1.0.0",
+  "environment": "client",
+  "mixins": ["loadweave.verify.mixins.json"]
+}

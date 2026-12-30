@@ -1,0 +1,15 @@
+/.work/
+/build/
+/dist/
+/run/
+/.gradle/
+__pycache__/
+*.pyc
+*.jar
+*.log
+*.jfr
+*.hprof
+hs_err_pid*
+.idea/
+.vscode/
+.DS_Store

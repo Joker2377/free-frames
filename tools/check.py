@@ -1,0 +1,279 @@
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from build import filename, jar, tree, verify
+from environment import BUILD, DIST, META, PLAYER_PROFILE, ROOT, VERSIONS, Game, artifact, assets, jdk, layer_sources, sha, write_args
+
+GAMETEST = "fabric-client-gametest-api-v1"
+MARKERS = {
+    "gametest": ["LOADWEAVE_GAMETEST_OK"],
+    "audit": ["LOADWEAVE_AUDIT_OK"],
+    "world": ["LOADWEAVE_WORLD_OK", "LOADWEAVE_HOP_OK", "LOADWEAVE_WORLD_REOPENED", "LOADWEAVE_COMMAND_OK", "LOADWEAVE_PREVIEW_OK"],
+    "soak": ["LOADWEAVE_SOAK_OK"],
+    "packs": ["LOADWEAVE_PACKS_OK"],
+    "transit": ["LOADWEAVE_TRANSIT_OK"],
+    "bench": ["LOADWEAVE_BENCH_OK"],
+    "verify": ["LOADWEAVE_VERIFIED", "LOADWEAVE_SHAPES_OK", "LOADWEAVE_REPORT_OK", "LOADWEAVE_LAYOUT_OK",
+               "LOADWEAVE_STITCH_OK", "LOADWEAVE_FONTS_OK"],
+    "startup": ["LOADWEAVE_STARTUP_OK"],
+    "sidebar": ["LOADWEAVE_TEXT_OK"],
+    "vulkan": ["LOADWEAVE_VULKAN_OK", "Using graphics backend Vulkan"],
+}
+
+
+def fixture(g, mode, release):
+    suite = {"startup": "verify", "sidebar": "verify", "world": "transit", "soak": "transit"}.get(mode, mode)
+    src = ROOT / "tests" / suite
+    name = f"test-{mode}-{os.getpid()}"
+    classes = g.javac(name, layer_sources(src / "java").values(), [release, *g.fabric_modules(), *([artifact(g.version, GAMETEST)] if mode == "gametest" else [])])
+    output = g.dir / (name + ".jar")
+    jar(output, {**tree(classes), **tree(src / "resources")})
+    shutil.rmtree(classes)
+    (g.dir / (name + ".args")).unlink(missing_ok=True)
+    return output
+
+
+def prepare(g, mode, opts, host=None):
+    v = g.version
+    release = DIST / filename(v)
+    verify(release, v)
+    test = fixture(g, mode, release)
+    folder = ROOT / "run" / v
+    folder.mkdir(parents=True, exist_ok=True)
+    instance = Path(tempfile.mkdtemp(prefix=("guest" if host else mode) + "-", dir=folder))
+    mods = instance / "mods"
+    mods.mkdir()
+    (instance / "config").mkdir()
+    shutil.move(test, mods / f"test-{mode}.jar")
+    actual = release if opts.baseline else mods / release.name
+    if not opts.baseline:
+        shutil.copyfile(release, actual)
+    plain_host = mode == "transit" and opts.stack == "local" and not host
+    if opts.compat and not plain_host:
+        add_compat(g, mods, opts.stack)
+    elif mode == "gametest":
+        for project in ("fabric-api", GAMETEST):
+            source = artifact(v, project)
+            shutil.copyfile(source, mods / source.name)
+    elif not opts.baseline:
+        for module in g.fabric_modules():
+            shutil.copyfile(module, mods / module.name)
+    if opts.disable:
+        (instance / "config/loadweave.json").write_text(
+            json.dumps({name: False for name in opts.disable}), encoding="utf-8")
+    if mode in ("packs", "bench", "verify") or (mode == "transit" and not host):
+        from packs import generate
+        generate(g, instance, opts.heavy, missing_language=mode == "packs")
+    options = ["pauseOnLostFocus:false", "maxFps:90", "enableVsync:false", "onboardAccessibility:false",
+               "renderDistance:6", "simulationDistance:5", "lang:zh_tw", "guiScale:2", "soundCategory_master:0.0",
+               "fullscreen:false", "showAutosaveIndicator:false", "tutorialStep:none", "narrator:0"]
+    backend = opts.backend or ("vulkan" if mode == "vulkan" or opts.stack == "local" else None)
+    if backend:
+        with zipfile.ZipFile(g.jar) as z:
+            data_version = json.loads(z.read("version.json"))["world_version"]
+        options[:0] = [f"version:{data_version}", f'preferredGraphicsBackend:"{backend}"']
+    (instance / "options.txt").write_text("\n".join(options) + "\n", encoding="utf-8")
+    args = ["-Xms512m", "-Xmx3072m", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
+            "-Dstderr.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow",
+            "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED", "-Dfabric.log.disableAnsi=true",
+            "-Dfabric.skipErrorGUI=true", "-Dfabric.gameJarPath=" + str(g.jar),
+            "-Djava.awt.headless=" + ("true" if mode == "audit" else "false"),
+            "-Dloadweave.test.hash=" + sha(actual),
+            "-Dloadweave.test.disabled=" + ",".join(opts.disable),
+            "-Dloadweave.test.baseline=" + str(opts.baseline).lower(),
+            "-Dloadweave.test.heavy=" + str(opts.heavy).lower(),
+            "-Dloadweave.test.mode=" + mode,
+            "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + str(instance / "natives/lwjgl"),
+            "-Djna.tmpdir=" + str(instance / "natives/jna"), "-Dio.netty.native.workdir=" + str(instance / "natives/netty")]
+    if opts.processors:
+        args.append(f"-XX:ActiveProcessorCount={opts.processors}")
+    if v != "26.2":
+        args.append("-XX:StackShadowPages=32")
+    if mode == "transit":
+        link = (host or instance) / "link"
+        link.mkdir(exist_ok=True)
+        args += ["-Dloadweave.test.link=" + str(link), "-Dloadweave.test.guest=" + str(bool(host)).lower()]
+    if opts.refuse_copies:
+        args.append("-Dloadweave.test.refuseCopies=true")
+    if mode == "gametest":
+        args.append("-Dfabric.client.gametest=true")
+    if mode == "soak":
+        args.append(f"-Dloadweave.test.rounds={opts.rounds}")
+    if opts.latency and mode == "transit":
+        args += [f"-Dloadweave.test.latency={opts.latency}", f"-Dloadweave.test.mbit={opts.mbit}"]
+    if opts.screenshots and mode in ("world", "transit"):
+        args.append("-Dloadweave.test.captures=" + str(instance / "captures"))
+    if opts.film and mode in ("world", "transit"):
+        args.append("-Dloadweave.test.film=" + str(instance / "film"))
+    if not opts.compat:
+        args.append("-Dmixin.debug.countInjections=true")
+    if opts.debug:
+        args.extend(["-Dmixin.debug.verbose=true", "-Dmixin.dumpTargetOnFailure=true"])
+    args += ["-cp", os.pathsep.join(map(str, g.cp)), "net.fabricmc.loader.impl.launch.knot.KnotClient",
+             "--username", "LoadGuest" if host else "LoadWeaveTest", "--version", v, "--gameDir", str(instance),
+             "--assetsDir", str(assets(g)), "--assetIndex", g.meta["assets"], "--accessToken", "0",
+             "--uuid", "f65f9885ff7848b48e480061dc3c3695" if host else "03cddf78532646b99ef6378088cb15b4",
+             "--width", "854", "--height", "480"]
+    write_args(instance / "launch.args", args)
+    return instance
+
+
+def add_installed(mods):
+    for source in (PLAYER_PROFILE / "mods").glob("*.jar"):
+        with zipfile.ZipFile(source) as z:
+            mod = json.loads(z.read("fabric.mod.json"), strict=False)["id"]
+        if mod not in ("loadweave", "noloadingscreen"):
+            shutil.copyfile(source, mods / source.name)
+    shutil.copytree(PLAYER_PROFILE / "config", mods.parent / "config", dirs_exist_ok=True)
+
+
+def add_compat(g, mods, group):
+    if group == "local":
+        return add_installed(mods)
+    v = g.version
+    pinned = json.loads((ROOT / "tools/compat.json").read_bytes())
+    groups = pinned["groups"][v]
+    if group != "modern":
+        for project in ["fabric-api", "modmenu"]:
+            source = artifact(v, project)
+            shutil.copyfile(source, mods / source.name)
+    names = list(groups["modern" if group == "modern" else "common"])
+    if group in ("extended", "polydium"):
+        names.extend(groups[group])
+    for name in names:
+        options = [ROOT / ".work/compat" / name, *(META.parent / "profiles").glob("*/mods/" + name)]
+        source = next((p for p in options if p.is_file() and sha(p) == pinned["sha256"][name]), None)
+        if not source:
+            raise FileNotFoundError("找不到指定的測試模組 " + name)
+        shutil.copyfile(source, mods / name)
+
+
+def run(v, opts):
+    mode = opts.mode
+    g = Game(v, opts.loader or ("0.20.1" if opts.stack == "local" else None))
+    instance = prepare(g, mode, opts)
+    if mode == "transit":
+        guest = prepare(g, mode, opts, host=instance)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            server = pool.submit(launch, g, opts, instance, instance)
+            remote = pool.submit(launch, g, opts, guest, instance)
+            return all([server.result(), remote.result()]), instance
+    return launch(g, opts, instance), instance
+
+
+def launch(g, opts, instance, host=None):
+    v, mode = g.version, opts.mode
+    print(f"{v} {mode} {instance}", flush=True)
+    log = instance / "console.log"
+    start = time.monotonic()
+    with log.open("wb") as out:
+        proc = subprocess.Popen([str(jdk() / "java"), "@launch.args"], cwd=instance,
+                                env={**os.environ, "ALSOFT_DRIVERS": "null"},
+                                stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        try:
+            rc = proc.wait(timeout=opts.timeout or (75 if mode == "audit" else 300))
+        except subprocess.TimeoutExpired:
+            with (instance / "threads.txt").open("wb") as dump:
+                try:
+                    subprocess.run([str(jdk() / "jcmd"), str(proc.pid), "Thread.print"], cwd=instance,
+                                   stdout=dump, stderr=subprocess.STDOUT, timeout=12)
+                finally:
+                    proc.kill()
+                    proc.wait()
+            rc = -1
+    text = log.read_text(encoding="utf-8", errors="replace")
+    missing = [m for m in MARKERS[mode] if m not in text]
+    failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "---- Minecraft Crash Report ----"))
+    ok = not rc and not missing and not failed
+    if host and not ok:
+        (host / "link/failed").touch()
+    result = dict(game=v, loader=g.loader, mode=mode, ok=ok, returncode=rc,
+                  seconds=round(time.monotonic()-start, 2), missing=missing,
+                  sha256=None if opts.baseline else sha(instance / "mods" / filename(v)),
+                  compat=opts.compat, stack=opts.stack, baseline=opts.baseline, heavy=opts.heavy,
+                  disabled=opts.disable, role=("guest" if host != instance else "host") if host else None)
+    if mode in ("bench", "verify"):
+        result["packs"] = [sha(p) for p in sorted((instance / "resourcepacks").glob("fixture*.zip"))]
+        result["fixture"] = sha(instance / "mods" / ("test-" + mode + ".jar"))
+    if mode == "verify" and ok:
+        result["verification"] = {file: sha(instance / file)
+                                  for file in ("state-support.bin", "stitch-order.bin", "atlas.tsv", "fonts.bin")}
+    (instance / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(json.dumps({k: result[k] for k in ("game", "mode", "ok", "seconds", "missing", "stack", "role", "disabled")}), flush=True)
+    if not ok:
+        print("\n".join(text.splitlines()[-18:]), flush=True)
+    return ok
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("mode", choices=MARKERS)
+    cli.add_argument("versions", nargs="*", metavar="MC")
+    cli.add_argument("--processors", type=int, choices=range(1, 129), metavar="N", help="simulate an N-thread JVM")
+    cli.add_argument("--debug", action="store_true")
+    cli.add_argument("--compat", action="store_true")
+    cli.add_argument("--stack", choices=["common", "extended", "modern", "polydium", "local"])
+    cli.add_argument("--baseline", action="store_true")
+    cli.add_argument("--heavy", action="store_true")
+    source = (ROOT / "src/main/java/dev/loadweave/Feature.java").read_text(encoding="utf8")
+    features = re.findall(r'\b[A-Z_]+\("([a-zA-Z]+)", (?:true|false)\)', source)
+    cli.add_argument("--disable", action="append", default=[], choices=[*features, "all"])
+    cli.add_argument("--compare", choices=[*features, "all"])
+    cli.add_argument("--repeat", type=int, choices=range(1, 11), default=1)
+    cli.add_argument("--screenshots", action="store_true")
+    cli.add_argument("--film", action="store_true", help="record loading pages for tools/film.py")
+    cli.add_argument("--backend", choices=["vulkan", "opengl"], help="instead of the choice of the game")
+    cli.add_argument("--refuse-copies", action="store_true", help="as if the driver could not copy the window")
+    cli.add_argument("--rounds", type=int, default=10, help="how often soak reloads and reopens the world")
+    cli.add_argument("--latency", type=int, metavar="MS", help="transit through a connection with this round trip")
+    cli.add_argument("--mbit", type=int, default=8, help="bandwidth of that connection")
+    cli.add_argument("--loader")
+    cli.add_argument("--timeout", type=int)
+    args = cli.parse_args()
+    if "all" in args.disable:
+        args.disable = features
+    if args.stack:
+        args.compat = True
+    elif args.compat:
+        args.stack = "common"
+    if args.stack in ("modern", "local") and args.versions != ["26.2"]:
+        cli.error("這個測試組僅有 26.2。")
+    if args.stack == "polydium" and "26.2" in args.versions:
+        cli.error("26.2 的 Polydium 由 local 組測試。")
+    if args.baseline and (args.mode != "bench" or args.compat):
+        cli.error("--baseline 只能在純 Fabric 的 bench 測試中使用。")
+    if args.heavy and args.mode not in ("bench", "verify"):
+        cli.error("--heavy 只適用於 bench 與 verify 測試。")
+    if args.compare and (args.disable or args.baseline or args.mode not in ("startup", "verify", "bench")):
+        cli.error("--compare 僅適用於 startup、verify 與 bench，不能與 --disable 或 --baseline 合用。")
+    results = []
+    for v in args.versions or VERSIONS:
+        groups = [args.disable]
+        if args.compare:
+            groups = [[], features if args.compare == "all" else [args.compare]]
+        for repeat in range(args.repeat):
+            verified = []
+            for flags in (groups if repeat % 2 == 0 else reversed(groups)):
+                passed, instance = run(v, argparse.Namespace(**{**vars(args), "disable": flags}))
+                results.append(passed)
+                if passed and args.compare and args.mode == "verify":
+                    verified.append(json.loads((instance / "result.json").read_bytes())["verification"])
+                if not results[-1] and args.repeat > 1:
+                    sys.exit(1)
+            if len(verified) == 2:
+                same = verified[0] == verified[1]
+                print("Output hashes", "identical" if same else f"DIFFER {verified}", flush=True)
+                results.append(same)
+    sys.exit(0 if all(results) else 1)

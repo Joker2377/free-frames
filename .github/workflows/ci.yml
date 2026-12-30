@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ["26.2", "26.3", "26.4", "26.4.1"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: .work
+          key: inputs-${{ matrix.minecraft }}-${{ hashFiles('tools/inputs.json') }}
+      - name: Build
+        run: python tools/build.py ${{ matrix.minecraft }}
+      - name: Unit tests
+        run: python tools/unit.py ${{ matrix.minecraft }}
+      - name: Mixin audit
+        run: python tools/check.py audit ${{ matrix.minecraft }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: LoadWeave-${{ matrix.minecraft }}
+          path: dist/*.jar
+          if-no-files-found: error
+
+  gametest:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ["26.2", "26.3", "26.4", "26.4.1"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v6
+        with:
+          path: .work
+          key: game-${{ matrix.minecraft }}-${{ hashFiles('tools/inputs.json') }}
+          restore-keys: inputs-${{ matrix.minecraft }}-
+      - uses: actions/download-artifact@v8
+        with:
+          name: LoadWeave-${{ matrix.minecraft }}
+          path: dist
+      - name: Install a software renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yqq xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Client game tests
+        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" python tools/check.py gametest ${{ matrix.minecraft }} --backend opengl --timeout 900
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gametest-${{ matrix.minecraft }}
+          path: |
+            run/*/gametest-*/console.log
+            run/*/gametest-*/screenshots/
+            run/*/gametest-*/crash-reports/

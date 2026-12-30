@@ -1,0 +1,28 @@
+gamerule send_command_feedback false
+gamerule advance_time false
+gamerule advance_weather false
+gamerule spawn_mobs false
+time set noon
+weather clear
+difficulty normal
+kill @e[type=!player]
+gamemode creative @a
+setblock 0 109 0 barrier
+tp @a 0.5 110 0.5
+scoreboard objectives add side dummy {text:"Practice",color:gold,bold:true}
+scoreboard objectives setdisplay sidebar side
+scoreboard players set Line_0 side 0
+scoreboard players set Line_1 side 1
+scoreboard players set Line_2 side 2
+scoreboard players set Line_3 side 3
+scoreboard players set Line_4 side 4
+scoreboard players set Line_5 side 5
+scoreboard players set Line_6 side 6
+scoreboard players set Line_7 side 7
+scoreboard players set Line_8 side 8
+scoreboard players set Line_9 side 9
+scoreboard players set Line_10 side 10
+scoreboard players set Line_11 side 11
+scoreboard players set Line_12 side 12
+scoreboard players set Line_13 side 13
+scoreboard players set Line_14 side 14

@@ -1,0 +1,123 @@
+{
+  "groups": {
+    "26.2": {
+      "common": [
+        "sodium-fabric-0.9.2-beta.1+mc26.2.jar",
+        "ImmediatelyFast-Fabric-1.16.4+26.2.jar",
+        "fast-ip-ping-v1.0.11-mc26.1.2.jar"
+      ],
+      "extended": [
+        "entityculling-fabric-1.10.5-mc26.2.jar",
+        "serverpingerfixer+26.1-1.1.0.jar",
+        "resourcepackchecker-fabric-1.2.2+26.2.jar",
+        "ViaFabricPlus-5.0.2.jar"
+      ],
+      "modern": [
+        "fabric-api-0.156.0+26.2.jar",
+        "modmenu-20.0.1.jar",
+        "fast-ip-ping-v1.0.11-mc26.1.2.jar",
+        "entityculling-fabric-1.10.5-mc26.2.jar",
+        "modernfix-5.27.19-build.1.jar",
+        "ferritecore-9.0.0-fabric.jar",
+        "rrls-5.2.8+mc.26.2.jar"
+      ]
+    },
+    "26.3": {
+      "common": [
+        "sodium-fabric-0.9.4+mc26.3.jar",
+        "ImmediatelyFast-Fabric-1.17.2+26.3.jar",
+        "fast-ip-ping-v1.0.13-mc26.3.jar"
+      ],
+      "extended": [
+        "entityculling-fabric-1.12.3-mc26.3.jar",
+        "serverpingerfixer+26.1-1.1.1.jar",
+        "sodium-extra-fabric-0.9.7+mc26.3.jar",
+        "lithium-fabric-0.26.6+mc26.3.jar",
+        "krypton-0.3.2.jar"
+      ],
+      "polydium": [
+        "polydium-1.5.3+26.3.jar",
+        "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "OneConfig-26.3-fabric-1.13.0.jar",
+        "polycompose-26.3-fabric-3.3.0.jar"
+      ]
+    },
+    "26.4": {
+      "common": [
+        "sodium-fabric-0.9.4+mc26.4.jar",
+        "ImmediatelyFast-Fabric-1.18.0+26.4.jar",
+        "fast-ip-ping-v1.0.13-mc26.4.jar"
+      ],
+      "extended": [
+        "entityculling-fabric-1.12.3-mc26.4.jar",
+        "serverpingerfixer+26.1-1.1.1.jar",
+        "lithium-fabric-0.27.1+mc26.4.jar",
+        "myresourcepack-1.2.13+26.4.jar"
+      ],
+      "polydium": [
+        "polydium-1.5.3+26.4.jar",
+        "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "OneConfig-26.4-fabric-1.13.0.jar",
+        "polycompose-26.4-fabric-3.3.0.jar"
+      ]
+    },
+    "26.4.1": {
+      "common": [
+        "sodium-fabric-0.9.4+mc26.4.jar",
+        "ImmediatelyFast-Fabric-1.18.0+26.4.jar",
+        "fast-ip-ping-v1.0.13-mc26.4.jar"
+      ],
+      "extended": [
+        "entityculling-fabric-1.12.3-mc26.4.jar",
+        "serverpingerfixer+26.1-1.1.1.jar",
+        "lithium-fabric-0.27.1+mc26.4.jar",
+        "myresourcepack-1.2.13+26.4.jar",
+        "sodium-extra-fabric-0.9.10+mc26.4.1.jar",
+        "ViaFabricPlus-5.2.1.jar"
+      ],
+      "polydium": [
+        "polydium-1.5.3+26.4.jar",
+        "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
+        "OneConfig-26.4-fabric-1.13.0.jar",
+        "polycompose-26.4-fabric-3.3.0.jar"
+      ]
+    }
+  },
+  "sha256": {
+    "ImmediatelyFast-Fabric-1.16.4+26.2.jar": "c5ed022ebce7f46606cbd20a0a725787627f5ce486da5a602c9cda496f1aeb69",
+    "ImmediatelyFast-Fabric-1.17.2+26.3.jar": "8a352b89a4c855203dc6e541242e545519b3963947c78b9dc312bbd2fecc898b",
+    "ImmediatelyFast-Fabric-1.18.0+26.4.jar": "bdfe21f1d48af0ae51b2fe07ffd935883062e004009c4fb197193fb3fcfd65df",
+    "OneConfig-26.3-fabric-1.13.0.jar": "ed65a761fe1770b4378dd3c37cc8ed45f8ed65e529350098c16a6c685f98b286",
+    "OneConfig-26.4-fabric-1.13.0.jar": "62861faeecf021a37ee949c1b3f8f923db71893984e02f1bc1485c3d8d2bda26",
+    "ViaFabricPlus-5.0.2.jar": "bb6a5e5c5b8f68b2523ab027f62fb2eee835cff0cc3a111c49cd69bb099c5ce9",
+    "ViaFabricPlus-5.2.1.jar": "456489dcacfe36fe9badcaa9b6106221657dfea528283dda9bf10c87afb99591",
+    "entityculling-fabric-1.10.5-mc26.2.jar": "05a36decbb1bbb0f785d974068c0d9c191975e0d8d637e1eb1f2f6bb84eab05a",
+    "entityculling-fabric-1.12.3-mc26.3.jar": "dc282418f8204027b2b5e9ff803b392e45e8739c864c2928260708c731c5808f",
+    "entityculling-fabric-1.12.3-mc26.4.jar": "ce40ab8cf4142025e9fcfcb37e3e1f1d6610173c9ad8a2fa12e9ca71467c09b4",
+    "fabric-api-0.156.0+26.2.jar": "8de18d9f6a8a2a5b2120ef9e8bffb79cc9b75989c0c022c39c9dfc1bc3a29a99",
+    "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar": "d26682a52384a51f63d5e052e62d18629c4465edaa39a6d2d094046a3add277b",
+    "fast-ip-ping-v1.0.11-mc26.1.2.jar": "25db49898876554cb1ef5f2e6c514890fa2a82d1c0fbccfe41b7f08b0b65a19c",
+    "fast-ip-ping-v1.0.13-mc26.3.jar": "4aa17e57f483f2fd0cfb273924ebdb7757f8eae402c097c9c1d1b703966c7643",
+    "fast-ip-ping-v1.0.13-mc26.4.jar": "300c801c41be54b64707d5432358c6303a3a6e6e8453b554170a36e73d05128a",
+    "ferritecore-9.0.0-fabric.jar": "213966c72ed967acc7392beb28a866fba301ff56b9976c2e7801c2db7de6bf22",
+    "krypton-0.3.2.jar": "0b4a648b9c2f048247f849712aff58b2bac5b27b60c0072bb6bf493ad8b79fef",
+    "lithium-fabric-0.26.6+mc26.3.jar": "1105ac94bed633f32e5d79de00139dd2425dca322ba6da74550aceaa889695af",
+    "lithium-fabric-0.27.1+mc26.4.jar": "bacc39d892276ee41d9936f1eb6b192a7c47bb430ff35eefa1cc6b05d270e927",
+    "modernfix-5.27.19-build.1.jar": "f9d0b89ae51e4436466ded48c45fec3528b3cca05799cb29837cf0ae81a08a9d",
+    "modmenu-20.0.1.jar": "81bfbca06012c57c74949072f2ffaad06360badee4d00dc59bfaeac80dd24bd8",
+    "myresourcepack-1.2.13+26.4.jar": "9deffb5192fbf4abd9ce1020577e736edbab373d08ca53da3ce5a2e3bb3ffb8d",
+    "polycompose-26.3-fabric-3.3.0.jar": "9870ea63b35d06d331d68f4aaaa54d3efa51e40032e391cb5350063ef408fb15",
+    "polycompose-26.4-fabric-3.3.0.jar": "50c630cb2900512c88184d34fe17f1e7527001da3a425bee0f3f69442d6975d0",
+    "polydium-1.5.3+26.3.jar": "4711c1a10a7a4d0a2a978cfe0cd45673db6d13f393025d8f72c156b450c8e08b",
+    "polydium-1.5.3+26.4.jar": "bc17f351a062fb354757132d8d01888807a7f217cfcd64ff0bee9856a388e2c8",
+    "resourcepackchecker-fabric-1.2.2+26.2.jar": "ba606435af9ebca1ac32f64ec94722c06c8f6ca956428c594ccd4aef885cde32",
+    "rrls-5.2.8+mc.26.2.jar": "7ea7aa83fa6b3bd7be0f520092e7daeaaeb6c366e33524fbb53eeea820622e62",
+    "serverpingerfixer+26.1-1.1.0.jar": "4140372e4633f04047a4565ef5835994529e157101bfb98f92f6cd45b43ee42c",
+    "serverpingerfixer+26.1-1.1.1.jar": "8fa48384b610a472f1f491257100ea8a492f2283c4edc56e7463e2471bbd5b66",
+    "sodium-extra-fabric-0.9.10+mc26.4.1.jar": "c842a1cee44b1b65bf897e4f9b90e625ec23ddfd3e5dacc21eef547028e93375",
+    "sodium-extra-fabric-0.9.7+mc26.3.jar": "c36a08cc9a5b1cab3c0063236e422491c4948ecfd70694eebc504a456dc49488",
+    "sodium-fabric-0.9.2-beta.1+mc26.2.jar": "6652b40ee7f0f6d146c668cd288f861d271bc935c12f767d33b6b07bdcb7857a",
+    "sodium-fabric-0.9.4+mc26.3.jar": "eaabe835d00c45d27fecdaeb41f4a1d8b2152882619f8732b0f4a8c79667462f",
+    "sodium-fabric-0.9.4+mc26.4.jar": "bc0ba7ee823b83b141064d7cc6a6c4ad1c364675ca9004d0bfa39dcb3e1004ce"
+  }
+}

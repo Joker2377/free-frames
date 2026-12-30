@@ -1,0 +1,142 @@
+fill -20 199 -20 20 199 20 minecraft:stone
+tp @a 0.5 200 0.5
+effect give @a speed infinite 1
+effect give @a strength infinite 1
+effect give @a regeneration infinite 1
+effect give @a fire_resistance infinite 1
+summon husk 5.00 200 0.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 7.96 200 0.84 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 10.76 200 2.29 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 13.31 200 4.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 4.57 200 2.03 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 6.93 200 4.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 8.90 200 6.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 10.40 200 9.37 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 3.35 200 3.72 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 4.70 200 6.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 5.50 200 9.53 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 5.69 200 12.79 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 1.55 200 4.76 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 1.66 200 7.83 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 1.15 200 10.94 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 0.00 200 14.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -0.52 200 4.97 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -1.66 200 7.83 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -3.40 200 10.46 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -5.69 200 12.79 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -2.50 200 4.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -4.70 200 6.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -7.36 200 8.17 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -10.40 200 9.37 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -4.05 200 2.94 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -6.93 200 4.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -10.05 200 4.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -13.31 200 4.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -4.89 200 1.04 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -7.96 200 0.84 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -11.00 200 0.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -13.92 200 -1.46 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -4.89 200 -1.04 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -7.61 200 -2.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -10.05 200 -4.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -12.12 200 -7.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -4.05 200 -2.94 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -5.95 200 -5.35 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -7.36 200 -8.17 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -8.23 200 -11.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -2.50 200 -4.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -3.25 200 -7.31 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -3.40 200 -10.46 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -2.91 200 -13.69 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -0.52 200 -4.97 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk -0.00 200 -8.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 1.15 200 -10.94 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 2.91 200 -13.69 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 1.55 200 -4.76 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 3.25 200 -7.31 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 5.50 200 -9.53 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 8.23 200 -11.33 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 3.35 200 -3.72 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 5.95 200 -5.35 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 8.90 200 -6.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 12.12 200 -7.00 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 4.57 200 -2.03 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 7.61 200 -2.47 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 10.76 200 -2.29 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+summon husk 13.92 200 -1.46 {NoAI:1b,Silent:1b,PersistenceRequired:1b,equipment:{head:{id:"minecraft:diamond_helmet",components:{"minecraft:enchantments":{"minecraft:protection":4}}},chest:{id:"minecraft:diamond_chestplate",components:{"minecraft:enchantments":{"minecraft:protection":4}}},legs:{id:"minecraft:diamond_leggings"},feet:{id:"minecraft:diamond_boots"},mainhand:{id:"minecraft:diamond_sword"}}}
+setblock -18 200 18 chest
+setblock -18 200 -18 chest
+setblock 18 200 -18 oak_sign
+setblock -18 200 -18 ender_chest
+setblock -16 200 18 chest
+setblock -16 200 -18 chest
+setblock 18 200 -16 oak_sign
+setblock -18 200 -16 ender_chest
+setblock -14 200 18 chest
+setblock -14 200 -18 chest
+setblock 18 200 -14 oak_sign
+setblock -18 200 -14 ender_chest
+setblock -12 200 18 chest
+setblock -12 200 -18 chest
+setblock 18 200 -12 oak_sign
+setblock -18 200 -12 ender_chest
+setblock -10 200 18 chest
+setblock -10 200 -18 chest
+setblock 18 200 -10 oak_sign
+setblock -18 200 -10 ender_chest
+setblock -8 200 18 chest
+setblock -8 200 -18 chest
+setblock 18 200 -8 oak_sign
+setblock -18 200 -8 ender_chest
+setblock -6 200 18 chest
+setblock -6 200 -18 chest
+setblock 18 200 -6 oak_sign
+setblock -18 200 -6 ender_chest
+setblock -4 200 18 chest
+setblock -4 200 -18 chest
+setblock 18 200 -4 oak_sign
+setblock -18 200 -4 ender_chest
+setblock -2 200 18 chest
+setblock -2 200 -18 chest
+setblock 18 200 -2 oak_sign
+setblock -18 200 -2 ender_chest
+setblock 0 200 18 chest
+setblock 0 200 -18 chest
+setblock 18 200 0 oak_sign
+setblock -18 200 0 ender_chest
+setblock 2 200 18 chest
+setblock 2 200 -18 chest
+setblock 18 200 2 oak_sign
+setblock -18 200 2 ender_chest
+setblock 4 200 18 chest
+setblock 4 200 -18 chest
+setblock 18 200 4 oak_sign
+setblock -18 200 4 ender_chest
+setblock 6 200 18 chest
+setblock 6 200 -18 chest
+setblock 18 200 6 oak_sign
+setblock -18 200 6 ender_chest
+setblock 8 200 18 chest
+setblock 8 200 -18 chest
+setblock 18 200 8 oak_sign
+setblock -18 200 8 ender_chest
+setblock 10 200 18 chest
+setblock 10 200 -18 chest
+setblock 18 200 10 oak_sign
+setblock -18 200 10 ender_chest
+setblock 12 200 18 chest
+setblock 12 200 -18 chest
+setblock 18 200 12 oak_sign
+setblock -18 200 12 ender_chest
+setblock 14 200 18 chest
+setblock 14 200 -18 chest
+setblock 18 200 14 oak_sign
+setblock -18 200 14 ender_chest
+setblock 16 200 18 chest
+setblock 16 200 -18 chest
+setblock 18 200 16 oak_sign
+setblock -18 200 16 ender_chest
+setblock 18 200 18 chest
+setblock 18 200 -18 chest
+setblock 18 200 18 oak_sign
+setblock -18 200 18 ender_chest
