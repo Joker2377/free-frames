@@ -20,7 +20,7 @@
   "loadweave.off": "关",
   "loadweave.unavailable": "不可用",
   "loadweave.entityMeshes": "实体网格",
-  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲与物品的形状留在显卡，人多的地方会快很多。实体或物品显示不正常时请关闭。",
+  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲与物品的形状留在显卡，人多的地方会快很多。开启光影时会自动暂停。实体或物品显示不正常时请关闭。",
   "loadweave.sidebarText": "加速计分板",
   "loadweave.sidebarText.hint": "记住右侧计分板的文字排列，不必每帧重算。在计分板很长的服务器上有帮助。计分板显示不正常时请关闭。",
   "loadweave.ambientEffects": "略过无效的环境检查",

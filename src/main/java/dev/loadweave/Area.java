@@ -3,9 +3,12 @@ package dev.loadweave;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public enum Area {
-    ITEM_MESHES(Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris"),
+    ITEM_MESHES(Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris", "xaerolib", "euphoria_patcher", "skyhanni",
+        "entity_texture_features", "physicsmod", "fusion"),
         touched("net.minecraft.client.renderer.feature.ItemFeatureRenderer", "buildGroup", "prepareSubmit", "prepareMainSubmit", "prepareFoilSubmit",
             "getFoilBuffer", "computeFoilDecalPose", "useTransparentGlint", "getLayerColorSafe"),
         touched("com.mojang.blaze3d.vertex.VertexConsumer", "putBakedQuad", "addVertex"),
@@ -14,18 +17,12 @@ public enum Area {
         touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
         touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),
         touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer", "getVertexBuilder")),
-    MODEL_MESHES(Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris", "xaerominimap"),
-        touched("net.minecraft.client.renderer.feature.ModelFeatureRenderer", "buildGroup", "prepareModel"),
-        touched("com.mojang.blaze3d.vertex.VertexConsumer", "addVertex"),
-        touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer"),
-        touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group", "<init>", "getVertexBuilder", "getOrAddDraw"),
-        touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
-        touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),
-        touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer", "getVertexBuilder"),
-        touched("net.minecraft.client.model.Model", "renderToBuffer"),
-        touched("net.minecraft.client.model.geom.ModelPart", "render", "compile", "translateAndRotate"),
-        touched("net.minecraft.client.model.geom.ModelPart$Cube", "compile")),
-    AMBIENT(Set.of("lithium", "polydium"),
+    MODEL_MESHES(Models.TRUSTED_FOR_MOBS, Models.PLACES),
+    PLAYER_MESHES(Models.TRUSTED, Models.PLACES),
+    SIDEBAR(Set.of(),
+        changed("net.minecraft.client.gui.Font", "width"),
+        changed("net.minecraft.network.chat.MutableComponent", "getVisualOrderText")),
+    AMBIENT(Set.of("lithium", "polydium", "flashback", "waterdripsound"),
         touched("net.minecraft.client.multiplayer.ClientLevel", "animateTick", "doAnimateTick"),
         touched("net.minecraft.world.level.block.Block", "animateTick")),
     LOADING_PAGES(Set.of("polydium"),
@@ -45,6 +42,25 @@ public enum Area {
         wrapped("net.minecraft.server.packs.FilePackResources", "listResources", "entries")),
     REPORT(Set.of(),
         wrapped("net.minecraft.client.main.Main", "main", "preload"));
+
+    private static final class Models {
+        static final Set<String> TRUSTED = Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris", "xaerominimap", "xaerolib",
+            "euphoria_patcher", "fusion", "geckolib");
+        static final Set<String> TRUSTED_FOR_MOBS = Stream.concat(TRUSTED.stream(), Stream.of("skinlayers3d", "overflowanimations"))
+            .collect(Collectors.toUnmodifiableSet());
+        static final Place[] PLACES = {
+            touched("net.minecraft.client.renderer.feature.ModelFeatureRenderer", "buildGroup", "prepareModel"),
+            touched("com.mojang.blaze3d.vertex.VertexConsumer", "addVertex"),
+            touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer"),
+            touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group", "<init>", "getVertexBuilder", "getOrAddDraw"),
+            touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
+            touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),
+            touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer", "getVertexBuilder"),
+            touched("net.minecraft.client.model.Model", "renderToBuffer"),
+            touched("net.minecraft.client.model.geom.ModelPart", "render", "compile", "translateAndRotate"),
+            touched("net.minecraft.client.model.geom.ModelPart$Cube", "compile")
+        };
+    }
 
     private enum Limit { TOUCHED, CHANGED, REPLACED, WRAPPED }
 

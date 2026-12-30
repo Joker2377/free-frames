@@ -3,6 +3,7 @@ package dev.loadweave.optimize;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.loadweave.Feature;
 import dev.loadweave.SidebarText;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,6 +22,10 @@ abstract class SidebarHudMixin {
 
     @WrapMethod(method = "displayScoreboardSidebar")
     private void loadweave$sidebar(GuiGraphicsExtractor graphics, Objective objective, Operation<Void> original) {
+        if (!Feature.SIDEBAR.active()) {
+            original.call(graphics, objective);
+            return;
+        }
         if (this.loadweave$text == null) this.loadweave$text = new SidebarText();
         this.loadweave$text.begin();
         var target = (SidebarText.Target)(Object)graphics;

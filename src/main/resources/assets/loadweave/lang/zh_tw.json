@@ -20,7 +20,7 @@
   "loadweave.off": "關",
   "loadweave.unavailable": "無法使用",
   "loadweave.entityMeshes": "實體網格",
-  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲與物品的形狀留在顯示卡，人多的地方會快很多。實體或物品顯示不正常時請關閉。",
+  "loadweave.entityMeshes.hint": "把玩家、生物、盔甲與物品的形狀留在顯示卡，人多的地方會快很多。開啟光影時會自動暫停。實體或物品顯示不正常時請關閉。",
   "loadweave.sidebarText": "加速計分板",
   "loadweave.sidebarText.hint": "記住右側計分板的文字排列，不必每幀重算。在計分板很長的伺服器上有幫助。計分板顯示不正常時請關閉。",
   "loadweave.ambientEffects": "略過無效的環境檢查",

@@ -86,8 +86,8 @@ public final class PartMesh {
         int start = out.reserve(bones);
         if (start < 0) return false;
         for (var node : nodes) {
-            if (node.changed()) return false;
             var part = node.part;
+            if (part.skipDraw || node.changed()) return false;
             var parent = node.parent;
             node.hidden = !part.visible || parent != null && parent.hidden;
             if (node.hidden) {
@@ -102,8 +102,7 @@ public final class PartMesh {
             if (part.xScale != 1 || part.yScale != 1 || part.zScale != 1) place.scale(part.xScale, part.yScale, part.zScale);
             node.stretched = above || part.xScale != part.yScale || part.yScale != part.zScale;
             if (node.bone < 0) continue;
-            if (part.skipDraw) out.hide(start + node.bone);
-            else out.put(start + node.bone, place);
+            out.put(start + node.bone, place);
         }
         return true;
     }

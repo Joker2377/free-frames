@@ -65,13 +65,10 @@ def prepare(g, mode, opts, host=None):
     plain_host = mode == "transit" and opts.stack == "local" and not host
     if opts.compat and not plain_host:
         add_compat(g, mods, opts.stack)
-    elif mode == "gametest":
-        for project in ("fabric-api", GAMETEST):
+    elif mode == "gametest" or not opts.baseline:
+        for project in ("fabric-api", *([GAMETEST] if mode == "gametest" else [])):
             source = artifact(v, project)
             shutil.copyfile(source, mods / source.name)
-    elif not opts.baseline:
-        for module in g.fabric_modules():
-            shutil.copyfile(module, mods / module.name)
     if opts.disable:
         (instance / "config/loadweave.json").write_text(
             json.dumps({name: False for name in opts.disable}), encoding="utf-8")

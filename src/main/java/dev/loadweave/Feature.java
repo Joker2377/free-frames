@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public enum Feature {
-    MESHES("entityMeshes", true, Area.ITEM_MESHES, Area.MODEL_MESHES),
-    SIDEBAR("sidebarText", true),
+    MESHES("entityMeshes", true, Area.ITEM_MESHES, Area.MODEL_MESHES, Area.PLAYER_MESHES),
+    SIDEBAR("sidebarText", true, Area.SIDEBAR),
     AMBIENT("ambientEffects", true, Area.AMBIENT),
     PACING("steadyFrames", true),
     RELOAD_FIX("vulkanReload", true),

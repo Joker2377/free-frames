@@ -1,5 +1,6 @@
 package dev.loadweave.entity;
 
+import dev.loadweave.Area;
 import dev.loadweave.Feature;
 import dev.loadweave.Log;
 import java.util.ArrayList;
@@ -10,6 +11,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.skull.SkullModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -45,6 +48,10 @@ public final class EntityMeshes {
 
     public static boolean takesModels() {
         return MeshPart.MODELS.ready() && enabled();
+    }
+
+    public static boolean takesPlayers() {
+        return takesModels() && !Area.PLAYER_MESHES.shared();
     }
 
     private static boolean enabled() {
@@ -87,7 +94,7 @@ public final class EntityMeshes {
 
     private static <S> boolean take(ModelFeatureRenderer.Submit<S> submit, MeshGroup group, int before) {
         var pipeline = submit.sheetedDecalPose() == null ? MeshPipelines.of(submit.renderType()) : null;
-        if (pipeline == null || !refused.isEmpty() && refused.contains(new Pair(submit.model().root(), submit.state()))) return false;
+        if (pipeline == null || isPlayer(submit.model()) && Area.PLAYER_MESHES.shared() || !refused.isEmpty() && refused.contains(new Pair(submit.model().root(), submit.state()))) return false;
         try {
             var model = submit.model();
             var mesh = mesh(model.root());
@@ -116,6 +123,10 @@ public final class EntityMeshes {
         if (mesh.place(pose, shape == Shape.STRETCHED, frame.bones)) return start;
         frame.bones.drop(frame.bones.size() - start);
         return PoseCache.REFUSED;
+    }
+
+    private static boolean isPlayer(Model<?> model) {
+        return model instanceof PlayerModel || model instanceof SkullModel;
     }
 
     private static PartMesh mesh(ModelPart root) {

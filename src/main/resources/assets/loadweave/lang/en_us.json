@@ -20,7 +20,7 @@
   "loadweave.off": "Off",
   "loadweave.unavailable": "Unavailable",
   "loadweave.entityMeshes": "Entity meshes",
-  "loadweave.entityMeshes.hint": "Keeps the shapes of players, mobs, armor and items on the graphics card, so crowded places run much faster. Turn it off if an entity or item looks wrong.",
+  "loadweave.entityMeshes.hint": "Keeps the shapes of players, mobs, armor and items on the graphics card, so crowded places run much faster. Pauses by itself while shaders are on. Turn it off if an entity or item looks wrong.",
   "loadweave.sidebarText": "Faster scoreboard",
   "loadweave.sidebarText.hint": "Remembers the text of the scoreboard on the right instead of arranging it again every frame. Helps on servers with a large scoreboard. Turn it off if the scoreboard looks wrong.",
   "loadweave.ambientEffects": "Skip empty ambient checks",

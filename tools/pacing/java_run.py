@@ -44,14 +44,14 @@ def mod_id(path):
         return json.loads(z.read("fabric.mod.json"), strict=False)["id"]
 
 
-def copy_mods(folder, removed, added):
+def copy_mods(folder, removed, added, only=()):
     shutil.copytree(PLAYER_PROFILE / "mods", folder)
-    missing = set(removed)
+    missing = {*removed, *only}
     for path in folder.glob("*.jar"):
         found = mod_id(path)
-        if found in removed:
+        missing.discard(found)
+        if found in removed or only and found not in only:
             path.unlink()
-            missing.discard(found)
     if missing:
         sys.exit(f"not installed: {', '.join(sorted(missing))}")
     for path in added:
@@ -145,7 +145,8 @@ def report(run, name, number, code, seconds):
 
 def run_case(game, probe, name, flags, number):
     run = WORK / "runs" / f"{name}-{number}-{int(time.time())}"
-    copy_mods(run / "mods", {f[1:] for f in flags if f.startswith("-")}, [probe, *(f for f in flags if f[0] not in "-+")])
+    copy_mods(run / "mods", {f[1:] for f in flags if f.startswith("-")}, [probe, *(f for f in flags if f[0] not in "-+")],
+              next(iter(values(flags, "+only:")), ()))
     shutil.copytree(PLAYER_PROFILE / "config", run / "config", ignore=shutil.ignore_patterns("xaero*", "litematica*", "zombiesutils"))
     shutil.copytree(PLAYER_PROFILE / "resourcepacks", run / "resourcepacks")
     shutil.copytree(WORK / "world2", run / "saves/fps")

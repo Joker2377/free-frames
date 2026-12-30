@@ -86,6 +86,7 @@ final class ItemMeshes {
             boolean shines = submit.foilType() != FoilType.NONE;
             var item = submit.outlineColor() != 0 || submit.quads().isEmpty() || submit.quads().size() > MAX_QUADS
                 || shines && (submit.foilType() != FoilType.STANDARD || glintPipeline == null) ? null : find(submit.quads());
+            if (item != null && item.tint >= submit.tintLayers().length) item = null;
             var mesh = item == null ? null : item.settled();
             RenderPipeline pipeline = mesh == null ? null : MeshPipelines.of(item.type);
             int bone = pipeline == null ? PoseCache.REFUSED : EntityMeshes.placeItem(submit.pose().pose());

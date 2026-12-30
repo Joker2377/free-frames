@@ -23,7 +23,7 @@ public final class AmbientArea {
     private boolean everywhere;
     private int minX, minY, minZ;
 
-    public boolean scan(Level level, int x, int y, int z) {
+    public void scan(Level level, int x, int y, int z) {
         minX = SectionPos.blockToSectionCoord(x - REACH - BLUR);
         minY = SectionPos.blockToSectionCoord(y - REACH - BLUR);
         minZ = SectionPos.blockToSectionCoord(z - REACH - BLUR);
@@ -32,7 +32,6 @@ public final class AmbientArea {
             extraLayers = hasExtraLayers(level);
         }
         everywhere = extraLayers || !level.environmentAttributes().getDimensionValue(EnvironmentAttributes.AMBIENT_PARTICLES).isEmpty();
-        boolean any = false;
         int budget = MAPPED_PER_TICK;
         for (int cx = 0; cx < SIZE; cx++) {
             for (int cz = 0; cz < SIZE; cz++) {
@@ -49,11 +48,9 @@ public final class AmbientArea {
                         }
                     }
                     sections[index(cx, cy, cz)] = found;
-                    any |= found != null;
                 }
             }
         }
-        return any || everywhere;
     }
 
     private static boolean hasExtraLayers(Level level) {
