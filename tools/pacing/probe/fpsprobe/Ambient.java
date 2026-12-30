@@ -13,7 +13,7 @@ final class Ambient {
     private static final Random RANDOM = new Random(7);
     private static Object area;
     private static Method scan, has;
-    private static long looked, skipped, effects, idle, ticks, wrong;
+    private static long looked, skipped, effects, ticks, wrong;
 
     static void tick(Minecraft mc) throws Exception {
         if (mc.level == null || mc.player == null) return;
@@ -24,9 +24,8 @@ final class Ambient {
             has = type.getMethod("hasEffect", int.class, int.class, int.class);
         }
         int px = mc.player.getBlockX(), py = mc.player.getBlockY(), pz = mc.player.getBlockZ();
-        boolean any = (boolean) scan.invoke(area, mc.level, px, py, pz);
+        scan.invoke(area, mc.level, px, py, pz);
         ticks++;
-        if (!any) idle++;
         for (int i = 0; i < 4000; i++) {
             var pos = new BlockPos(px + off(), py + off(), pz + off());
             looked++;
@@ -37,7 +36,7 @@ final class Ambient {
                 && !((List<?>) mc.level.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos)).isEmpty();
             boolean effect = own || ambient || !mc.level.getFluidState(pos).isEmpty();
             if (effect) effects++;
-            if (any && (boolean) has.invoke(area, pos.getX(), pos.getY(), pos.getZ())) continue;
+            if ((boolean) has.invoke(area, pos.getX(), pos.getY(), pos.getZ())) continue;
             skipped++;
             if (effect && wrong++ < 5) System.out.println("PROBE ambient WRONG " + state + " at " + pos + " own=" + own + " biome=" + ambient);
         }
@@ -53,7 +52,7 @@ final class Ambient {
     private static int off() { return RANDOM.nextInt(32) - RANDOM.nextInt(32); }
 
     private static void report(Minecraft mc) {
-        System.out.printf("PROBE ambient ticks=%d idle=%d looked=%d effects=%d skipped=%.1f%% wrong=%d %s y=%d%n", ticks, idle, looked, effects,
+        System.out.printf("PROBE ambient ticks=%d looked=%d effects=%d skipped=%.1f%% wrong=%d %s y=%d%n", ticks, looked, effects,
             100.0 * skipped / looked, wrong, mc.level.dimension().identifier(), mc.player.getBlockY());
     }
 }
