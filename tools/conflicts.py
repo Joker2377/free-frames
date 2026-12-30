@@ -13,15 +13,17 @@ import time
 import zipfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from functools import cache
 from pathlib import Path
 from urllib.parse import urlencode
 
-from classfile import PRIVATE, STATIC, SYNTHETIC, parse
+from classfile import PRIVATE, STATIC, SYNTHETIC, digest, parse
 from environment import BUILD, DIST, LOCK, META, ROOT, VERSIONS, WORK, fetch
 
 API = "https://api.modrinth.com/v2/"
 CACHE = WORK / "conflicts"
 PER_PAGE = 20
+PAGES = {"all": 30}
 MAX_ENTRY = 256 << 20
 CLIENT = ["client_side:required", "client_side:optional"]
 KNOWN = json.loads(Path(__file__).with_suffix(".json").read_bytes())
@@ -107,21 +109,26 @@ def points(annotation):
     return out
 
 
-def mixin(node, default_priority):
+def mark(node, annotation, handler):
+    return hashlib.sha256((json.dumps(annotation, sort_keys=True, default=str) + digest(node, handler)).encode()).hexdigest()
+
+
+def mixin(node, default_priority, trusted=False):
     found = next((a for a in node["annotations"] if a["@"].endswith("/asm/mixin/Mixin")), None)
     if not found:
         return None
     targets = [t[1:-1] if t.startswith("L") and t.endswith(";") else t.replace(".", "/") for t in many(found.get("value")) + many(found.get("targets"))]
     hooks = []
+    marked = (lambda *what: dict(mark=mark(node, *what))) if trusted else lambda *what: {}
     for method in node["methods"]:
         names = {a["@"].rsplit("/", 1)[-1]: a for a in method["annotations"]}
         for kind in names.keys() & HOOKS:
             annotation = names[kind]
             methods = [[method["name"], method["desc"]]] if kind == "Overwrite" else [selector(m) for m in many(annotation.get("method"))]
             hooks.append(dict(kind=kind, handler=method["name"], methods=methods, points=points(annotation),
-                              cancellable=bool(annotation.get("cancellable"))))
+                              cancellable=bool(annotation.get("cancellable")), **marked(annotation, method["name"])))
         if not names.keys() & (HOOKS | PLAIN) and not method["access"] & (PRIVATE | STATIC | SYNTHETIC) and "<" not in method["name"]:
-            hooks.append(dict(kind="Merge", handler=method["name"], methods=[[method["name"], method["desc"]]], points=[], cancellable=False))
+            hooks.append(dict(kind="Merge", handler=method["name"], methods=[[method["name"], method["desc"]]], points=[], cancellable=False, **marked({}, method["name"])))
     return dict(name=node["name"], targets=targets, priority=found.get("priority", default_priority), hooks=hooks)
 
 
@@ -172,7 +179,7 @@ def read_mod(data, name):
                 - listed - {folder + n.replace(".", "/") + ".class" for n in listing.get("server") or []}
             for file in sorted((listed & files) | hidden):
                 try:
-                    if found := mixin(parse(entry(z, file)), listing.get("mixinPriority", 1000)):
+                    if found := mixin(parse(entry(z, file)), listing.get("mixinPriority", 1000), mod["id"] in trusted_mods()):
                         mod["mixins"].append(found | dict(plugin=listing.get("plugin"), listed=file in listed))
                 except Exception as failure:
                     problems.append(f"{meta['id']}：無法解析 {file}（{failure!r}）")
@@ -223,21 +230,70 @@ class Vanilla:
         return found or ({tuple(m) for m in hook["methods"]} if hook["kind"] == "Merge" else found)
 
 
+def areas_of(text):
+    parts = {name: body for name, body in re.findall(r"static final [\w<>\[\]]+ (\w+) = (.*?);\n", text, re.S)}
+    listed = text.split("\n    private ")[0]
+    while expanded := re.search(r"\b(?:Models\.)?(" + "|".join(parts or ["$^"]) + r")\b", listed):
+        listed = listed[:expanded.start()] + parts[expanded[1]] + listed[expanded.end():]
+    areas = {}
+    for part in re.split(r"\n    (?=[A-Z_]+\()", listed)[1:]:
+        name, trusted = re.match(r"(\w+)\((.*?)(?=\b(?:touched|changed|replaced|wrapped)\()", part, re.S).groups()
+        places = [Place(limit, *re.findall(r'"([^"]+)"', body)) for limit, body in re.findall(r"\b(touched|changed|replaced|wrapped)\(([^()]*)\)", part)]
+        areas[name] = Area(name, set(re.findall(r'"([^"]+)"', trusted)), places)
+    return areas
+
+
+@cache
+def trusted_mods():
+    return set().union(*(area.trusted for area in areas_of((SOURCE / "Area.java").read_text(encoding="utf-8")).values()))
+
+
 def own_features():
     text = (SOURCE / "OptimizationPlugin.java").read_text(encoding="utf-8")
     owners = {}
     for names, action in re.findall(r"case ([^>]*?)->([^;]*);", text):
         feature = re.search(r"Feature\.(\w+)", action)
         owners |= {name: feature[1] if feature else "LOADING_PAGES" for name in re.findall(r'"(\w+)"', names)}
-    text = (SOURCE / "Compatibility.java").read_text(encoding="utf-8")
-    lists = {name: re.findall(r'"([^"]+)"', body) for name, body in re.findall(r"List<String> (\w+) = List\.of\((.*?)\);", text, re.S)}
-    yields = {}
-    for part in text.split("Map.entry(Feature.")[1:]:
-        feature, body = re.match(r"(\w+),(.*?)(?:\)\)\)|\n)", part + "\n", re.S).groups()
-        yields[feature] = set(re.findall(r'"([^"]+)"', body)).union(*(lists[n] for n in lists if re.search(rf"\b{n}\b", body)))
-    if not owners or not yields:
+    areas = areas_of((SOURCE / "Area.java").read_text(encoding="utf-8"))
+    text = (SOURCE / "Feature.java").read_text(encoding="utf-8")
+    shares = {feature: [areas[name] for name in re.findall(r"Area\.(\w+)", body)] for feature, body in re.findall(r'\n    ([A-Z_]+)\("\w+"([^)]*)\)', text)}
+    if not owners or not any(shares.values()) or not all(area.places for area in areas.values()):
         raise ValueError("無法讀取功能清單")
-    return owners, yields
+    return owners, shares
+
+
+class Place:
+    def __init__(self, limit, owner, *methods):
+        self.limit, self.owner = limit, owner.replace(".", "/")
+        self.methods, self.call = (methods[:1], methods[1]) if limit == "wrapped" else (methods, None)
+
+    def changed_by(self, hook):
+        names = {"*" if name.startswith("/") or "name=" in name else name for name, _ in hook["methods"]}
+        if not names & {"*", *self.methods}:
+            return False
+        full = hook["cancellable"] or hook["kind"] in ("Overwrite", "Merge", "WrapMethod")
+        calls = {point[2] for point in hook["points"] if point[2]}
+        return {"touched": True, "changed": full or hook["kind"] != "Inject", "replaced": full,
+                "wrapped": self.call in calls or not calls and (full or hook["kind"] != "Inject")}[self.limit]
+
+
+class Area:
+    def __init__(self, name, trusted, places):
+        self.name, self.trusted, self.places = name, trusted, places
+
+    def hooks(self, mod):
+        return [(place.owner, mix, hook) for place in self.places for mix in mod["mixins"] if place.owner in mix["targets"] for hook in mix["hooks"] if place.changed_by(hook)]
+
+    def shared_with(self, mod):
+        return mod["id"] not in self.trusted and bool(self.hooks(mod))
+
+    def fingerprint(self, mod):
+        found = sorted(f"{owner} {mix['priority']} {hook['kind']} {hook['handler']} {hook['mark']}" for owner, mix, hook in self.hooks(mod))
+        return hashlib.sha256("\n".join(found).encode()).hexdigest()[:16] if found else None
+
+    def covers(self, spot):
+        return any(spot == f"{short(place.owner)}.{method}" for place in self.places for method in place.methods) \
+            or any(fnmatch.fnmatchcase(spot, pattern) for pattern in KNOWN["areas"].get(self.name, ()))
 
 
 def own_mixins(version):
@@ -270,8 +326,8 @@ def short(owner):
 
 
 class Report:
-    def __init__(self, own_id, vanilla, own, owners, yields):
-        self.own_id, self.vanilla, self.yields = own_id, vanilla, yields
+    def __init__(self, own_id, vanilla, own, owners, shares):
+        self.own_id, self.vanilla, self.shares = own_id, vanilla, shares
         self.hooks, self.classes, self.features = defaultdict(list), defaultdict(set), set()
         self.found = {}
         for mix in own["mixins"]:
@@ -288,17 +344,21 @@ class Report:
                 owner, _, method = place.partition(".")
                 self.bypassed[owner][method or "*"] = feature
 
+    def handed_back(self, mod, feature, spot):
+        areas = self.shares.get(feature, [])
+        here = [area for area in [area for area in areas if area.covers(spot)] or areas if mod["id"] not in area.trusted]
+        return bool(here) and all(area.shared_with(mod) for area in here)
+
     def add(self, mod, project, rank, feature, place, mine, theirs):
         key = mod["id"], feature, place
         found = self.found.setdefault(key, dict(mod=mod["id"], version=mod["version"], projects=set(), feature=feature, place=place,
-                                                level=rank, yields=mod["id"] in self.yields.get(feature, ()), mine=set(), theirs=set()))
+                                                level=rank, yields=self.handed_back(mod, feature, place), mine=set(), theirs=set()))
         found["level"] = max(found["level"], rank, key=LEVELS.index)
         found["projects"].add(project["slug"])
         found["mine"] |= {mine} - {""}
         found["theirs"] |= {theirs} - {""}
 
     def compare(self, mods, project):
-        ids = {mod["id"] for mod in mods}
         for mod in mods:
             for key in ("breaks", "conflicts"):
                 if self.own_id in mod[key]:
@@ -311,7 +371,7 @@ class Report:
                     self.add(mod, project, "medium", feature, "間接：" + short(what), "", short(where))
         text = f"{project['title']} {project['description']}"
         for feature, pattern in KNOWN["jobs"].items():
-            if feature in self.features and not ids & self.yields.get(feature, set()) and re.search(pattern, text, re.I):
+            if feature in self.features and not any(self.handed_back(mod, feature, "") for mod in mods) and re.search(pattern, text, re.I):
                 self.add(mods[0], project, "job", feature, "說明", "", project["description"])
 
     def compare_class(self, mod, project, mix, target):
@@ -338,9 +398,43 @@ def review(finding):
     return None
 
 
-def check(version, chosen, analyses, owners, yields):
+def reviewed_prints(mod, area):
+    entries = [entry["areas"][area] for entry in KNOWN["trusted"] if entry["mod"] == mod and area in entry["areas"]]
+    return set().union(*entries) if entries else None
+
+
+def check_trust(chosen, analyses, shares, present):
+    troubles = {f"{mod}  {area.name}：信任名單裡的模組沒有審查紀錄" for areas in shares.values() for area in areas for mod in area.trusted if reviewed_prints(mod, area.name) is None}
+    for project, files in chosen:
+        for version, (release, file) in files.items():
+            for mod in analyses[file["hashes"]["sha512"]][0]:
+                for area in {area for feature in present[version] for area in shares.get(feature, ()) if mod["id"] in area.trusted}:
+                    seal = area.fingerprint(mod)
+                    if seal and seal not in (reviewed_prints(mod["id"], area.name) or ()):
+                        troubles.add(f"{mod['id']} {mod['version']}  {area.name}  {version}：掛載點改變，再審一次，新指紋 {seal}")
+    return sorted(troubles)
+
+
+def trusted_projects(listed, max_age):
+    known = {project["slug"] for project in listed}
+    found = [ask("project/" + slug, max_age) for slug in sorted({entry["project"] for entry in KNOWN["trusted"]} - known)]
+    return [dict(project_id=project["id"], slug=project["slug"], versions=project["game_versions"]) for project in found]
+
+
+def tally(version, chosen, analyses, shares, features):
+    counts = dict.fromkeys(["trusted", "partial", "full"], 0)
+    for _, files in chosen:
+        mods = analyses[files[version][1]["hashes"]["sha512"]][0] if version in files else []
+        areas = {feature: shares[feature] for feature in features if shares.get(feature)}
+        if any(area.hooks(mod) for mod in mods for group in areas.values() for area in group):
+            taken = [[any(area.shared_with(mod) for mod in mods) for area in group] for group in areas.values()]
+            counts["full" if any(map(all, taken)) else "partial" if any(map(any, taken)) else "trusted"] += 1
+    return counts
+
+
+def check(version, chosen, analyses, owners, shares):
     path, own = own_mixins(version)
-    report, problems = Report(own["id"], Vanilla(version), own, owners, yields), []
+    report, problems = Report(own["id"], Vanilla(version), own, owners, shares), []
     for project, files in chosen:
         if version in files:
             mods, trouble = analyses[files[version][1]["hashes"]["sha512"]]
@@ -353,11 +447,13 @@ def check(version, chosen, analyses, owners, yields):
         f |= {k: sorted(f[k]) for k in ("projects", "mine", "theirs")}
         f["status"] = "yields" if f["yields"] else "new" if not known else "pending" if known["decision"] == "yield" else "reviewed"
         f |= {k: known and known[k] for k in ("decision", "reason", "read")}
-    return dict(version=version, jar=path.name, checked=sum(version in files for _, files in chosen), findings=findings, problems=sorted(set(problems)))
+    return dict(version=version, jar=path.name, checked=sum(version in files for _, files in chosen), findings=findings, problems=sorted(set(problems)),
+                areas=tally(version, chosen, analyses, shares, report.features))
 
 
-def markdown(results, total, date, category):
+def markdown(results, total, date, category, troubles):
     lines = [f"# 相容性靜態檢查（{date}）", "", f"Modrinth 下載數前 {total} 個 Fabric 模組，分類 {category}。", ""]
+    lines += ["信任名單要再審：", *("- " + trouble for trouble in troubles), ""] if troubles else ["信任名單的掛載點與審查時相同。", ""]
     for result in results:
         lines += [f"## {result['version']}（{result['jar']}，{result['checked']} 個模組有對應檔案）", "",
                   "| 等級 | 狀態 | 讀法 | 模組 | 功能 | 位置 | 我們 | 對方 |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -365,25 +461,31 @@ def markdown(results, total, date, category):
             if f["level"] != "low":
                 cells = [TITLES[f["level"]], STATES[f["status"]], READ.get(f["read"], ""), f"{f['mod']} {f['version']}", f["feature"], f["place"], "<br>".join(f["mine"]), "<br>".join(f["theirs"])]
                 lines.append("| " + " | ".join(c.replace("|", "\\|").replace("\n", " ") for c in cells) + " |")
+        lines += ["", areas_line(result["areas"])]
         lines += ["", "只有同一個類別：" + "、".join(sorted({f["mod"] for f in result["findings"] if f["level"] == "low"})), ""]
         lines += ["無法檢查：", *("- " + p for p in result["problems"]), ""] if result["problems"] else []
     return "\n".join(lines)
+
+
+def areas_line(counts):
+    return f"掛在我們略過的位置：{sum(counts.values())} 個專案，信任 {counts['trusted']}，部分讓出 {counts['partial']}，至少一項功能全部讓出 {counts['full']}"
 
 
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("versions", nargs="*", metavar="MC")
     cli.add_argument("--category", default="optimization", help="a Modrinth category, or all")
-    cli.add_argument("--pages", type=int, default=20)
+    cli.add_argument("--pages", type=int, help="20, or 30 for all")
     cli.add_argument("--max-age", type=float, default=24, metavar="HOURS", help="reuse answers of the API up to this age")
     args = cli.parse_args()
     versions = args.versions or list(VERSIONS)
     if unknown := set(versions) - set(VERSIONS):
         cli.error("沒有這個版本 " + ", ".join(sorted(unknown)))
-    owners, yields = own_features()
-    listed = projects(args.category, args.pages, args.max_age)
+    owners, shares = own_features()
+    listed = projects(args.category, args.pages or PAGES.get(args.category, 20), args.max_age)
     chosen = [(project, newest(project, versions, args.max_age)) for project in listed]
-    files = {file["hashes"]["sha512"]: file for _, found in chosen for _, file in found.values()}
+    trusted = chosen + [(project, newest(project, versions, args.max_age)) for project in trusted_projects(listed, args.max_age)]
+    files = {file["hashes"]["sha512"]: file for _, found in trusted for _, file in found.values()}
     print(f"{len(listed)} 個專案，{sum(bool(found) for _, found in chosen)} 個支援這些版本，{len(files)} 個檔案", flush=True)
     with ThreadPoolExecutor(6) as pool:
         paths = dict(zip(files, pool.map(download, files.values())))
@@ -391,19 +493,24 @@ def main():
     ready = {key: path for key, (path, _) in paths.items() if path}
     with ProcessPoolExecutor() as pool:
         analyses |= zip(ready, pool.map(analyse, ready.values(), chunksize=4))
-    results = [check(v, chosen, analyses, owners, yields) for v in versions]
+    results = [check(v, chosen, analyses, owners, shares) for v in versions]
+    present = {v: {owners[short(mix["name"])] for mix in own_mixins(v)[1]["mixins"]} for v in versions}
+    troubles = check_trust(trusted, analyses, shares, present)
     output = BUILD / "checks"
     name = "conflicts" if args.category == "optimization" else "conflicts-" + args.category
     output.mkdir(parents=True, exist_ok=True)
     date = time.strftime("%Y-%m-%d")
-    (output / (name + ".json")).write_text(json.dumps(dict(date=date, category=args.category, projects=len(listed), results=results), ensure_ascii=False, indent=1), encoding="utf-8")
-    (output / (name + ".md")).write_text(markdown(results, len(listed), date, args.category), encoding="utf-8")
-    failed = False
+    (output / (name + ".json")).write_text(json.dumps(dict(date=date, category=args.category, projects=len(listed), trust=troubles, results=results), ensure_ascii=False, indent=1), encoding="utf-8")
+    (output / (name + ".md")).write_text(markdown(results, len(listed), date, args.category, troubles), encoding="utf-8")
+    failed = bool(troubles)
+    for trouble in troubles:
+        print("信任名單", trouble, sep="  ")
     for result in results:
         counts = defaultdict(int)
         for f in result["findings"]:
             counts[f["level"], f["status"]] += 1
         print(f"{result['version']}：{result['checked']} 個模組，無法檢查 {len(result['problems'])}")
+        print("  " + areas_line(result["areas"]))
         for rank in reversed(LEVELS[1:]):
             print(f"  {TITLES[rank]}：" + "，".join(f"{title} {counts[rank, state]}" for state, title in STATES.items()))
         for f in result["findings"]:

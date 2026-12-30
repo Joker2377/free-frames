@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 public enum Area {
     ITEM_MESHES(Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris", "xaerolib", "euphoria_patcher", "skyhanni",
-        "entity_texture_features", "physicsmod", "fusion"),
+        "entity_texture_features", "physicsmod", "fusion", "render-chest"),
         touched("net.minecraft.client.renderer.feature.ItemFeatureRenderer", "buildGroup", "prepareSubmit", "prepareMainSubmit", "prepareFoilSubmit",
             "getFoilBuffer", "computeFoilDecalPose", "useTransparentGlint", "getLayerColorSafe"),
         touched("com.mojang.blaze3d.vertex.VertexConsumer", "putBakedQuad", "addVertex"),
@@ -45,7 +45,7 @@ public enum Area {
 
     private static final class Models {
         static final Set<String> TRUSTED = Set.of("sodium", "immediatelyfast", "polydium", "polydium-iris-vulkan", "iris", "xaerominimap", "xaerolib",
-            "euphoria_patcher", "fusion", "geckolib");
+            "euphoria_patcher", "fusion", "geckolib", "render-chest");
         static final Set<String> TRUSTED_FOR_MOBS = Stream.concat(TRUSTED.stream(), Stream.of("skinlayers3d", "overflowanimations"))
             .collect(Collectors.toUnmodifiableSet());
         static final Place[] PLACES = {
