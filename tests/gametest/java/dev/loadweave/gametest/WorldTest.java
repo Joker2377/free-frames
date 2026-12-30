@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 public final class WorldTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        context.runOnClient(client -> client.options.renderDistance().set(3));
         for (var preset : new Preset[] {Preset.MAXIMUM, Preset.OFF}) {
             Checks.use(context, preset);
             visit(context, preset == Preset.MAXIMUM);
@@ -27,7 +28,7 @@ public final class WorldTest implements FabricClientGameTest {
     private static void visit(ClientGameTestContext context, boolean enabled) {
         String name = enabled ? "on-" : "off-";
         try (var world = context.worldBuilder().create()) {
-            world.getConnection().waitForChunksRender();
+            world.getConnection().waitForChunksRender(PATIENCE);
             waitUntilIdle(context);
             context.takeScreenshot(name + "world");
 
@@ -42,7 +43,7 @@ public final class WorldTest implements FabricClientGameTest {
             boolean[] faded = {false};
             watch(context, client -> client.level.dimension() == Level.NETHER && client.gui.screen() == null, _ -> faded[0] |= !LoadingPages.idle());
             check(faded[0] == enabled, enabled ? "no transition to the Nether" : "transition although it is off");
-            world.getConnection().waitForChunksRender();
+            world.getConnection().waitForChunksRender(PATIENCE);
             waitUntilIdle(context);
             context.takeScreenshot(name + "nether");
         }

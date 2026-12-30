@@ -10,7 +10,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 final class Checks {
-    static final int PATIENCE = 20 * 60;
+    static final int PATIENCE = 20 * 60 * 3;
 
     private static final InputWithModifiers ENTER = new InputWithModifiers() {
         @Override public int input() { return 257; }

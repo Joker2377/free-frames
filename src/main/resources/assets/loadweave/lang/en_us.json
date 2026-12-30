@@ -27,6 +27,8 @@
   "loadweave.steadyFrames.hint": "Allow short GPU polling on Windows with discrete NVIDIA Vulkan, VSync off and an uncapped frame rate. Uses more CPU. Other devices keep their normal wait.",
   "loadweave.vulkanReload": "Vulkan reload fix",
   "loadweave.vulkanReload.hint": "Finish pending GPU work before resource packs replace the shaders. Without it, Minecraft 26.2 can crash when it reloads with Vulkan.",
+  "loadweave.firstSky": "First sky fix",
+  "loadweave.firstSky.hint": "The game has no sky to draw in the first frame of a world. Some sky mods draw it anyway and crash. This skips that frame.",
   "loadweave.worldTransitions": "Skip the wait after creating a world",
   "loadweave.worldTransitions.hint": "The game keeps the loading page of a new world open for half a second after the terrain is ready. This shows the world right away.",
   "loadweave.backgroundReload": "Background reload",

@@ -5,6 +5,7 @@ public enum Feature {
     AMBIENT("ambientEffects", true),
     PACING("steadyFrames", true),
     RELOAD_FIX("vulkanReload", true),
+    SKY_FIX("firstSky", true),
     TRANSITIONS("worldTransitions", false),
     BACKGROUND("backgroundReload", false),
     LOADING_PAGES("loadingPages", false),

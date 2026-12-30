@@ -26,6 +26,7 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
             case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Feature.SIDEBAR.active();
             case "AmbientSectionMixin", "AmbientEffectsMixin" -> Feature.AMBIENT.active();
             case "PipelineLifetimeMixin" -> Feature.RELOAD_FIX.active();
+            case "SkyStateMixin", "SkyExtractionMixin", "SkyPassMixin" -> Feature.SKY_FIX.active();
             case "PacedSurfaceMixin", "PacedEncoderMixin" -> Feature.PACING.active();
             default -> throw new IllegalStateException("Unknown LoadWeave mixin " + name);
         };

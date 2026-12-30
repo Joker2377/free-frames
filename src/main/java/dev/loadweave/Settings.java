@@ -19,7 +19,7 @@ public final class Settings {
             return FILE.load();
         } catch (IOException failure) {
             Log.LOG.warn("Cannot read loadweave.json. Optional optimizations disabled.", failure);
-            return Set.of(Feature.RELOAD_FIX);
+            return Set.of(Feature.RELOAD_FIX, Feature.SKY_FIX);
         }
     }
 

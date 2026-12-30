@@ -27,6 +27,8 @@
   "loadweave.steadyFrames.hint": "仅限 Windows 的 NVIDIA 独显。Vulkan 关闭垂直同步且不限帧时允许短暂轮询 GPU，会增加 CPU 用量。其他设备保持原有等待方式。",
   "loadweave.vulkanReload": "修复 Vulkan 重载崩溃",
   "loadweave.vulkanReload.hint": "更换着色器前先提交尚未完成的 GPU 工作。关闭后，26.2 使用 Vulkan 重载资源时可能崩溃。",
+  "loadweave.firstSky": "修复首次绘制天空崩溃",
+  "loadweave.firstSky.hint": "进入世界的第一帧还没有天空数据，有些天空模组仍会绘制而崩溃。启用后跳过这一帧的天空。",
   "loadweave.worldTransitions": "跳过新世界的等待",
   "loadweave.worldTransitions.hint": "进入新建的世界时，地形就绪后游戏仍会多等半秒。启用后立即显示世界。",
   "loadweave.backgroundReload": "后台重载资源",

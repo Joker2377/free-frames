@@ -46,7 +46,7 @@ public record Compatibility(Set<String> mods, boolean game262, int processors, S
         }
         return switch (feature) {
             case REPORT -> processors < DevicePolicy.REPORT_PROCESSORS ? "cpu" : null;
-            case RELOAD_FIX -> game262 ? null : "version";
+            case RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
             case PACING -> !game262 ? "version" : !os.startsWith("Windows") ? "device"
                 : processors < DevicePolicy.PACING_PROCESSORS ? "cpu" : null;
             default -> null;
