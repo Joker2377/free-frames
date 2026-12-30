@@ -70,7 +70,8 @@ public final class PackCheck {
                 var mod = Path.of(LoadWeave.class.getProtectionDomain().getCodeSource().getLocation().toURI());
                 String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(mod)));
                 check(!path.equals(mod) && sha.equals(System.getProperty("loadweave.test.hash")), "wrong release artifact");
-                check(Feature.ZIP.active() != System.getProperty("loadweave.test.disabled").contains("zipDirectory"), "ZIP configuration");
+                boolean expected = !Feature.ZIP.yields() && !System.getProperty("loadweave.test.disabled").contains("zipDirectory");
+                check(Feature.ZIP.active() == expected, "ZIP configuration");
                 var settings = new OptionsScreen(client.gui.screen());
                 client.gui.setScreen(settings);
                 check(settings.getTitle().getString().equals("LoadWeave 設定"), "missing zh_tw title");

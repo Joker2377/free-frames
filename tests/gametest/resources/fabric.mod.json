@@ -9,5 +9,8 @@
       "dev.loadweave.gametest.WorldTest",
       "dev.loadweave.gametest.ReloadTest"
     ]
-  }
+  },
+  "mixins": [
+    "loadweave.gametest.mixins.json"
+  ]
 }
