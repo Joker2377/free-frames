@@ -7,7 +7,7 @@ from pathlib import Path
 
 from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, sha
 
-INTEGRATION = 13
+VERSION = "0.1.0"
 RESOURCES = ROOT / "src/main/resources"
 
 
@@ -47,12 +47,12 @@ def version_layers(v):
 
 
 def filename(v):
-    return f"LoadWeave-{INTEGRATION}-Fabric-{v}.jar"
+    return f"LoadWeave-{VERSION}-Fabric-{v}.jar"
 
 
 def metadata(v):
     meta = json.loads((RESOURCES / "fabric.mod.json").read_bytes())
-    meta["version"] = f"{INTEGRATION}.0.0+mc{v}"
+    meta["version"] = f"{VERSION}+mc{v}"
     meta["depends"].update(minecraft="=" + v, fabricloader=">=" + LOCK["games"][v]["loader"])
     return meta
 

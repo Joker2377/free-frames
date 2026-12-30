@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
@@ -90,6 +91,12 @@ public final class Transit {
     private static ServerStatusPinger pinger;
     private static ServerData data;
     private static volatile boolean pong;
+    private static final long PREVIEW_MILLIS = 250;
+
+    public static long closingDelay() {
+        return "world".equals(mode) ? PREVIEW_MILLIS : 0;
+    }
+
     public static int terrainFrames;
     public static int terrainDrawn;
     public static boolean terrainLate;
@@ -410,6 +417,8 @@ public final class Transit {
                     tracker.getPlayerCompiledSectionCallback().run();
                     tracker.tickClientLoad();
                     check(preview.loadweave$canShow(mc), "no preview during the closing delay");
+                    boolean closesAtOnce = FabricLoader.getInstance().isModLoaded("polydium");
+                    check(closesAtOnce || terrainFrames > terrainDrawn == Feature.TRANSITIONS.active(), "preview setting ignored");
                     beforeCheck = terrainFrames;
                     beforeDrawn = terrainDrawn;
                     mc.gui.setScreen(new LevelLoadingScreen(tracker, LevelLoadingScreen.Reason.OTHER));
@@ -419,9 +428,9 @@ public final class Transit {
                     boolean closed = mc.gui.screen() == null;
                     if (terrainFrames == beforeCheck && !closed) return;
                     boolean hidden = terrainDrawn == beforeDrawn;
-                    check(closed || hidden == Feature.TRANSITIONS.active(), "preview setting ignored");
+                    check(closed || !hidden, "page of the same world hidden");
                     check(mc.player.connection.hasClientLoaded(), "preview changed readiness");
-                    System.out.println("LOADWEAVE_PREVIEW_OK enabled=" + hidden);
+                    System.out.println("LOADWEAVE_PREVIEW_OK");
                     terrainFrames = beforeCheck;
                     terrainDrawn = beforeDrawn;
                     mc.gui.setScreen(null);
@@ -666,7 +675,7 @@ public final class Transit {
                     next(diedInNether ? Stage.REJOIN : Stage.HELL);
                 }
                 case HELL -> {
-                    if (!ready(mc, Level.NETHER) || !LoadingPages.idle()) return;
+                    if (!ready(mc, Level.NETHER) || !LoadingPages.idle() || !mc.player.connection.hasClientLoaded() || ++stable < SETTLED_FRAMES) return;
                     diedInNether = true;
                     signal("hell");
                     next(Stage.DIE);
