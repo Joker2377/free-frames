@@ -45,12 +45,14 @@ public final class EntityMeshes {
     }
 
     public static void submitted(Model<?> model, Object state, RenderType type, TextureAtlasSprite sprite) {
-        if (enabled() && !type.isOutline() && (MeshPipelines.of(type) == null || AnimatedSprites.cannotKeepRunning(sprite))) refused.add(new Pair(model, state));
+        if (!MeshPart.MODELS.ready() || !enabled() || type.isOutline()) return;
+        boolean unsupported = type.hasBlending() && !MeshPart.TRANSLUCENT.ready() || MeshPipelines.of(type) == null || AnimatedSprites.cannotKeepRunning(sprite);
+        if (unsupported) refused.add(new Pair(model, state));
     }
 
     public static MeshGroup models(List<ModelFeatureRenderer.Submit<?>> submits, boolean ordered, DrawOrder order,
         Consumer<List<ModelFeatureRenderer.Submit<?>>> original) {
-        if (!enabled()) {
+        if (!enabled() || !(ordered ? MeshPart.TRANSLUCENT : MeshPart.MODELS).ready()) {
             original.accept(submits);
             return null;
         }
@@ -131,7 +133,7 @@ public final class EntityMeshes {
     }
 
     public static MeshGroup items(List<ItemFeatureRenderer.Submit> submits, boolean ordered, Consumer<List<ItemFeatureRenderer.Submit>> original) {
-        if (ordered || !enabled()) {
+        if (ordered || !enabled() || !MeshPart.ITEMS.ready()) {
             original.accept(submits);
             return null;
         }
@@ -141,9 +143,10 @@ public final class EntityMeshes {
             rest = ItemMeshes.take(submits, group);
         } catch (RuntimeException failure) {
             fail(failure);
+            group = null;
         }
         if (!rest.isEmpty()) original.accept(rest);
-        return group.isEmpty() ? null : group;
+        return group == null || group.isEmpty() ? null : group;
     }
 
     private static MeshFrame frame() {
@@ -165,6 +168,7 @@ public final class EntityMeshes {
 
     public static void endFrame() {
         refused.clear();
+        MeshPart.update();
         if (!Feature.MESHES.active()) return;
         shaderPack = ShaderPacks.inUse();
         ItemMeshes.endFrame();

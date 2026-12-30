@@ -57,6 +57,8 @@ def prepare(g, mode, opts, host=None):
     mods.mkdir()
     (instance / "config").mkdir()
     shutil.move(test, mods / f"test-{mode}.jar")
+    if opts.old_opengl:
+        shutil.move(fixture(g, "oldgl", release), mods / "test-oldgl.jar")
     actual = release if opts.baseline else mods / release.name
     if not opts.baseline:
         shutil.copyfile(release, actual)
@@ -194,8 +196,8 @@ def launch(g, opts, instance, host=None):
                     proc.wait()
             rc = -1
     text = log.read_text(encoding="utf-8", errors="replace")
-    missing = [m for m in MARKERS[mode] if m not in text]
-    failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "---- Minecraft Crash Report ----"))
+    missing = [m for m in [*MARKERS[mode], *(["LOADWEAVE_OLD_OPENGL"] if opts.old_opengl else [])] if m not in text]
+    failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "Entity meshes disabled", "---- Minecraft Crash Report ----"))
     ok = not rc and not missing and not failed
     if host and not ok:
         (host / "link/failed").touch()
@@ -235,6 +237,7 @@ if __name__ == "__main__":
     cli.add_argument("--screenshots", action="store_true")
     cli.add_argument("--film", action="store_true", help="record loading pages for tools/film.py")
     cli.add_argument("--backend", choices=["vulkan", "opengl"], help="instead of the choice of the game")
+    cli.add_argument("--old-opengl", action="store_true", help="OpenGL 3.3 without newer extensions, like macOS")
     cli.add_argument("--refuse-copies", action="store_true", help="as if the driver could not copy the window")
     cli.add_argument("--rounds", type=int, default=10, help="how often soak reloads and reopens the world")
     cli.add_argument("--latency", type=int, metavar="MS", help="transit through a connection with this round trip")
@@ -244,6 +247,8 @@ if __name__ == "__main__":
     args = cli.parse_args()
     if "all" in args.disable:
         args.disable = features
+    if args.old_opengl:
+        args.backend = "opengl"
     if args.stack:
         args.compat = True
     elif args.compat:

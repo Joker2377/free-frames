@@ -54,7 +54,7 @@ public final class MeshShader {
     }
 
     public static String rewrite(String source) {
-        if (source == null || source.contains("gl_VertexID") || !MAIN.matcher(source).find()) return null;
+        if (source == null || source.contains("gl_VertexID") || source.contains("gl_InstanceID") || !MAIN.matcher(source).find()) return null;
         var assignments = new StringBuilder();
         for (var input : INPUTS) {
             var declaration = input.declaration().matcher(source);
@@ -63,6 +63,6 @@ public final class MeshShader {
             assignments.append("    ").append(input.name).append(" = ").append(input.value).append(";\n");
         }
         if (assignments.isEmpty() || INPUT.matcher(source).find()) return null;
-        return MAIN.matcher(source).replaceFirst("void loadweave_original()") + DECLARATIONS + assignments + "    loadweave_original();\n}\n";
+        return MAIN.matcher(source).replaceFirst(source.contains("invariant gl_Position") ? "void loadweave_original()" : "invariant gl_Position;\n\nvoid loadweave_original()") + DECLARATIONS + assignments + "    loadweave_original();\n}\n";
     }
 }

@@ -45,7 +45,8 @@ abstract class PacedEncoderMixin implements FramePacing.Encoder {
                     FramePacing.finished();
                     return;
                 }
-                for (int i = 0; i < loadweave$PAUSES; i++) Thread.onSpinWait();
+                if (FramePacing.spins()) for (int i = 0; i < loadweave$PAUSES; i++) Thread.onSpinWait();
+                else Thread.yield();
             } while (System.nanoTime() - start < limit);
             FramePacing.backOff();
         }

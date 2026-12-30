@@ -1,7 +1,7 @@
 package dev.loadweave;
 
 public final class DevicePolicy {
-    static final int PACING_PROCESSORS = 6;
+    static final int SPINNING_PROCESSORS = 6;
     static final int REPORT_PROCESSORS = 3;
     private static final int BYTES_PER_PIXEL = 4;
     private static final int MAX_SURFACE_IMAGES = 6;
@@ -9,8 +9,8 @@ public final class DevicePolicy {
 
     private DevicePolicy() {}
 
-    public static boolean pacing(String os, String vendor, boolean discrete, int processors) {
-        return os.startsWith("Windows") && "NVIDIA".equalsIgnoreCase(vendor) && discrete && processors >= PACING_PROCESSORS;
+    public static boolean spins(int processors) {
+        return processors >= SPINNING_PROCESSORS;
     }
 
     public static int imageCount(int requested, int maximum, int width, int height, long videoMemory) {

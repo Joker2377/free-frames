@@ -21,7 +21,7 @@ final class MeshPipelines {
     static final VertexFormat VERTEX = VertexFormat.builder(0)
         .addAttribute("MeshPosition", GpuFormat.RGB32_FLOAT)
         .addAttribute("MeshUV", GpuFormat.RG32_FLOAT)
-        .addAttribute("MeshNormal", GpuFormat.RGBA8_SNORM)
+        .addAttribute("MeshNormal", GpuFormat.RGB32_FLOAT)
         .addAttribute("MeshBone", GpuFormat.R32_SINT)
         .build();
     static final VertexFormat INSTANCE = VertexFormat.builder(1)
@@ -46,7 +46,7 @@ final class MeshPipelines {
         if (type.sortOnUpload() || type.isOutline()) return null;
         var pipeline = type.pipeline();
         if (copies.containsKey(pipeline)) return copies.get(pipeline);
-        var copy = supports(pipeline) ? compile(pipeline) : null;
+        var copy = supports(pipeline) ? tryCompile(pipeline) : null;
         copies.put(pipeline, copy);
         return copy;
     }
@@ -59,11 +59,21 @@ final class MeshPipelines {
         return SHADERS.contains(pipeline.getVertexShader()) && pipeline.getPrimitiveTopology() == PrimitiveTopology.QUADS;
     }
 
+    private static RenderPipeline tryCompile(RenderPipeline original) {
+        try {
+            return compile(original);
+        } catch (RuntimeException failure) {
+            Log.LOG.warn("Cannot draw {} from meshes", original.getLocation(), failure);
+            return null;
+        }
+    }
+
     private static RenderPipeline compile(RenderPipeline original) {
         var shaders = Minecraft.getInstance().getShaderManager();
         var vertexShader = Identifier.fromNamespaceAndPath("loadweave", original.getVertexShader().getPath());
         String source = MeshShader.rewrite(shaders.getShader(original.getVertexShader(), ShaderType.VERTEX));
-        if (source == null) return null;
+        String fragment = shaders.getShader(original.getFragmentShader(), ShaderType.FRAGMENT);
+        if (source == null || fragment == null || fragment.contains("gl_PrimitiveID")) return null;
         var copy = copy(original, vertexShader);
         ShaderSource sources = (id, type) -> type == ShaderType.VERTEX && id.equals(vertexShader) ? source : shaders.getShader(id, type);
         if (RenderSystem.getDevice().precompilePipeline(copy, sources).isValid()) return copy;

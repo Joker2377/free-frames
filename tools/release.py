@@ -1,16 +1,99 @@
+import re
+import subprocess
 import sys
+import zipfile
+from pathlib import Path
 
 from build import VERSION, checksums, filename, verify
-from environment import DIST, VERSIONS
+from environment import DIST, ROOT, VERSIONS, sha
+
+LOCAL_ONLY = ("docs", "AGENTS.md", "CLAUDE.md")
+COMMENT = re.compile(r"^\s*(//|/\*|\*)|[;{})]\s*(//|/\*)")
+SECRET = r"gh[pousr]_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9]|mr[pa]_[A-Za-z0-9]{20}|BEGIN [A-Z ]*PRIVATE KEY"
+
+
+def git(*args, allowed=(0,)):
+    result = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode not in allowed:
+        sys.exit(result.stderr.strip())
+    return result.stdout.splitlines()
+
+
+def published_local_files():
+    return git("log", "--format=%h %s", "HEAD", "--", *LOCAL_ONLY)
+
+
+def comments():
+    return [f"{path.relative_to(ROOT).as_posix()}:{number}" for path in sorted((ROOT / "src").rglob("*.java"))
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1) if COMMENT.search(line)]
+
+
+def personal_data():
+    names = [Path.home().name, *git("config", "user.email", allowed=(0, 1))]
+    patterns = [part for name in names if name for part in ("-e", name)]
+    return git("grep", "-nIiF", *patterns, allowed=(0, 1)) + git("grep", "-nIE", SECRET, allowed=(0, 1))
+
+
+def broken_jars():
+    problems = []
+    for version in VERSIONS:
+        try:
+            verify(DIST / filename(version), version)
+        except (OSError, KeyError, ValueError, zipfile.BadZipFile) as error:
+            problems.append(f"{filename(version)}: {error}")
+    return problems
+
+
+def check():
+    tag = f"v{VERSION}"
+    results = {
+        f"{tag} is not on GitHub yet": git("ls-remote", "--tags", "origin", f"refs/tags/{tag}"),
+        "everything is committed": git("status", "--porcelain"),
+        "docs were never committed": published_local_files(),
+        "no comments in src": comments(),
+        "no personal data or secrets": personal_data(),
+        "four valid JARs": broken_jars(),
+    }
+    for name, problems in results.items():
+        print("FAIL" if problems else "OK  ", name)
+        for problem in problems[:10]:
+            print("    ", problem)
+    return not any(results.values())
+
+
+def contents(path):
+    with zipfile.ZipFile(path) as z:
+        return {name: z.read(name) for name in z.namelist()}
+
+
+def compare(folder):
+    sums = folder / "SHA256SUMS.txt"
+    listed = dict(reversed(line.split()) for line in sums.read_text(encoding="ascii").splitlines()) if sums.is_file() else None
+    passed = True
+    for version in VERSIONS:
+        name = filename(version)
+        found = next(folder.rglob(name), None)
+        ok = bool(found) and contents(found) == contents(DIST / name) and (listed is None or listed.get(name) == sha(found))
+        print("OK  " if ok else "FAIL", name if found else name + " is missing")
+        passed &= ok
+    return passed
 
 
 def main(tag):
     if tag != f"v{VERSION}":
         sys.exit(f"The tag is {tag}, but this source builds version {VERSION}.")
+    if commits := published_local_files():
+        sys.exit("Local documents were committed: " + ", ".join(commits))
     for version in VERSIONS:
         verify(DIST / filename(version), version)
     checksums()
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["check"]:
+        sys.exit(0 if check() else 1)
+    if sys.argv[1:2] == ["compare"] and len(sys.argv) == 3:
+        sys.exit(0 if compare(Path(sys.argv[2])) else 1)
+    if len(sys.argv) != 2:
+        sys.exit("release.py check | compare FOLDER | vVERSION")
     main(sys.argv[1])

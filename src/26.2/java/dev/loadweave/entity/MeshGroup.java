@@ -35,7 +35,7 @@ public final class MeshGroup {
         final Mesh mesh;
         final int before;
         final IntArrayList data = new IntArrayList(INSTANCE_INTS * 4);
-        int first;
+        long start;
 
         private Batch(RenderType type, PreparedRenderType prepared, RenderPipeline pipeline, Mesh mesh, int before) {
             this.type = type;
@@ -100,11 +100,13 @@ public final class MeshGroup {
                     bind(pass, batch);
                     bound = batch.prepared;
                     pass.setIndexBuffer(indices, storage.type());
-                    pass.setVertexBuffer(1, frame.instances);
                 }
                 pass.setVertexBuffer(0, batch.mesh.vertices.slice());
-                pass.drawIndexed(batch.mesh.indices, batch.data.size() / INSTANCE_INTS, 0, 0, batch.first);
+                pass.setVertexBuffer(1, frame.instances.slice(batch.start, (long) batch.data.size() * Integer.BYTES));
+                pass.drawIndexed(batch.mesh.indices, batch.data.size() / INSTANCE_INTS, 0, 0, 0);
             }
+        } catch (RuntimeException failure) {
+            EntityMeshes.fail(failure);
         } finally {
             if (pass != null) pass.close();
         }

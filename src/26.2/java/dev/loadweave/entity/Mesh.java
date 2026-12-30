@@ -26,11 +26,7 @@ final class Mesh {
 
     static void vertex(ByteBuffer out, float x, float y, float z, float u, float v, Vector3fc normal, int bone) {
         out.putFloat(x).putFloat(y).putFloat(z).putFloat(u).putFloat(v);
-        out.put(signed(normal.x())).put(signed(normal.y())).put(signed(normal.z())).put((byte) 0).putInt(bone);
-    }
-
-    private static byte signed(float value) {
-        return (byte) Math.round(Math.clamp(value, -1, 1) * 127);
+        out.putFloat(normal.x()).putFloat(normal.y()).putFloat(normal.z()).putInt(bone);
     }
 
     void close() {

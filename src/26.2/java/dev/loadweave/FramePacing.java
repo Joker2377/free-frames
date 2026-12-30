@@ -1,7 +1,5 @@
 package dev.loadweave;
 
-import com.mojang.blaze3d.systems.DeviceInfo;
-import com.mojang.blaze3d.systems.DeviceType;
 import com.mojang.blaze3d.systems.GpuSurface;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
@@ -10,6 +8,8 @@ import net.minecraft.client.Options;
 public final class FramePacing {
     private static final int FALLBACK_REFRESH_RATE = 60;
 
+    private static final boolean SPINS = DevicePolicy.spins(Settings.SYSTEM.processors());
+
     private static Object surface;
     private static int refreshRate;
     private static int cooldown;
@@ -17,12 +17,14 @@ public final class FramePacing {
 
     private FramePacing() {}
 
-    public static boolean supports(DeviceInfo device, GpuSurface.Configuration config) {
+    public static boolean supports(GpuSurface.Configuration config) {
         var mode = config.presentMode();
         return (mode == GpuSurface.PresentMode.IMMEDIATE || mode == GpuSurface.PresentMode.MAILBOX)
-            && config.width() > 0 && config.height() > 0
-            && DevicePolicy.pacing(Settings.SYSTEM.os(), device.vendorName(),
-                device.type() == DeviceType.DISCRETE, Settings.SYSTEM.processors());
+            && config.width() > 0 && config.height() > 0;
+    }
+
+    public static boolean spins() {
+        return SPINS;
     }
 
     public static void attach(Object owner) {

@@ -20,8 +20,7 @@ final class FeatureText {
         return reason == null ? null : text("blocked." + reason).withStyle(ChatFormatting.GOLD);
     }
 
-    static MutableComponent state(Feature feature, boolean on) {
-        String key = !on ? "off" : feature == Feature.PACING ? "auto" : "on";
-        return text(key).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+    static MutableComponent state(boolean on) {
+        return text(on ? "on" : "off").withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY);
     }
 }

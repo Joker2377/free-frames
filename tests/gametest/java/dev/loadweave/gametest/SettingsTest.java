@@ -12,7 +12,9 @@ import java.util.EnumSet;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.network.chat.Component;
 
 public final class SettingsTest implements FabricClientGameTest {
     @Override
@@ -25,6 +27,16 @@ public final class SettingsTest implements FabricClientGameTest {
             context.takeScreenshot("settings-" + page);
             missing.removeIf(feature -> hasButton(context, "loadweave." + feature.key));
         }
+        double[] place = context.computeOnClient(client -> {
+            String name = Component.translatable("loadweave." + Feature.PACING.key).getString();
+            var toggle = client.gui.screen().children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                .filter(widget -> widget.getMessage().getString().startsWith(name)).findFirst().orElseThrow();
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(toggle.getX() + toggle.getWidth() / 2.0) * scale, (toggle.getY() + toggle.getHeight() / 2.0) * scale};
+        });
+        context.getInput().setCursorPos(place[0], place[1]);
+        context.waitTicks(20);
+        context.takeScreenshot("settings-explanation");
         check(missing.isEmpty(), "no switch for " + missing);
 
         for (var preset : Preset.values()) {

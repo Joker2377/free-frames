@@ -11,7 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class CompatibilityTest {
     private static Compatibility with(String... mods) {
-        return new Compatibility(Set.of(mods), true, 16, "Windows 11");
+        return new Compatibility(Set.of(mods), true, 16);
     }
 
     @Test
@@ -21,7 +21,8 @@ class CompatibilityTest {
 
     @ParameterizedTest
     @CsvSource({"modernfix, ATLAS", "modernfix, FONTS", "polydium, ZIP", "polydium, BACKGROUND", "rrls, LOADING_PAGES",
-        "fancymenu, LOADING_PAGES", "languagereload, FAST_LANGUAGE", "noloadingscreen, TRANSITIONS"})
+        "fancymenu, LOADING_PAGES", "languagereload, FAST_LANGUAGE", "noloadingscreen, TRANSITIONS",
+        "spa_packs, MESHES", "resolutionscaler, MESHES", "skinlayers3d, MESHES", "feather_legacy, LOADING_PAGES", "stfu, REPORT", "asyncparticles, AMBIENT"})
     void stepsAsideForTheSameJob(String mod, Feature feature) {
         assertEquals("other", with(mod).unavailable(feature));
     }
@@ -34,10 +35,10 @@ class CompatibilityTest {
 
     @Test
     void followsTheComputerAndTheGame() {
-        assertEquals("version", new Compatibility(Set.of(), false, 16, "Windows 11").unavailable(Feature.PACING));
-        assertEquals("version", new Compatibility(Set.of(), false, 16, "Windows 11").unavailable(Feature.RELOAD_FIX));
-        assertEquals("device", new Compatibility(Set.of(), true, 16, "Linux").unavailable(Feature.PACING));
-        assertEquals("cpu", new Compatibility(Set.of(), true, 4, "Windows 11").unavailable(Feature.PACING));
-        assertEquals("cpu", new Compatibility(Set.of(), true, 2, "Linux").unavailable(Feature.REPORT));
+        assertEquals("version", new Compatibility(Set.of(), false, 16).unavailable(Feature.PACING));
+        assertEquals("version", new Compatibility(Set.of(), false, 16).unavailable(Feature.RELOAD_FIX));
+        assertNull(new Compatibility(Set.of(), true, 16).unavailable(Feature.PACING));
+        assertNull(new Compatibility(Set.of(), true, 2).unavailable(Feature.PACING));
+        assertEquals("cpu", new Compatibility(Set.of(), true, 2).unavailable(Feature.REPORT));
     }
 }

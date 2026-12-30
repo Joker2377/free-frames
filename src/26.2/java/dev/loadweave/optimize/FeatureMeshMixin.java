@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import dev.loadweave.entity.DrawOrder;
 import dev.loadweave.entity.EntityMeshes;
 import dev.loadweave.entity.MeshGroup;
+import dev.loadweave.entity.MeshHook;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.feature.FeatureFrameContext;
@@ -27,7 +28,10 @@ abstract class FeatureMeshMixin {
     private @org.spongepowered.asm.mixin.injection.Coerce Object loadweave$rememberOrder(net.minecraft.client.renderer.StagedVertexBuffer buffer, boolean reorder,
         Operation<Object> original) {
         Object group = original.call(buffer, reorder);
-        loadweave$order = (DrawOrder) group;
+        if (group instanceof DrawOrder order) {
+            MeshHook.ORDER.ran();
+            loadweave$order = order;
+        }
         return group;
     }
 
@@ -50,11 +54,13 @@ abstract class FeatureMeshMixin {
 
     @Inject(method = "executeGroup", at = @At(value = "INVOKE", target = "Ljava/util/List;get(I)Ljava/lang/Object;", ordinal = 1))
     private void loadweave$drawBefore(CallbackInfo ci, @Local(argsOnly = true) int index, @Local(ordinal = 1) int draw) {
+        MeshHook.DRAW_BETWEEN.ran();
         loadweave$draw(index, draw);
     }
 
     @Inject(method = "executeGroup", at = @At("RETURN"))
     private void loadweave$drawRest(CallbackInfo ci, @Local(argsOnly = true) int index) {
+        MeshHook.DRAW_REST.ran();
         loadweave$draw(index, Integer.MAX_VALUE);
     }
 
@@ -66,6 +72,7 @@ abstract class FeatureMeshMixin {
 
     @Inject(method = "finishExecute", at = @At("HEAD"))
     private void loadweave$forget(CallbackInfo ci) {
+        MeshHook.FINISH.ran();
         loadweave$groups.clear();
     }
 }

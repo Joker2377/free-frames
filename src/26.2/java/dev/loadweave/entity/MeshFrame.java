@@ -33,7 +33,7 @@ final class MeshFrame {
         staging.clear();
         var values = staging.asIntBuffer();
         for (var batch : batches) {
-            batch.first = values.position() / MeshGroup.INSTANCE_INTS;
+            batch.start = (long) values.position() * Integer.BYTES;
             values.put(batch.data.elements(), 0, batch.data.size());
             mostIndices = Math.max(mostIndices, batch.mesh.indices);
         }

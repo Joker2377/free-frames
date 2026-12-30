@@ -34,7 +34,7 @@ abstract class PacedSurfaceMixin {
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;minImageCount(I)Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;"))
     private int loadweave$spareImages(int count, @Local(argsOnly = true) GpuSurface.Configuration config,
                                      @Local VkSurfaceCapabilitiesKHR capabilities) {
-        if (!FramePacing.supports(device.getDeviceInfo(), config)) return count;
+        if (!FramePacing.supports(config)) return count;
         return DevicePolicy.imageCount(count, capabilities.maxImageCount(), config.width(), config.height(), loadweave$videoMemory());
     }
 
@@ -54,7 +54,7 @@ abstract class PacedSurfaceMixin {
 
     @Inject(method = "configure", at = @At("RETURN"))
     private void loadweave$configured(GpuSurface.Configuration config, CallbackInfo ci) {
-        if (FramePacing.supports(device.getDeviceInfo(), config)) FramePacing.attach(this);
+        if (FramePacing.supports(config)) FramePacing.attach(this);
     }
 
     @Inject(method = "blitFromTexture", at = @At("RETURN"))

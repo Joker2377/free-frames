@@ -29,7 +29,7 @@ def check(directory):
         for name, label, limit in (("on", "meshes", MAX_CHANGED), ("control", "control", 0.0)):
             with Image.open(shots / f"{name}{view}.png") as file:
                 ratios, peak = compare(base, file.convert("RGB"))
-            ok = ratios[1] <= limit and (limit or not ratios[0])
+            ok = ratios[1] <= limit and (limit > 0 or ratios[0] == 0)
             report = " ".join(f">{n}: {r:.5%}" for n, r in zip((0, 2, 8, 32), ratios))
             print(f"view {view} {label:<7} {report} max {peak} {'OK' if ok else 'FAIL'}")
             passed &= ok

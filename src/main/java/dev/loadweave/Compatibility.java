@@ -7,17 +7,19 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 
-public record Compatibility(Set<String> mods, boolean game262, int processors, String os) {
-    private static final List<String> RELOAD_SCREENS = List.of("rrls", "fastpackload", "forcecloseworldloadingscreen", "quick-pack");
+public record Compatibility(Set<String> mods, boolean game262, int processors) {
+    private static final List<String> RELOAD_SCREENS = List.of("rrls", "fastpackload", "forcecloseworldloadingscreen", "quick-pack", "feather_legacy");
     private static final List<String> LANGUAGE_SWITCHES = List.of("languagereload", "language-reload");
 
-    private static final List<String> MODEL_SHAPES = List.of("entity_model_features", "bendy-lib", "bendable_cuboids", "skinlayers3d");
+    private static final List<String> MODEL_SHAPES = List.of("entity_model_features", "bendy-lib", "bendable_cuboids", "skinlayers3d", "spa_packs",
+        "resolutionscaler");
 
     private static final Map<Feature, List<List<String>>> SAME_JOB = Map.ofEntries(
         Map.entry(Feature.MESHES, List.of(MODEL_SHAPES)),
+        Map.entry(Feature.AMBIENT, List.of(List.of("asyncparticles"))),
         Map.entry(Feature.SHAPES, List.of(List.of("modernfix"))),
         Map.entry(Feature.ATLAS, List.of(List.of("modernfix"))),
-        Map.entry(Feature.REPORT, List.of(List.of("modernfix", "polydium"))),
+        Map.entry(Feature.REPORT, List.of(List.of("modernfix", "polydium", "stfu"))),
         Map.entry(Feature.FAST_LANGUAGE, List.of(LANGUAGE_SWITCHES)),
         Map.entry(Feature.TRANSLATIONS, List.of(LANGUAGE_SWITCHES, List.of("polydium"))),
         Map.entry(Feature.FONTS, List.of(List.of("modernfix", "fastpackload"))),
@@ -34,7 +36,7 @@ public record Compatibility(Set<String> mods, boolean game262, int processors, S
             mods.add(meta.getId());
             if (meta.getId().equals("minecraft")) game262 = meta.getVersion().getFriendlyString().equals("26.2");
         }
-        return new Compatibility(Set.copyOf(mods), game262, Runtime.getRuntime().availableProcessors(), System.getProperty("os.name", ""));
+        return new Compatibility(Set.copyOf(mods), game262, Runtime.getRuntime().availableProcessors());
     }
 
     public Set<Feature> available() {
@@ -49,9 +51,7 @@ public record Compatibility(Set<String> mods, boolean game262, int processors, S
         }
         return switch (feature) {
             case REPORT -> processors < DevicePolicy.REPORT_PROCESSORS ? "cpu" : null;
-            case MESHES, RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
-            case PACING -> !game262 ? "version" : !os.startsWith("Windows") ? "device"
-                : processors < DevicePolicy.PACING_PROCESSORS ? "cpu" : null;
+            case MESHES, PACING, RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
             default -> null;
         };
     }

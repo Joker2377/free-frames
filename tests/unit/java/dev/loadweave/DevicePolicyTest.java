@@ -10,12 +10,9 @@ class DevicePolicyTest {
     private static final long GIB = 1L << 30;
 
     @Test
-    void pacingNeedsTheTestedHardware() {
-        assertTrue(DevicePolicy.pacing("Windows 11", "NVIDIA", true, 16));
-        assertFalse(DevicePolicy.pacing("Windows 11", "AMD", true, 16));
-        assertFalse(DevicePolicy.pacing("Windows 11", "NVIDIA", false, 16));
-        assertFalse(DevicePolicy.pacing("Linux", "NVIDIA", true, 16));
-        assertFalse(DevicePolicy.pacing("Windows 11", "NVIDIA", true, 4));
+    void fewProcessorsShareTheWait() {
+        assertTrue(DevicePolicy.spins(6));
+        assertFalse(DevicePolicy.spins(4));
     }
 
     @Test

@@ -66,7 +66,7 @@ public final class LoadingPages {
 
     public static void beforeFrame(Minecraft client) {
         long now = System.nanoTime();
-        double seconds = Math.min(LONGEST_STEP, (now - previousFrame) * 1.0E-9);
+        double seconds = Math.clamp((now - previousFrame) * 1.0E-9, 0, LONGEST_STEP);
         previousFrame = now;
         if (pictureKept && Feature.SMOOTH.active()) {
             fadeFrom(HeldFrame.capture(client));

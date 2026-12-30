@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.loadweave.PackDirectory;
+import java.lang.ref.SoftReference;
 import java.util.Enumeration;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -20,14 +21,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FilePackResources.class)
 abstract class PackDirectoryMixin {
     @Shadow @Final private String prefix;
-    @Unique private volatile PackDirectory loadweave$directory;
+    @Unique private volatile SoftReference<PackDirectory> loadweave$directory = new SoftReference<>(null);
 
     @WrapOperation(method = "listResources", at = @At(value = "INVOKE",
         target = "Ljava/util/zip/ZipFile;entries()Ljava/util/Enumeration;"))
     private Enumeration<? extends ZipEntry> loadweave$matching(ZipFile zip, Operation<Enumeration<? extends ZipEntry>> original,
             @Local(argsOnly = true) PackType type, @Local(argsOnly = true, ordinal = 0) String namespace,
             @Local(argsOnly = true, ordinal = 1) String path) {
-        var directory = loadweave$directory;
+        var directory = loadweave$directory.get();
         if (directory == null || !directory.owns(zip)) directory = loadweave$index(zip);
         var matches = directory.lookup(type.getDirectory(), namespace, path);
         return matches != null ? matches : original.call(zip);
@@ -35,14 +36,16 @@ abstract class PackDirectoryMixin {
 
     @Unique
     private synchronized PackDirectory loadweave$index(ZipFile zip) {
-        if (loadweave$directory == null || !loadweave$directory.owns(zip)) {
-            loadweave$directory = new PackDirectory(zip, prefix);
+        var directory = loadweave$directory.get();
+        if (directory == null || !directory.owns(zip)) {
+            directory = new PackDirectory(zip, prefix);
+            loadweave$directory = new SoftReference<>(directory);
         }
-        return loadweave$directory;
+        return directory;
     }
 
     @Inject(method = "close", at = @At("HEAD"))
     private void loadweave$release(CallbackInfo ci) {
-        loadweave$directory = null;
+        loadweave$directory.clear();
     }
 }

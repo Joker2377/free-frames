@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 final class BonePool {
     private static final int SMALLEST = 1 << 16;
@@ -14,7 +15,11 @@ final class BonePool {
     private static final int USAGE = GpuBuffer.USAGE_MAP_WRITE | GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER;
     private static final List<GpuBuffer> free = new ArrayList<>();
     private static List<GpuBuffer> used = new ArrayList<>();
+    private static final long TRIM_NANOS = TimeUnit.SECONDS.toNanos(10);
     private static final Deque<Waiting> waiting = new ArrayDeque<>();
+
+    private static int spare = Integer.MAX_VALUE;
+    private static long trimmed = System.nanoTime();
 
     private BonePool() {}
 
@@ -39,8 +44,20 @@ final class BonePool {
             done.fence.close();
             free.addAll(done.buffers);
         }
+        trim();
         if (used.isEmpty()) return;
         waiting.add(new Waiting(RenderSystem.getDevice().createCommandEncoder().createFence(), used));
         used = new ArrayList<>();
+    }
+
+    private static void trim() {
+        spare = Math.min(spare, free.size());
+        long now = System.nanoTime();
+        if (now - trimmed < TRIM_NANOS) return;
+        var unneeded = free.subList(0, spare);
+        unneeded.forEach(GpuBuffer::close);
+        unneeded.clear();
+        trimmed = now;
+        spare = free.size();
     }
 }

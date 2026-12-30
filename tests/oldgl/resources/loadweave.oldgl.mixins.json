@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.loadweave.oldgl.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["OldDevice"],
+  "injectors": {"defaultRequire": 1}
+}
