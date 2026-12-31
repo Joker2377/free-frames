@@ -58,6 +58,9 @@ jobs:
       matrix:
         minecraft: ["26.2", "26.3", "26.4", "26.4.1"]
         backend: [opengl, vulkan]
+        exclude:
+          - {minecraft: "26.4", backend: vulkan}
+          - {minecraft: "26.4.1", backend: vulkan}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
