@@ -127,6 +127,34 @@
       "url": "https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/6.1.3/junit-platform-console-standalone-6.1.3.jar",
       "filename": "junit-platform-console-standalone-6.1.3.jar",
       "sha512": "ba9f93c8e45cba7231e4af859152cc6410684d56814768efee868eca8e27c7f01a28ffd1add0e13e4f675dcf0a9f01b235a949040f390c75d8269bf07eab8a79"
+    },
+    "sodium-26.2": {
+      "project": "sodium",
+      "versions": [
+        "26.2"
+      ],
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/ptevCkYt/sodium-fabric-0.9.4%2Bmc26.2.jar",
+      "filename": "sodium-fabric-0.9.4+mc26.2.jar",
+      "sha512": "2785909f8c834ea867084af1b5b172be770e59e015dacacff9cf3ba36b152fc80646353f5a93cadd03ab23833d3093c8be520267545dac8b6abc0addc57da40a"
+    },
+    "sodium-26.3": {
+      "project": "sodium",
+      "versions": [
+        "26.3"
+      ],
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/WpLMZKBh/sodium-fabric-0.9.4%2Bmc26.3.jar",
+      "filename": "sodium-fabric-0.9.4+mc26.3.jar",
+      "sha512": "d606baea4b347afd1b210e0d27a465946e0ca0a78af61dd25b620c54637e68bdb5bd2075ad9d58b14f859e7ed837babffd746ee3b51fe4e02c00aa09650d0c3b"
+    },
+    "sodium-26.4": {
+      "project": "sodium",
+      "versions": [
+        "26.4",
+        "26.4.1"
+      ],
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
+      "filename": "sodium-fabric-0.9.4+mc26.4.jar",
+      "sha512": "e4dea8840af5397584f0b665b6acc551ce0170e41f47428b11f18755269203c7ab3133d89e171ea28af14dfdad279e328252246e7d1d137315e258df6cb3f391"
     }
   }
 }

@@ -10,7 +10,8 @@
   "environment": "client",
   "entrypoints": {
     "client": ["dev.loadweave.LoadWeave"],
-    "modmenu": ["dev.loadweave.MenuIntegration"]
+    "modmenu": ["dev.loadweave.MenuIntegration"],
+    "sodium:config_api_user": ["dev.loadweave.SodiumMenu"]
   },
   "mixins": ["loadweave.mixins.json"],
   "depends": {

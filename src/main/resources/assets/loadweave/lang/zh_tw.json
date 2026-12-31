@@ -3,6 +3,7 @@
   "loadweave.play": "遊戲效能",
   "loadweave.loading": "畫面切換",
   "loadweave.resources": "資源載入",
+  "loadweave.presets": "預設組合",
   "loadweave.preset.hint": "預設組合只改變 LoadWeave 的開關，不會改動遊戲選項。",
   "loadweave.preset.maximum": "最高效能",
   "loadweave.preset.maximum.hint": "啟用全部優化。",

@@ -137,7 +137,7 @@ class Game:
             self.extras = self.dir / Path(entry).name
             self.extras.write_bytes(z.read(entry))
         self.cp = [self.fabric, *self.libs, self.jar]
-        self.compile_cp = [*self.cp, self.extras, artifact(v, "modmenu")]
+        self.compile_cp = [*self.cp, self.extras, artifact(v, "modmenu"), artifact(v, "sodium")]
 
     def fabric_modules(self, *extra):
         modules = []

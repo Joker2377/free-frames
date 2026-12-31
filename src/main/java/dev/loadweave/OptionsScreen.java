@@ -5,7 +5,6 @@ import static dev.loadweave.FeatureText.text;
 import java.io.IOException;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
@@ -18,14 +17,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
 public final class OptionsScreen extends Screen {
-    private record Page(String key, List<Feature> features) {}
-
-    private static final List<Page> PAGES = List.of(
-        new Page("play", List.of(Feature.MESHES, Feature.PACING, Feature.SIDEBAR, Feature.AMBIENT, Feature.RELOAD_FIX, Feature.SKY_FIX)),
-        new Page("loading", List.of(Feature.LOADING_PAGES, Feature.SMOOTH, Feature.TRANSITIONS, Feature.BACKGROUND, Feature.FAST_LANGUAGE)),
-        new Page("resources", List.of(Feature.ZIP, Feature.FONTS, Feature.TRANSLATIONS, Feature.ATLAS, Feature.SHAPES, Feature.REPORT))
-    );
-
+    private static final SettingsPage[] PAGES = SettingsPage.values();
     private static final int MAX_WIDTH = 304;
     private static final int MARGIN = 8;
     private static final int GAP = 4;
@@ -56,9 +48,9 @@ public final class OptionsScreen extends Screen {
         header.defaultCellSetting().alignHorizontallyCenter();
         header.addChild(new StringWidget(title, font));
         var tabs = header.addChild(LinearLayout.horizontal().spacing(GAP));
-        for (int i = 0; i < PAGES.size(); i++) {
+        for (int i = 0; i < PAGES.length; i++) {
             int target = i;
-            var tab = tabs.addChild(Button.builder(text(PAGES.get(i).key), button -> {
+            var tab = tabs.addChild(Button.builder(text(PAGES[i].key), button -> {
                 page = target;
                 rebuildWidgets();
             }).width(third).build());
@@ -67,7 +59,7 @@ public final class OptionsScreen extends Screen {
 
         var rows = layout.addToContents(LinearLayout.vertical().spacing(ROW_GAP), cell -> cell.alignVerticallyTop().paddingTop(GAP));
         toggles.clear();
-        for (var feature : PAGES.get(page).features) rows.addChild(toggle(feature, width));
+        for (var feature : PAGES[page].features) rows.addChild(toggle(feature, width));
 
         var footer = layout.addToFooter(LinearLayout.vertical().spacing(GAP));
         footer.defaultCellSetting().alignHorizontallyCenter();
@@ -95,15 +87,12 @@ public final class OptionsScreen extends Screen {
     }
 
     private Button toggle(Feature feature, int width) {
-        var notice = FeatureText.notice(feature);
-        var tooltip = text(feature.key + ".hint");
-        if (notice != null) tooltip.append("\n").append(notice);
         var toggle = Button.builder(label(feature), button -> {
             if (!choices.remove(feature)) choices.add(feature);
             button.setMessage(label(feature));
             showPreset();
-        }).width(width).tooltip(Tooltip.create(tooltip)).build();
-        toggle.active = !unavailable(feature);
+        }).width(width).tooltip(Tooltip.create(FeatureText.hint(feature))).build();
+        toggle.active = !FeatureText.unavailable(feature);
         toggles.put(feature, toggle);
         return toggle;
     }
@@ -115,14 +104,10 @@ public final class OptionsScreen extends Screen {
         preset.setTooltip(Tooltip.create(text("preset.hint").append("\n").append(text(key + ".hint"))));
     }
 
-    private static boolean unavailable(Feature feature) {
-        return Settings.SYSTEM.unavailable(feature) != null || feature.yields();
-    }
-
     private Component label(Feature feature) {
         var name = FeatureText.name(feature);
         if (feature.restart) name.append(" *");
-        if (unavailable(feature)) return name.append("  ").append(text("unavailable"));
+        if (FeatureText.unavailable(feature)) return name.append("  ").append(text("unavailable"));
         return name.append("  ").append(FeatureText.state(choices.contains(feature)));
     }
 

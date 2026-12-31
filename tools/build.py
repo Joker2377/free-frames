@@ -7,7 +7,7 @@ from pathlib import Path
 
 from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, sha
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 RESOURCES = ROOT / "src/main/resources"
 
 
@@ -98,6 +98,7 @@ def verify(path, v):
             raise ValueError("Unexpected mixin configuration")
         allowed = {"fabric.mod.json", "loadweave.mixins.json", "META-INF/MANIFEST.MF", "LICENSE", "NOTICE_LoadWeave.txt",
                    *("assets/loadweave/lang/" + lang + ".json" for lang in ("en_us", "zh_tw", "zh_cn"))}
+        allowed.add("assets/loadweave/menu.png")
         if "icon" in meta:
             allowed.add(meta["icon"])
         if missing := allowed - files:

@@ -3,6 +3,7 @@
   "loadweave.play": "Gameplay",
   "loadweave.loading": "Transitions",
   "loadweave.resources": "Resources",
+  "loadweave.presets": "Presets",
   "loadweave.preset.hint": "Presets change only the switches of LoadWeave, never the options of the game.",
   "loadweave.preset.maximum": "Maximum",
   "loadweave.preset.maximum.hint": "All optimizations.",
