@@ -31,6 +31,7 @@ NOTICED = {"avg": 3, "low1": 15}
 REFUSED = {"avg": 10, "low1": 15}
 FASTEST = "12"
 STAGES = ("static", "games", "speed", "manual")
+BESIDE = ("sodium-fabric-0.9.2-beta.1+mc26.2.jar", "ImmediatelyFast-Fabric-1.16.4+26.2.jar", "modernfix-5.27.19-build.1.jar", "entityculling-fabric-1.10.5-mc26.2.jar")
 CHECK_TOOLS = ("build.py", "check.py", "compat.json", "environment.py", "inputs.json", "packs.py", "suite.py")
 TITLES = {"static": "建置與靜態檢查", "games": "遊戲內檢查與畫面比對", "speed": "效能", "manual": "人工確認"}
 
@@ -82,6 +83,7 @@ def steps():
     yield Step("unit", "static", [tool("unit.py")])
     yield Step("audit", "static", [tool("check.py", "audit")])
     yield Step("paths", "static", [tool("check.py", "paths", "26.2")])
+    yield Step("paths-beside", "static", [tool("check.py", "paths", "26.2", "--beside", mod) for mod in BESIDE], goal="和常見模組一起裝時，網格仍逐點等於原版")
     yield Step("clean", "static", [tool("release.py", "check")])
     yield Step("conflicts", "static", [tool("conflicts.py")], env={"LOADWEAVE_OFFLINE": "0"})
     yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"LOADWEAVE_OFFLINE": "0"})

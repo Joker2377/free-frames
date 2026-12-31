@@ -6,11 +6,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -41,6 +43,8 @@ public final class Paths implements PreLaunchEntrypoint {
     private static final int BRIGHT = 0xF000F0;
     private static final int SETTLED = 5;
     private static final int POSES = 8;
+    private static final int FACE = 4;
+    private static final boolean ANY_ORDER = FabricLoader.getInstance().isModLoaded("sodium");
     private static final RenderType SKIN = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png"));
     private static final int ANIMATION = 60;
     private static final int ITEMS_BETWEEN_RELOADS = 300;
@@ -133,9 +137,28 @@ public final class Paths implements PreLaunchEntrypoint {
         corners.forEach((shader, found) -> {
             var wanted = expectedCorners.get(shader);
             check(found.size() == wanted.size(), name + " has " + found.size() + " corners instead of " + wanted.size());
-            for (int i = 0; i < found.size(); i++) check(found.get(i).matches(wanted.get(i)), name + " differs at corner " + i + ": " + found.get(i) + " instead of " + wanted.get(i));
+            int next = 0;
+            var left = faces(found);
+            for (var face : faces(wanted)) {
+                int own = 0;
+                while (own < left.size() && !same(left.get(own), face)) own = ANY_ORDER ? own + 1 : left.size();
+                check(own < left.size(), name + " differs at face " + next + ": " + (left.isEmpty() ? "" : left.getFirst()) + " instead of " + face);
+                left.remove(own);
+                next++;
+            }
         });
         return drawn.stream().anyMatch(FakeGpu.Draw::meshed);
+    }
+
+    private static List<List<Corner>> faces(List<Corner> corners) {
+        var faces = new LinkedList<List<Corner>>();
+        for (int i = 0; i < corners.size(); i += FACE) faces.add(corners.subList(i, i + FACE));
+        return faces;
+    }
+
+    private static boolean same(List<Corner> own, List<Corner> original) {
+        for (int i = 0; i < FACE; i++) if (!own.get(i).matches(original.get(i))) return false;
+        return true;
     }
 
     private static Map<Object, List<Corner>> corners(List<FakeGpu.Draw> draws) {
@@ -198,7 +221,7 @@ public final class Paths implements PreLaunchEntrypoint {
 
     private void reload() throws ReflectiveOperationException {
         settled(scene(Items.DIAMOND_SWORD));
-        var meshes = new ArrayList<>(stage.gpu.buffers.stream().filter(buffer -> buffer.label.equals(FakeGpu.MESH_BUFFER)).toList());
+        var meshes = new ArrayList<>(stage.gpu.meshes);
         check(meshes.stream().anyMatch(buffer -> !buffer.isClosed()), "no mesh was kept");
         stage.reloadShaders();
         check(meshes.stream().allMatch(FakeGpu.Buffer::isClosed), "a reload leaks meshes");

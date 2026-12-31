@@ -40,7 +40,7 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 final class FakeGpu {
-    static final String MESH_BUFFER = "LoadWeave mesh";
+    private static final String MESH_BUFFER = "LoadWeave mesh";
     private static final String MESH_PASS = "LoadWeave meshes";
 
     record Draw(String pass, String pipeline, Map<String, Object> inputs, List<Corner> corners) {
@@ -100,7 +100,7 @@ final class FakeGpu {
     }
 
     final List<Draw> draws = new ArrayList<>();
-    final List<Buffer> buffers = new ArrayList<>();
+    final List<Buffer> meshes = new ArrayList<>();
     final List<String> compiled = new ArrayList<>();
     final List<String> broken = new ArrayList<>();
     private final GlslCompiler compiler = new GlslCompiler();
@@ -137,7 +137,7 @@ final class FakeGpu {
     private Buffer buffer(Object label, int usage, ByteBuffer from, long size) {
         var made = new Buffer(String.valueOf(label instanceof Supplier<?> s ? s.get() : label), usage, size);
         if (from != null) made.data.put(0, from, from.position(), from.remaining());
-        buffers.add(made);
+        if (made.label.equals(MESH_BUFFER)) meshes.add(made);
         return made;
     }
 

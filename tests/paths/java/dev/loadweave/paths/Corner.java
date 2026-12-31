@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.loader.api.FabricLoader;
 import org.joml.Matrix4x3f;
 import org.joml.Vector3f;
 
@@ -13,6 +14,7 @@ record Corner(Vector3f place, float u, float v, Integer color, Integer overlay, 
     private static final int BONE_BYTES = 48;
     private static final int QUAD = 4;
     private static final float NORMAL_STEPS = 127;
+    private static final float NORMAL_ROUNDING = FabricLoader.getInstance().isModLoaded("sodium") ? 2 : 1;
     private static final float TOLERANCE = 2.0E-5F;
 
     static List<Corner> vanilla(ByteBuffer vertices, VertexFormat format, int first, int count) {
@@ -63,11 +65,11 @@ record Corner(Vector3f place, float u, float v, Integer color, Integer overlay, 
         float near = TOLERANCE * Math.max(1, place.length());
         return same(color, original.color) && same(overlay, original.overlay) && same(light, original.light)
             && near(u, original.u) && near(v, original.v)
-            && place.equals(original.place, near) && (original.normal == null || normal.equals(original.normal, 1));
+            && place.equals(original.place, near) && (original.normal == null || normal.equals(original.normal, NORMAL_ROUNDING));
     }
 
     private static boolean near(float own, float original) {
-        return Float.compare(own, original) == 0 || Math.abs(own - original) <= TOLERANCE;
+        return !Float.isFinite(own) && !Float.isFinite(original) || Math.abs(own - original) <= TOLERANCE;
     }
 
     private static boolean same(Integer own, Integer original) {

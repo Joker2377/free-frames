@@ -75,6 +75,9 @@ def prepare(g, mode, opts, host=None):
         for project in (GAMETEST, *(["sodium"] if opts.sodium else [])):
             source = artifact(v, project)
             shutil.copyfile(source, mods / source.name)
+    for name in opts.beside:
+        source = pinned_mod(name)
+        shutil.copyfile(source, mods / name)
     if opts.disable:
         (instance / "config/loadweave.json").write_text(
             json.dumps({name: False for name in opts.disable}), encoding="utf-8")
@@ -122,7 +125,7 @@ def prepare(g, mode, opts, host=None):
         args.append("-Dloadweave.test.captures=" + str(instance / "captures"))
     if opts.film and mode in ("world", "transit"):
         args.append("-Dloadweave.test.film=" + str(instance / "film"))
-    if not opts.compat:
+    if not opts.compat and not opts.beside:
         args.append("-Dmixin.debug.countInjections=true")
     if opts.debug:
         args.extend(["-Dmixin.debug.verbose=true", "-Dmixin.dumpTargetOnFailure=true"])
@@ -144,6 +147,15 @@ def add_installed(mods):
     shutil.copytree(PLAYER_PROFILE / "config", mods.parent / "config", dirs_exist_ok=True)
 
 
+def pinned_mod(name):
+    options = [ROOT / ".work/compat" / name, *(META.parent / "profiles").glob("*/mods/" + name)]
+    expected = json.loads((ROOT / "tools/compat.json").read_bytes())["sha256"].get(name)
+    source = next((p for p in options if p.is_file() and sha(p) == expected), None)
+    if not source:
+        raise FileNotFoundError("找不到指定的測試模組 " + name)
+    return source
+
+
 def add_compat(g, mods, group):
     if group == "local":
         return add_installed(mods)
@@ -158,11 +170,7 @@ def add_compat(g, mods, group):
     if group in ("extended", "polydium"):
         names.extend(groups[group])
     for name in names:
-        options = [ROOT / ".work/compat" / name, *(META.parent / "profiles").glob("*/mods/" + name)]
-        source = next((p for p in options if p.is_file() and sha(p) == pinned["sha256"][name]), None)
-        if not source:
-            raise FileNotFoundError("找不到指定的測試模組 " + name)
-        shutil.copyfile(source, mods / name)
+        shutil.copyfile(pinned_mod(name), mods / name)
 
 
 def run(v, opts):
@@ -230,6 +238,7 @@ if __name__ == "__main__":
     cli.add_argument("--debug", action="store_true")
     cli.add_argument("--compat", action="store_true")
     cli.add_argument("--stack", choices=["common", "extended", "modern", "polydium", "local"])
+    cli.add_argument("--beside", action="append", default=[], metavar="JAR", help="add one pinned mod of tools/compat.json")
     cli.add_argument("--sodium", action="store_true", help="gametest also uses the video settings of Sodium")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--heavy", action="store_true")
