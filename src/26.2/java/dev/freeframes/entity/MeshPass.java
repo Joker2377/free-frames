@@ -30,7 +30,7 @@ public final class MeshPass implements AutoCloseable {
             bound = prepared;
         }
         pass.setVertexBuffer(0, batch.mesh.vertices.gpu().slice());
-        pass.setVertexBuffer(1, frame.instances.gpu().slice(frame.instancesStart + batch.start, (long) batch.data.size() * Integer.BYTES));
+        pass.setVertexBuffer(1, frame.instances.gpu().slice(batch.start, (long) batch.data.size() * Integer.BYTES));
         pass.drawIndexed(batch.mesh.indices, batch.copies(), 0, 0, 0);
     }
 

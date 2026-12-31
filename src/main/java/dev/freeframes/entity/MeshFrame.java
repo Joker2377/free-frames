@@ -13,8 +13,7 @@ final class MeshFrame {
     final PoseCache poses = new PoseCache();
     private final List<MeshGroup.Batch> batches = new ArrayList<>();
     MeshBuffer boneBuffer;
-    MeshBuffer instances;
-    long instancesStart;
+    MeshSlice instances;
     int mostIndices;
 
     void add(MeshGroup.Batch batch) {
@@ -37,10 +36,8 @@ final class MeshFrame {
             mostIndices = Math.max(mostIndices, batch.mesh.indices);
         }
         MeshPass.reserveIndices(mostIndices);
-        var uploaded = RenderSystem.getDevice().createCommandEncoder().transientMemory()
-            .uploadGpu(staging.limit(bytes), MeshInput.INSTANCE_BYTES, MeshBuffer.VERTICES);
-        instancesStart = uploaded.offset();
-        instances = new MeshBuffer(uploaded.buffer());
+        instances = new MeshSlice(RenderSystem.getDevice().createCommandEncoder().transientMemory()
+            .uploadGpu(staging.limit(bytes), MeshInput.INSTANCE_BYTES, MeshBuffer.VERTICES));
         boneBuffer = BonePool.acquire(bones.size() * BoneBuffer.BYTES);
         try (var view = boneBuffer.gpu().map(false, true)) {
             bones.moveTo(view.data());

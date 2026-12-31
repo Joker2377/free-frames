@@ -28,7 +28,7 @@ import java.util.TreeMap;
 import java.util.function.Supplier;
 
 final class FakeGpu extends Recording {
-    static final class Buffer extends BaseGpuBuffer {
+    static class Buffer extends BaseGpuBuffer {
         final String label;
         private final ByteBuffer data;
         private boolean closed;
@@ -43,6 +43,15 @@ final class FakeGpu extends Recording {
             open(this);
             return new GpuBufferSlice.MappedView(slice(offset, length), data.slice((int) offset, (int) length).order(ByteOrder.nativeOrder()), () -> {});
         }
+    }
+
+    static final class Transient extends Buffer {
+        Transient(int usage, long size) { super("transient", usage, size); }
+        GpuBufferSlice whole() { return new GpuBufferSlice(this, 0, size()); }
+        GpuBufferSlice.MappedView mapped() { return new GpuBufferSlice.MappedView(whole(), read(whole()), () -> {}); }
+        @Override public GpuBufferSlice slice() { throw new IllegalStateException("transient buffer sliced"); }
+        @Override public GpuBufferSlice slice(long offset, long length) { throw new IllegalStateException("transient buffer sliced"); }
+        @Override public GpuBufferSlice.MappedView map(long offset, long length, boolean read, boolean write) { throw new IllegalStateException("transient buffer mapped"); }
     }
 
     static final class Texture extends BaseGpuTexture {
@@ -89,10 +98,10 @@ final class FakeGpu extends Recording {
     private static int total(List<ByteBuffer> parts) { return parts.stream().mapToInt(ByteBuffer::remaining).sum(); }
 
     private GpuBufferSlice joined(List<ByteBuffer> parts, int usage) {
-        var all = buffer("transient", usage, null, Math.max(1, total(parts)));
+        var all = new Transient(usage, Math.max(1, total(parts)));
         int at = 0;
-        for (var part : parts) { all.data.put(at, part, part.position(), part.remaining()); at += part.remaining(); }
-        return all.slice();
+        for (var part : parts) { ((Buffer) all).data.put(at, part, part.position(), part.remaining()); at += part.remaining(); }
+        return all.whole();
     }
 
     @SuppressWarnings("unchecked")
@@ -101,8 +110,8 @@ final class FakeGpu extends Recording {
             case "uploadGpu", "uploadStaging" -> method.isDefault() ? null : joined((List<ByteBuffer>) args[0], (int) args[2]);
             case "multiUploadGpu", "multiUploadStaging" -> ((List<ByteBuffer>) args[0]).stream().map(b -> joined(List.of(b), (int) args[2])).toList();
             case "allocateCpu" -> method.isDefault() ? null : ByteBuffer.allocateDirect((int) (long) args[0]).order(ByteOrder.nativeOrder());
-            case "allocateGpu" -> method.isDefault() ? null : buffer("transient", (int) args[2], null, (long) args[0]).slice();
-            case "allocateGpuMapped", "allocateStaging" -> method.isDefault() ? null : buffer("transient", (int) args[2], null, (long) args[0]).map(true, true);
+            case "allocateGpu" -> method.isDefault() ? null : new Transient((int) args[2], (long) args[0]).whole();
+            case "allocateGpuMapped", "allocateStaging" -> method.isDefault() ? null : new Transient((int) args[2], (long) args[0]).mapped();
             default -> null;
         });
         var encoder = proxy(CommandEncoderBackend.class, (self, method, args) -> switch (method.getName()) {
