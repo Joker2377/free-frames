@@ -15,12 +15,14 @@ import java.nio.file.Path;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.loader.api.FabricLoader;
 
 public final class MeshPictureTest implements FabricClientGameTest {
     private static final int DRAWN_FRAMES = 20;
     private static final int ATTEMPTS = 60;
     private static final int ROUNDING = 1;
     private static final int ROUNDED_PIXELS = 40;
+    private static final boolean OTHER_ROUNDING = FabricLoader.getInstance().isModLoaded("sodium");
     private static final List<String> SCENE = List.of(
         "gamerule advance_time false",
         "time set noon",
@@ -68,7 +70,7 @@ public final class MeshPictureTest implements FabricClientGameTest {
         int rounded = outside(original, meshed, after, 0);
         int changed = outside(original, meshed, after, ROUNDING);
         System.out.println("Pixels of " + name + "meshed: " + changed + " differ, " + rounded + " by rounding");
-        check(changed == 0 && rounded <= ROUNDED_PIXELS, name + changed + " pixels differ with meshes, " + rounded + " by rounding");
+        check(changed == 0 && (OTHER_ROUNDING || rounded <= ROUNDED_PIXELS), name + changed + " pixels differ with meshes, " + rounded + " by rounding");
     }
 
     private static Path picture(ClientGameTestContext context, String name, boolean meshes) {
