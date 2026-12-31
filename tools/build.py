@@ -72,10 +72,10 @@ def build(v):
     entries["freeframes.mixins.json"] = json_bytes(mixins)
     entries["fabric.mod.json"] = json_bytes(metadata(v))
     entries["META-INF/MANIFEST.MF"] = b"Manifest-Version: 1.0\r\nFabric-Mapping-Namespace: official\r\n\r\n"
-    entries["NOTICE_FreeFrames.txt"] = (ROOT / "licenses/NOTICE_FreeFrames.txt").read_bytes()
+    entries["NOTICE"] = (ROOT / "NOTICE").read_bytes()
     entries["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     for key in entries:
-        if key.endswith((".json", ".txt")) or key == "LICENSE":
+        if key.endswith((".json", ".txt")) or key in ("LICENSE", "NOTICE"):
             entries[key] = entries[key].replace(b"\r\n", b"\n")
     out = DIST / filename(v)
     staged = out.with_suffix(".staged")
@@ -96,7 +96,7 @@ def verify(path, v):
             raise ValueError("Invalid standalone mod metadata")
         if meta["mixins"] != ["freeframes.mixins.json"]:
             raise ValueError("Unexpected mixin configuration")
-        allowed = {"fabric.mod.json", "freeframes.mixins.json", "META-INF/MANIFEST.MF", "LICENSE", "NOTICE_FreeFrames.txt",
+        allowed = {"fabric.mod.json", "freeframes.mixins.json", "META-INF/MANIFEST.MF", "LICENSE", "NOTICE",
                    *("assets/freeframes/lang/" + lang + ".json" for lang in ("en_us", "zh_tw", "zh_cn"))}
         allowed.add("assets/freeframes/menu.png")
         if "icon" in meta:
