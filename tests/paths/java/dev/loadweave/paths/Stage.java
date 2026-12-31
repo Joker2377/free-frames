@@ -87,8 +87,12 @@ final class Stage {
     }
 
     List<FakeGpu.Draw> frame(Consumer<SubmitNodeStorage> scene) {
-        gpu.draws.clear();
         EntityMeshes.startLevel();
+        return original(scene);
+    }
+
+    List<FakeGpu.Draw> original(Consumer<SubmitNodeStorage> scene) {
+        gpu.draws.clear();
         var storage = new SubmitNodeStorage();
         scene.accept(storage);
         dispatcher.renderAllFeatures(storage);

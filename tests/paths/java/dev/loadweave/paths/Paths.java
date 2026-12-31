@@ -5,10 +5,18 @@ import dev.loadweave.entity.EntityMeshes;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.WardenRenderer;
@@ -16,20 +24,28 @@ import net.minecraft.client.renderer.entity.state.CreeperRenderState;
 import net.minecraft.client.renderer.entity.state.WardenRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import org.joml.Quaternionf;
 
 public final class Paths implements PreLaunchEntrypoint {
     private static final int BRIGHT = 0xF000F0;
     private static final int SETTLED = 5;
+    private static final int POSES = 8;
+    private static final RenderType SKIN = RenderTypes.entityCutout(Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png"));
     private static final int ANIMATION = 60;
     private static final int ITEMS_BETWEEN_RELOADS = 300;
 
+    private final Random random = new Random(1);
     private Stage stage;
 
     @Override
@@ -38,6 +54,7 @@ public final class Paths implements PreLaunchEntrypoint {
         try {
             stage = new Stage();
             vanillaItems();
+            everyModel();
             creeper();
             warden();
             reload();
@@ -56,7 +73,15 @@ public final class Paths implements PreLaunchEntrypoint {
         int seen = 0;
         for (var item : BuiltInRegistries.ITEM) {
             if (++seen % ITEMS_BETWEEN_RELOADS == 0) EntityMeshes.reloaded();
-            if (!settled(scene(item)).stream().allMatch(FakeGpu.Draw::meshed)) slow.add(BuiltInRegistries.ITEM.getKey(item).getPath());
+            String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+            if (!settled(scene(item)).stream().allMatch(FakeGpu.Draw::meshed)) slow.add(name);
+            var state = state(item);
+            for (int i = 0; i < POSES; i++) {
+                var pose = pose(true);
+                int light = light();
+                int overlay = random.nextInt(16) | random.nextInt(16) << 16;
+                compare(name, out -> state.submit(copy(pose), out, light, overlay, 0));
+            }
         }
         System.out.println("Items with meshes: " + (seen - slow.size()) + " of " + seen);
         var known = new TreeSet<String>();
@@ -68,6 +93,84 @@ public final class Paths implements PreLaunchEntrypoint {
         var gained = new TreeSet<>(known);
         gained.removeAll(slow);
         check(lost.isEmpty() && gained.isEmpty(), "no longer meshed: " + lost + "; meshed now: " + gained);
+    }
+
+    private void everyModel() {
+        var shapes = EntityModelSet.vanilla();
+        var layers = ModelLayers.getKnownLocations().toList();
+        int meshed = 0;
+        for (var layer : layers) {
+            var root = shapes.bakeLayer(layer);
+            var model = new Model.Simple(root, RenderTypes::entityCutout);
+            for (int i = 0; i < POSES; i++) {
+                root.getAllParts().forEach(this::move);
+                var pose = pose(random.nextBoolean());
+                int light = light();
+                int overlay = random.nextInt(16) | random.nextInt(16) << 16;
+                int color = random.nextInt();
+                if (compare(layer.toString(), out -> out.submitModel(model, Unit.INSTANCE, copy(pose), SKIN, light, overlay, color, null, 0, null))) meshed++;
+            }
+        }
+        System.out.println("Models with equal corners: " + layers.size() + ", " + meshed + " of " + layers.size() * POSES + " poses meshed");
+        check(meshed > layers.size() * POSES / 2, "most models are drawn like the original");
+    }
+
+    private void move(ModelPart part) {
+        part.setRotation(angle(), angle(), angle());
+        part.x += random.nextFloat() - 0.5f;
+        part.y += random.nextFloat() - 0.5f;
+        part.xScale = part.yScale = part.zScale = 0.5f + random.nextFloat();
+        part.visible = random.nextInt(8) != 0;
+    }
+
+    private boolean compare(String name, Consumer<SubmitNodeStorage> scene) {
+        var expected = stage.original(scene);
+        check(expected.stream().noneMatch(FakeGpu.Draw::meshed), name + " was not drawn like the original");
+        var expectedCorners = corners(expected);
+        var drawn = stage.frame(scene);
+        var corners = corners(drawn);
+        check(corners.keySet().equals(expectedCorners.keySet()), name + " is drawn with " + corners.keySet() + " instead of " + expectedCorners.keySet());
+        corners.forEach((shader, found) -> {
+            var wanted = expectedCorners.get(shader);
+            check(found.size() == wanted.size(), name + " has " + found.size() + " corners instead of " + wanted.size());
+            for (int i = 0; i < found.size(); i++) check(found.get(i).matches(wanted.get(i)), name + " differs at corner " + i + ": " + found.get(i) + " instead of " + wanted.get(i));
+        });
+        return drawn.stream().anyMatch(FakeGpu.Draw::meshed);
+    }
+
+    private static Map<Object, List<Corner>> corners(List<FakeGpu.Draw> draws) {
+        var corners = new HashMap<Object, List<Corner>>();
+        for (var draw : draws) if (!draw.corners().isEmpty()) corners.computeIfAbsent(List.of(draw.shader(), inputs(draw)), shader -> new ArrayList<>()).addAll(draw.corners());
+        return corners;
+    }
+
+    private static Map<String, Object> inputs(FakeGpu.Draw draw) {
+        var inputs = new HashMap<>(draw.inputs());
+        if (draw.shader().equals(RenderPipelines.GLINT.getLocation().getPath())) inputs.remove("DynamicTransforms");
+        return inputs;
+    }
+
+    private PoseStack pose(boolean even) {
+        var pose = new PoseStack();
+        pose.translate(random.nextFloat() * 64 - 32, random.nextFloat() * 64 - 32, random.nextFloat() * 64 - 32);
+        pose.mulPose(new Quaternionf().rotationXYZ(angle(), angle(), angle()));
+        float size = 0.25f + random.nextFloat() * 2;
+        pose.scale(size, even ? size : size * 1.5f, size);
+        return pose;
+    }
+
+    private static PoseStack copy(PoseStack from) {
+        var pose = new PoseStack();
+        pose.last().set(from.last());
+        return pose;
+    }
+
+    private float angle() {
+        return (random.nextFloat() * 2 - 1) * (float) Math.PI;
+    }
+
+    private int light() {
+        return random.nextInt(16) << 4 | random.nextInt(16) << 20;
     }
 
     private void creeper() {
@@ -102,9 +205,14 @@ public final class Paths implements PreLaunchEntrypoint {
         check(settled(scene(Items.DIAMOND_SWORD)).stream().allMatch(FakeGpu.Draw::meshed), "no meshes after a reload");
     }
 
-    private Consumer<SubmitNodeStorage> scene(Item item) {
+    private ItemStackRenderState state(Item item) {
         var state = new ItemStackRenderState();
         new ItemModelResolver(stage.models).updateForTopItem(state, new ItemStack(item), ItemDisplayContext.GROUND, null, null, 0);
+        return state;
+    }
+
+    private Consumer<SubmitNodeStorage> scene(Item item) {
+        var state = state(item);
         return out -> state.submit(new PoseStack(), out, BRIGHT, OverlayTexture.NO_OVERLAY, 0);
     }
 

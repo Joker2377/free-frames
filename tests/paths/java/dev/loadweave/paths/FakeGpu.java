@@ -33,17 +33,28 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 
 final class FakeGpu {
     static final String MESH_BUFFER = "LoadWeave mesh";
     private static final String MESH_PASS = "LoadWeave meshes";
 
-    record Draw(String pass, String pipeline) {
+    record Draw(String pass, String pipeline, Map<String, Object> inputs, List<Corner> corners) {
         boolean meshed() {
             return pass.equals(MESH_PASS);
+        }
+
+        String shader() {
+            return pipeline.substring(pipeline.indexOf(':') + 1);
+        }
+
+        @Override
+        public String toString() {
+            return pass + " " + pipeline;
         }
     }
 
@@ -93,6 +104,15 @@ final class FakeGpu {
     final List<String> compiled = new ArrayList<>();
     final List<String> broken = new ArrayList<>();
     private final GlslCompiler compiler = new GlslCompiler();
+
+    private static ByteBuffer read(GpuBufferSlice slice) {
+        open(slice.buffer());
+        return ((Buffer) slice.buffer()).data.slice((int) slice.offset(), (int) slice.length()).order(ByteOrder.nativeOrder());
+    }
+
+    private static ByteBuffer copy(ByteBuffer bytes) {
+        return ByteBuffer.allocate(bytes.remaining()).put(bytes).flip();
+    }
 
     private static void open(GpuBuffer buffer) {
         if (buffer.isClosed()) throw new IllegalStateException("closed buffer used: " + ((Buffer) buffer).label);
@@ -195,13 +215,31 @@ final class FakeGpu {
 
     private RenderPassBackend pass(RenderPassDescriptor descriptor) {
         String label = descriptor.label().get();
-        var pipeline = new String[1];
+        var pipeline = new RenderPipeline[1];
+        var vertices = new GpuBufferSlice[2];
+        var inputs = new TreeMap<String, Object>();
+        var bones = new ByteBuffer[1];
         return proxy(RenderPassBackend.class, (self, method, args) -> {
             switch (method.getName()) {
-                case "setPipeline" -> pipeline[0] = ((RenderPipeline) args[0]).getLocation().toString();
-                case "setVertexBuffer" -> open(((GpuBufferSlice) args[1]).buffer());
+                case "setPipeline" -> {
+                    pipeline[0] = (RenderPipeline) args[0];
+                    inputs.clear();
+                }
+                case "setVertexBuffer" -> vertices[(int) args[0]] = (GpuBufferSlice) args[1];
                 case "setIndexBuffer" -> open((GpuBuffer) args[0]);
-                case "drawIndexed", "draw" -> draws.add(new Draw(label, pipeline[0]));
+                case "bindTexture" -> inputs.put((String) args[0], ((GpuTextureView) args[1]).texture().getLabel());
+                case "setUniform" -> {
+                    var bytes = read(args[1] instanceof GpuBuffer buffer ? buffer.slice() : (GpuBufferSlice) args[1]);
+                    if (args[0].equals("Bones")) bones[0] = bytes;
+                    else if (args[0].equals("DynamicTransforms")) inputs.put("DynamicTransforms", copy(bytes));
+                }
+                case "drawIndexed" -> {
+                    int corners = (int) args[0] / 6 * 4;
+                    var drawn = label.equals(MESH_PASS) ? Corner.meshed(read(vertices[0]), corners, read(vertices[1]), (int) args[1], bones[0])
+                        : Corner.vanilla(read(vertices[0]), pipeline[0].getVertexFormatBinding(0), (int) args[3] + (int) args[2] / 6 * 4, corners);
+                    draws.add(new Draw(label, pipeline[0].getLocation().toString(), Map.copyOf(inputs), drawn));
+                }
+                case "draw" -> draws.add(new Draw(label, pipeline[0].getLocation().toString(), Map.copyOf(inputs), List.of()));
                 case "multiDrawIndexed", "drawMultipleIndexed", "multiDraw", "drawIndirect", "drawIndexedIndirect" -> throw new UnsupportedOperationException(method.getName());
                 default -> { }
             }
