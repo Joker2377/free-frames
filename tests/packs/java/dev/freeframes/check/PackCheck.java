@@ -28,11 +28,13 @@ import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ReloadableResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 public final class PackCheck {
     private enum Stage { START, SETTINGS, ACTIVATE, SWITCH, AGAIN, REMOVE, FAIL, RECOVER, LAST, QUEUE, FOREGROUND,
-                         CHANGE, EMPTY_LANGUAGE, EMPTY_SYNC, SYNC_LANGUAGE, NATIVE_FADE, DONE }
+                         CHANGE, EMPTY_LANGUAGE, EMPTY_SYNC, SYNC_LANGUAGE, NATIVE_FADE, LISTENER, HEARD, DONE }
     private static Stage stage = Stage.START;
     private static long start;
     private static int frames;
@@ -51,6 +53,7 @@ public final class PackCheck {
     public static final AtomicInteger workerReads = new AtomicInteger();
     private static String emptyTranslation;
     private static boolean showedError;
+    private static String heard;
 
     private static void check(boolean ok, String msg) {
         if (!ok) throw new AssertionError(stage + " " + msg);
@@ -210,6 +213,18 @@ public final class PackCheck {
                 }
                 case NATIVE_FADE -> {
                     if (!FabricLoader.getInstance().isModLoaded("rrls")) check(fullscreen > 0 && elapsed >= 2000, "vanilla fade ignored");
+                    set(Feature.SMOOTH, true);
+                    ((ReloadableResourceManager)client.getResourceManager()).registerReloadListener(
+                        (ResourceManagerReloadListener)resources -> heard = client.getLanguageManager().getSelected());
+                    begin(client, Stage.LISTENER);
+                }
+                case LISTENER -> {
+                    expect(Stage.HEARD);
+                    choose(client, "en_us");
+                    check(actual(client) != null, "other reload listeners were left out of the language change");
+                }
+                case HEARD -> {
+                    check("en_us".equals(heard) && Component.translatable("lwcheck.test").getString().equals("from ZIP"), "listener saw " + heard);
                     stage = Stage.DONE;
                     System.out.println("FREEFRAMES_PACKS_OK");
                     client.stop();
@@ -228,13 +243,17 @@ public final class PackCheck {
         Settings.save(choices);
     }
 
-    private static void begin(Minecraft client, Stage next) {
+    private static void expect(Stage next) {
         stage = next;
         frames = fullscreen = titleFrames = 0;
         count = completed;
         workerReads.set(0);
         mainReads.set(0);
         start = System.nanoTime();
+    }
+
+    private static void begin(Minecraft client, Stage next) {
+        expect(next);
         pending = client.reloadResourcePacks();
         original = actual(client);
         check(original instanceof LoadingOverlay, "missing overlay");
@@ -308,7 +327,7 @@ public final class PackCheck {
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void language(Minecraft client, String code, String expected) throws Exception {
+    private static void choose(Minecraft client, String code) throws Exception {
         var select = new LanguageSelectScreen(client.gui.screen(), client.options, client.getLanguageManager());
         client.gui.setScreen(select);
         var field = LanguageSelectScreen.class.getDeclaredField("languageSelectionList");
@@ -328,6 +347,10 @@ public final class PackCheck {
         var done = LanguageSelectScreen.class.getDeclaredMethod("onDone");
         done.setAccessible(true);
         done.invoke(select);
+    }
+
+    private static void language(Minecraft client, String code, String expected) throws Exception {
+        choose(client, code);
         check(actual(client) == null, "language change started a full reload");
         check(code.equals(client.getLanguageManager().getSelected()) &&
                 Component.translatable("lwcheck.test").getString().equals(expected), "translation missing " + code);

@@ -15,7 +15,7 @@ public enum Feature {
     BACKGROUND("backgroundReload", false, Area.BACKGROUND),
     LOADING_PAGES("loadingPages", false, Area.LOADING_PAGES),
     SMOOTH("smoothTransitions", false),
-    FAST_LANGUAGE("fastLanguage", false),
+    FAST_LANGUAGE("fastLanguage", false, Area.RESOURCES),
     ZIP("zipDirectory", true, Area.ZIP),
     FONTS("prepareFonts", false, Area.FONTS),
     TRANSLATIONS("prepareLanguage", false, Area.TRANSLATIONS),

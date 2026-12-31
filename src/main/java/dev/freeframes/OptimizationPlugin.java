@@ -16,7 +16,7 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
                  "LoadingBackgroundMixin", "TransferMixin" -> true;
             case "MessagePageMixin", "ReconfigPageMixin" -> available(Feature.LOADING_PAGES);
             case "TerrainTrackerMixin" -> available(Feature.TRANSITIONS);
-            case "LanguageSwitchMixin" -> available(Feature.FAST_LANGUAGE);
+            case "LanguageSwitchMixin", "ReloadListenersMixin" -> available(Feature.FAST_LANGUAGE);
             case "TranslationMixin" -> available(Feature.TRANSLATIONS);
             case "FontBatchAccess", "FontPreparationMixin", "FontResultMixin", "FontSelectionAccess" -> available(Feature.FONTS);
             case "PackDirectoryMixin" -> Settings.chosen(Feature.ZIP);

@@ -3,8 +3,12 @@ package dev.freeframes.verify;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.freeframes.SidebarText;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.font.FontManager;
+import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
@@ -31,6 +35,19 @@ public final class ScoreTrial {
         return (System.nanoTime() - start) / frames;
     }
 
+    private static void reloadFont() {
+        try {
+            var manager = Minecraft.class.getDeclaredField("fontManager");
+            var sets = FontManager.class.getDeclaredField("fontSets");
+            manager.setAccessible(true);
+            sets.setAccessible(true);
+            var fonts = (Map<?, ?>)sets.get(manager.get(Minecraft.getInstance()));
+            ((FontSet)fonts.get(Minecraft.DEFAULT_FONT)).reload(Set.of());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
     private static void widths() {
         var cache = new SidebarText();
         var font = Minecraft.getInstance().font;
@@ -42,7 +59,7 @@ public final class ScoreTrial {
         var prefix = Component.literal("繁體 Player تصنيف").withStyle(ChatFormatting.BOLD);
         for (int frame = 0; frame < 4; frame++) {
             if (frame == 2) prefix.append(" 100");
-            if (frame == 3) SidebarText.invalidateFonts();
+            if (frame == 3) reloadFont();
             var name = Component.empty().append(prefix);
             cache.begin();
             if (cache.width(font, name, measure) != font.width(name)) throw new AssertionError("stale width");

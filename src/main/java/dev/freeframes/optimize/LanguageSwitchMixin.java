@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.freeframes.Feature;
 import dev.freeframes.Log;
+import dev.freeframes.ReloadListeners;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
@@ -16,7 +17,7 @@ abstract class LanguageSwitchMixin {
     @WrapOperation(method = "onDone", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/Minecraft;reloadResourcePacks()Ljava/util/concurrent/CompletableFuture;"))
     private CompletableFuture<Void> freeframes$languageOnly(Minecraft client, Operation<CompletableFuture<Void>> original) {
-        if (!Feature.FAST_LANGUAGE.active()
+        if (!Feature.FAST_LANGUAGE.active() || ReloadListeners.foreign()
                 || ((GuiOverlayAccess)client.gui).freeframes$actualOverlay() != null || !client.isGameLoadFinished()) {
             return original.call(client);
         }
