@@ -20,6 +20,7 @@ GAMETEST = "fabric-client-gametest-api-v1"
 MARKERS = {
     "gametest": ["LOADWEAVE_GAMETEST_OK"],
     "audit": ["LOADWEAVE_AUDIT_OK"],
+    "paths": ["LOADWEAVE_PATHS_OK"],
     "world": ["LOADWEAVE_WORLD_OK", "LOADWEAVE_HOP_OK", "LOADWEAVE_WORLD_REOPENED", "LOADWEAVE_COMMAND_OK", "LOADWEAVE_PREVIEW_OK"],
     "soak": ["LOADWEAVE_SOAK_OK"],
     "packs": ["LOADWEAVE_PACKS_OK"],
@@ -31,6 +32,8 @@ MARKERS = {
     "sidebar": ["LOADWEAVE_TEXT_OK"],
     "vulkan": ["LOADWEAVE_VULKAN_OK", "Using graphics backend Vulkan"],
 }
+
+WINDOWLESS = ("audit", "paths")
 
 
 def fixture(g, mode, release):
@@ -91,7 +94,7 @@ def prepare(g, mode, opts, host=None):
             "-Dstderr.encoding=UTF-8", "--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow",
             "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED", "-Dfabric.log.disableAnsi=true",
             "-Dfabric.skipErrorGUI=true", "-Dfabric.gameJarPath=" + str(g.jar),
-            "-Djava.awt.headless=" + ("true" if mode == "audit" else "false"),
+            "-Djava.awt.headless=" + ("true" if mode in WINDOWLESS else "false"),
             "-Dloadweave.test.hash=" + sha(actual),
             "-Dloadweave.test.disabled=" + ",".join(opts.disable),
             "-Dloadweave.test.baseline=" + str(opts.baseline).lower(),
@@ -185,7 +188,7 @@ def launch(g, opts, instance, host=None):
                                 env={**os.environ, "ALSOFT_DRIVERS": "null"},
                                 stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         try:
-            rc = proc.wait(timeout=opts.timeout or (75 if mode == "audit" else 300))
+            rc = proc.wait(timeout=opts.timeout or (120 if mode in WINDOWLESS else 300))
         except subprocess.TimeoutExpired:
             with (instance / "threads.txt").open("wb") as dump:
                 try:
@@ -256,6 +259,8 @@ if __name__ == "__main__":
         args.stack = "common"
     if args.stack in ("modern", "local") and args.versions != ["26.2"]:
         cli.error("這個測試組僅有 26.2。")
+    if args.mode == "paths" and args.versions != ["26.2"]:
+        cli.error("只有 26.2 有實體網格。")
     if args.stack == "polydium" and "26.2" in args.versions:
         cli.error("26.2 的 Polydium 由 local 組測試。")
     if args.baseline and (args.mode != "bench" or args.compat):

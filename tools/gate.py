@@ -78,6 +78,7 @@ def steps():
     yield Step("build", "static", [tool("build.py")])
     yield Step("unit", "static", [tool("unit.py")])
     yield Step("audit", "static", [tool("check.py", "audit")])
+    yield Step("paths", "static", [tool("check.py", "paths", "26.2")])
     yield Step("clean", "static", [tool("release.py", "check")])
     yield Step("conflicts", "static", [tool("conflicts.py")], env={"LOADWEAVE_OFFLINE": "0"})
     yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"LOADWEAVE_OFFLINE": "0"})
