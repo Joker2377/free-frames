@@ -24,6 +24,7 @@ from PIL import Image, ImageChops, ImageFilter
 sys.path.insert(0, str(Path(__file__).parent / "pacing"))
 import conflicts
 import java_run
+import packs
 from environment import PLAYER_PROFILE, ROOT, WORK, Game, sha
 
 GAME = "26.2"
@@ -58,7 +59,7 @@ OPTIONS = {
     "renderDistance": 6, "simulationDistance": 5, "particles": 0, "renderClouds": '"false"', "bobView": "false", "fovEffectScale": "0.0",
     "pauseOnLostFocus": "false", "soundCategory_master": "0.0", "tutorialStep": "none", "onboardAccessibility": "false", "narrator": 0,
     "skipMultiplayerWarning": "true", "joinedFirstServer": "true", "inactivityFpsLimit": '"minimized"', "musicToast": '"never"', "lang": "en_us",
-    "chunkSectionFadeInTime": "0.0", "vignette": "false", "resourcePacks": '["vanilla","fabric"]',
+    "chunkSectionFadeInTime": "0.0", "vignette": "false", "resourcePacks": '["vanilla","fabric","file/styled-folder","file/styled.zip"]',
 }
 launching = threading.Lock()
 serial = itertools.count(time.time_ns() // 1_000_000)
@@ -174,6 +175,7 @@ class Bench:
             shutil.copyfile(self.jar, run / "mods/freeframes.jar")
             (run / "config/freeframes.json").write_text(json.dumps(dict.fromkeys(self.features, mode in ("on", "forced"))), "utf-8")
         shutil.copytree(java_run.WORK / "world2", run / "saves/fps")
+        packs.styled(packs.resource_version(self.game.jar), run / "resourcepacks")
         options = dict(OPTIONS, preferredGraphicsBackend=f'"{self.args.backend}"')
         (run / "options.txt").write_text("".join(f"{k}:{v}\n" for k, v in options.items()), "utf-8")
         if self.args.shader:

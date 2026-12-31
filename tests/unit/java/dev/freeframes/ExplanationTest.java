@@ -11,7 +11,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class ExplanationTest {
-    private static final Path LANGUAGES = Path.of("src/main/resources/assets/freeframes/lang");
+    private static final Path LANGUAGES = Path.of(System.getProperty("freeframes.root"), "src/main/resources/assets/freeframes/lang");
 
     @ParameterizedTest
     @ValueSource(strings = {"en_us", "zh_tw", "zh_cn"})

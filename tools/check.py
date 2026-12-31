@@ -27,7 +27,7 @@ MARKERS = {
     "transit": ["FREEFRAMES_TRANSIT_OK"],
     "bench": ["FREEFRAMES_BENCH_OK"],
     "verify": ["FREEFRAMES_VERIFIED", "FREEFRAMES_SHAPES_OK", "FREEFRAMES_REPORT_OK", "FREEFRAMES_LAYOUT_OK",
-               "FREEFRAMES_STITCH_OK", "FREEFRAMES_FONTS_OK"],
+               "FREEFRAMES_STITCH_OK", "FREEFRAMES_LISTED", "FREEFRAMES_FONTS_OK"],
     "startup": ["FREEFRAMES_STARTUP_OK"],
     "sidebar": ["FREEFRAMES_TEXT_OK"],
     "vulkan": ["FREEFRAMES_VULKAN_OK", "Using graphics backend Vulkan"],
@@ -225,7 +225,7 @@ def launch(g, opts, instance, host=None):
         result["fixture"] = sha(instance / "mods" / ("test-" + mode + ".jar"))
     if mode == "verify" and ok:
         result["verification"] = {file: sha(instance / file)
-                                  for file in ("state-support.bin", "stitch-order.bin", "atlas.tsv", "fonts.bin")}
+                                  for file in ("state-support.bin", "stitch-order.bin", "atlas.tsv", "resources.tsv", "fonts.bin")}
     (instance / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps({k: result[k] for k in ("game", "mode", "ok", "seconds", "missing", "stack", "role", "disabled")}), flush=True)
     if not ok:

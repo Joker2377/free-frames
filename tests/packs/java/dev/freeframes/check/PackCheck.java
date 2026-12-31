@@ -12,9 +12,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -33,7 +37,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 public final class PackCheck {
-    private enum Stage { START, SETTINGS, ACTIVATE, SWITCH, AGAIN, REMOVE, FAIL, RECOVER, LAST, QUEUE, FOREGROUND,
+    private enum Stage { START, SETTINGS, ACTIVATE, SWITCH, AGAIN, REMOVE, REPLACE, FAIL, RECOVER, LAST, QUEUE, FOREGROUND,
                          CHANGE, EMPTY_LANGUAGE, EMPTY_SYNC, SYNC_LANGUAGE, NATIVE_FADE, LISTENER, HEARD, DONE }
     private static Stage stage = Stage.START;
     private static long start;
@@ -153,6 +157,14 @@ public final class PackCheck {
                 }
                 case REMOVE -> {
                     check(read(client.getResourceManager(), "lwcheck", "probe/order.txt").equals("layer-1"), "stale override");
+                    replace(Path.of("resourcepacks/fixture2.zip"));
+                    check(client.getResourcePackRepository().addPack("file/fixture2.zip"), "replaced pack missing");
+                    begin(client, Stage.REPLACE);
+                }
+                case REPLACE -> {
+                    check(read(client.getResourceManager(), "lwcheck", "probe/order.txt").equals("replaced"), "content of the old archive");
+                    check(client.getResourceManager().listResources("added", key -> true).size() == 1, "listing of the old archive");
+                    check(client.getResourcePackRepository().removePack("file/fixture2.zip"), "cannot remove the replaced pack");
                     failOnce = true;
                     begin(client, Stage.FAIL);
                 }
@@ -233,6 +245,19 @@ public final class PackCheck {
             }
         } finally {
             nested = false;
+        }
+    }
+
+    private static void replace(Path pack) throws IOException {
+        byte[] meta;
+        try (var old = new ZipFile(pack.toFile())) {
+            meta = old.getInputStream(old.getEntry("pack.mcmeta")).readAllBytes();
+        }
+        try (var out = new ZipOutputStream(Files.newOutputStream(pack))) {
+            for (var file : Map.of("pack.mcmeta", meta, "assets/lwcheck/probe/order.txt", "replaced".getBytes(), "assets/lwcheck/added/new.txt", new byte[1]).entrySet()) {
+                out.putNextEntry(new ZipEntry(file.getKey()));
+                out.write(file.getValue());
+            }
         }
     }
 

@@ -15,8 +15,8 @@ def run(version):
     sources = layer_sources(*(layer / "java" for base in ("src", "tests/unit") for layer in version_layers(version, ROOT / base)))
     classes = game.javac("unit", sources.values(), libraries)
     path = os.pathsep.join(map(str, [classes, *game.compile_cp, *libraries]))
-    return subprocess.call([str(jdk() / "java"), "-jar", str(junit), "execute", "--class-path", path, "--scan-class-path", str(classes),
-                            "--fail-if-no-tests", "--disable-banner", "--details", "tree", "--reports-dir", str(game.dir / "unit-reports")], cwd=ROOT)
+    return subprocess.call([str(jdk() / "java"), f"-Dfreeframes.root={ROOT}", "-jar", str(junit), "execute", "--class-path", path, "--scan-class-path", str(classes),
+                            "--fail-if-no-tests", "--disable-banner", "--details", "tree", "--reports-dir", str(game.dir / "unit-reports")], cwd=game.dir)
 
 
 if __name__ == "__main__":

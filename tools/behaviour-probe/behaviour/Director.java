@@ -141,14 +141,24 @@ public final class Director {
         then(4, () -> {});
         view(mc, "blocks", new float[] {0, 85}, false, false);
         then(0, Facts::support);
-        then(0, () -> Facts.atlas(mc));
+        then(0, () -> Styling.fonts(mc));
+        styling(mc, "before");
         then(0, () -> Facts.chooseLanguage(mc));
         steps.add(new Step(4, () -> mc.gui.overlay() == null, () -> Facts.language(mc)));
+        then(0, Styling::listeners);
+        styling(mc, "after");
         then(0.5, () -> {
             System.out.println("PROBE done");
             stopped = true;
             mc.stop();
         });
+    }
+
+    private static void styling(Minecraft mc, String when) {
+        then(0, () -> Styling.atlases(mc, when));
+        then(0, () -> Styling.resources(mc, when));
+        then(0, () -> Styling.texts(mc, when));
+        then(0, () -> Styling.menus(mc, when));
     }
 
     private static void settle(Minecraft mc) {

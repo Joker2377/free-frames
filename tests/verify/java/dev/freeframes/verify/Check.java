@@ -31,7 +31,10 @@ import net.minecraft.client.renderer.texture.StitcherException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.SupportType;
 
@@ -68,6 +71,7 @@ public final class Check {
                 var repo = mc.getResourcePackRepository();
                 repo.reload();
                 for (int i = 0; i < 3; i++) if (!repo.addPack("file/fixture" + i + ".zip")) throw new AssertionError(i);
+                for (var name : List.of("styled-folder", "styled.zip")) if (!repo.addPack("file/" + name)) throw new AssertionError(name);
                 record = true;
                 pending = mc.reloadResourcePacks();
                 return;
@@ -87,6 +91,7 @@ public final class Check {
             for (int i = 0; i < sprites; i++) if (!present[i]) throw new AssertionError("missing fixture texture " + i);
             Files.writeString(Path.of("atlas.tsv"), all);
             System.out.println("FREEFRAMES_LAYOUT_OK atlases=" + layouts.size() + " entries=" + (all.lines().count() - layouts.size()));
+            listResources(mc.getResourceManager());
             verifyFonts(mc);
             done = true;
             System.out.println("FREEFRAMES_VERIFIED");
@@ -100,6 +105,26 @@ public final class Check {
         var f = type.getDeclaredField(name);
         f.setAccessible(true);
         return f.get(object);
+    }
+
+    private static void listResources(ResourceManager manager) throws IOException {
+        var rows = new StringBuilder();
+        for (var root : List.of("font", "lang", "textures", "textures/block", "atlases", "styled", "styled/styled", "styledmore", "loose.txt", "probe", "none")) {
+            for (var entry : new TreeMap<>(manager.listResourceStacks(root, key -> true)).entrySet()) {
+                rows.append(root).append('\t').append(entry.getKey());
+                for (var resource : entry.getValue()) {
+                    try (var in = resource.open()) {
+                        rows.append('\t').append(resource.sourcePackId()).append(' ').append(Arrays.hashCode(in.readAllBytes()));
+                    }
+                }
+                rows.append('\n');
+            }
+        }
+        for (var expected : List.of("styled:styled/order.txt", "styled:textures/block/movie.png", "snowy:textures/block/flake.png", "styled:textures/block/folder.png"))
+            if (rows.indexOf(expected) < 0) throw new AssertionError("not listed " + expected);
+        for (var hidden : List.of("blocked", "Upper", "never.txt")) if (rows.indexOf(hidden) >= 0) throw new AssertionError("listed " + hidden);
+        Files.writeString(Path.of("resources.tsv"), rows);
+        System.out.println("FREEFRAMES_LISTED entries=" + rows.chars().filter(c -> c == '\n').count());
     }
 
     private static void verifyFonts(Minecraft mc) throws Exception {
@@ -130,10 +155,15 @@ public final class Check {
     @SuppressWarnings("unchecked")
     private static byte[] fontData(Minecraft mc, FontManager manager) throws Exception {
         var sets = (Map<Identifier, FontSet>)field(FontManager.class, manager, "fontSets");
-        if (!sets.containsKey(Identifier.fromNamespaceAndPath("lwcheck", "check"))) throw new AssertionError("fixture font");
+        for (var id : List.of("lwcheck:check", "styled:hex", "styled:outline")) if (!sets.containsKey(Identifier.parse(id))) throw new AssertionError("fixture font " + id);
         var bytes = new ByteArrayOutputStream();
         try (var out = new DataOutputStream(bytes)) {
             out.writeInt(mc.font.width("語言 Aa日あ龍§k987§r§lW"));
+            for (var text : List.of("Line 0123★✪\ue300\uf801\uf802\uf821", "Abcé石b", "\ue200\ue20f\ue210\ue2ff")) {
+                for (var id : new TreeMap<>(sets).keySet()) {
+                    out.writeFloat(mc.font.getSplitter().stringWidth(Component.literal(text).withStyle(style -> style.withFont(new FontDescription.Resource(id)))));
+                }
+            }
             for (var entry : new TreeMap<>(sets).entrySet()) {
                 out.writeUTF(entry.getKey().toString());
                 var set = entry.getValue();

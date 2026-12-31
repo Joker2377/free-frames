@@ -4,19 +4,15 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.SupportType;
 
@@ -38,17 +34,8 @@ final class Facts {
         print("support", shapes);
     }
 
-    static void atlas(Minecraft mc) {
-        for (var place : List.of(TextureAtlas.LOCATION_BLOCKS, TextureAtlas.LOCATION_ITEMS)) {
-            var sprites = new TreeMap<String, String>();
-            for (var sprite : Switches.<Map<?, TextureAtlasSprite>>read(mc.getTextureManager().getTexture(place), TextureAtlas.class, "texturesByName").values()) {
-                sprites.put(sprite.contents().name().toString(), sprite.getX() + " " + sprite.getY());
-            }
-            print("atlas-" + place.getPath().replaceAll(".*/|\\.png", ""), sprites);
-        }
-    }
-
     static void chooseLanguage(Minecraft mc) {
+        Styling.forget();
         try {
             var screen = new LanguageSelectScreen(null, mc.options, mc.getLanguageManager());
             mc.gui.setScreen(screen);
@@ -80,7 +67,7 @@ final class Facts {
         print("language-" + mc.getLanguageManager().getSelected(), words);
     }
 
-    private static void print(String name, Object value) {
+    static void print(String name, Object value) {
         String text = value.toString();
         try {
             Files.writeString(Path.of(name + ".txt"), text.replace(", ", "\n"));
