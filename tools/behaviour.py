@@ -403,7 +403,8 @@ class Trial:
     def pair(self):
         for _ in range(ROUNDS):
             off, absent = self.play("off"), self.play("absent")
-            if self.record("off", self.judged(off, judge_pair, *([r for r in self.runs[m] if r.done] for m in ("off", "absent")), self.bench.masks)
+            finished = [pair for pair in zip(self.runs["off"], self.runs["absent"]) if all(run.done for run in pair)]
+            if self.record("off", self.judged(off, judge_pair, *map(list, zip(*finished)), self.bench.masks)
                            if absent.done else ({}, ["未安裝時沒有完成，無法比較"])):
                 return
 

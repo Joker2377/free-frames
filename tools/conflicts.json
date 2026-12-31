@@ -186,7 +186,7 @@
   {"mods": ["waterdripsound"], "features": ["AMBIENT"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "預設範圍與原版相同。把範圍倍率調到 1 以上時，32 格外的方塊可能沒有聲音"},
   {"mods": ["tweakeroo"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "bytecode", "reason": "只在開頭依設定隱藏整個計分板"},
   {"mods": ["betterf3", "noxesium"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "source", "reason": "依設定隱藏或縮放整個計分板，仍呼叫原本的方法"},
-  {"mods": ["skyhanni"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "source", "reason": "依設定隱藏計分板或換掉傳入的文字；快取以文字物件為鍵。寬度修改在文字不變時可能晚一次更新"},
+  {"mods": ["skyhanni"], "features": ["SIDEBAR"], "level": "high", "decision": "none", "read": "source", "reason": "依設定隱藏計分板或換掉傳入的文字；快取以文字物件為鍵。它改寫寬度與格式解析，側欄快取已讓出"},
   {"mods": ["skyblocker", "chattools", "asyncparticles"], "features": ["SIDEBAR"], "level": "medium", "decision": "none", "read": "source", "reason": "只處理自己的文字、離線訊息或亂數來源"},
   {"mods": ["drippyloadingscreen"], "features": ["SIDEBAR"], "level": "medium", "decision": "none", "read": "bytecode", "reason": "只在字型套用後記下完成"},
   {"mods": ["invmove"], "features": ["LOADING_PAGES"], "level": "high", "decision": "none", "read": "source", "reason": "只依設定隱藏背包等畫面的背景"},

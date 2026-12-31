@@ -115,6 +115,8 @@ def steps():
     behaviour = ["behaviour.py", "--jar", DIST / filename("26.2"), "--learn", 5]
     yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True, env={"FREEFRAMES_GATE": "1", "FREEFRAMES_OFFLINE": "0"},
                goal="和常見的衝突模組一起裝時畫面與效果正確，全部關閉時等於沒安裝")
+    yield Step("behaviour-styling", "games", [tool(*behaviour[:3], "--group", 5, f"@{ROOT / 'tools/styling-mods.txt'}")], alone=True, env={"FREEFRAMES_GATE": "1", "FREEFRAMES_OFFLINE": "0"},
+               goal="和處理資源包、字型、文字與介面的模組一起裝時，資源、圖集、字型、文字、選單與重載監聽器都等於沒安裝")
     yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, env={"FREEFRAMES_GATE": "1", "FREEFRAMES_OFFLINE": "0"}, goal="使用者的模組組：同上")
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
     yield Step("speed-fastest", "speed", kind="speed", goal=f"與歷來最快的 {FASTEST} 相比，標準同上", excusable=True)

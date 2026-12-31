@@ -1,0 +1,12 @@
+jei
+pack-manager
+my-resource-pack
+packforge
+lightspeedre
+scoreboard-overhaul
+symbol-chat
+better-loading-screen-mod
+sciophobia
+enchlevel-langpatch
+caxton
+embers-text-api
