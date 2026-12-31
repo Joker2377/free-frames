@@ -1,0 +1,77 @@
+name: Bug report
+description: A crash, a visual glitch, lower FPS or a problem with another mod
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Also say what you expected. Screenshots or a short video help with visual glitches.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Join a server
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: switch
+    attributes:
+      label: Does it still happen with the preset "All off"?
+      description: Type /freeframes, choose "All off" and restart the game. If the problem is gone, turn the parts on one by one to find the one that causes it.
+      options:
+        - It is gone with "All off"
+        - It still happens with "All off"
+        - I could not test it
+    validations:
+      required: true
+  - type: input
+    id: part
+    attributes:
+      label: Which switch causes it?
+      placeholder: Entity meshes
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options: ["26.2", "26.3", "26.4", "26.4.1"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Free Frames version
+      placeholder: 0.4.0
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Graphics API
+      description: The F3 screen shows it.
+      options: [Vulkan, OpenGL, I don't know]
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: System and graphics card
+      placeholder: Windows 11, Radeon RX 7800 XT
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: A list, or the name of the modpack.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Drop logs/latest.log here, and the file from crash-reports if the game crashed.
+    validations:
+      required: true

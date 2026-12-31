@@ -1,3 +1,86 @@
+<img src="src/main/resources/assets/freeframes/icon.png" width="96" align="right" alt="">
+
 # Free Frames
 
-A client-side Fabric mod that gives you more FPS in busy multiplayer worlds and smoother loading, without changing how the game looks or plays.
+**Free Frames** is a Fabric mod that gives your game a free frame boost: more FPS, steadier frames and faster loading, while the world looks the same.
+
+![The same crowd with Sodium and with Sodium and Free Frames, with FPS and frame times](.github/demo.webp)
+
+## What it does
+
+### Players, mobs and items
+
+Minecraft rebuilds the shape of every player, mob, armor piece and held item on every frame. Free Frames builds each shape once, as a *mesh* on the graphics card. After that it only sends the *pose*, and copies of the same shape are drawn together. This is where most of the FPS comes from.
+
+### Steady frames
+
+While the game waits for the graphics card, the driver puts it to sleep and sometimes wakes it late. You feel that as small hitches when you turn. Free Frames watches for the finished frame itself, so the next one starts on time.
+
+### World and HUD
+
+The **scoreboard** remembers its text layout and only redoes the lines that change.
+
+Every tick, Minecraft tests over a thousand blocks around you for **ambient particles and sounds**. Free Frames remembers which blocks can have any and skips the rest.
+
+### Loading
+
+While the game starts, blocks with the same shape are checked once instead of one by one. When textures are arranged into one large image, gaps that are too small are skipped.
+
+Zipped **resource packs** get an index, so files are found without searching the whole archive, and reloads run while you keep playing. **Fonts and translations** are prepared on other CPU cores. Changing the **language** loads only the text.
+
+**Loading screens** share one design and fade into the world once the terrain in view is ready.
+
+## How much it helps
+
+| Installed mods | Average FPS | 1% low |
+| :--- | :---: | :---: |
+| None | 524 → **988** | 292 → **486** |
+| [Sodium](https://modrinth.com/mod/sodium) | 631 → **1042** | 356 → **518** |
+| Sodium, [Polydium](https://modrinth.com/mod/polydium) | 826 → **1447** | 436 → **638** |
+| Sodium, Polydium, [Ixeris](https://modrinth.com/mod/ixeris) | 1256 → **2527** | 595 → **972** |
+
+Without → **with Free Frames**, median of three runs. 60 armored players around you while you turn with a 1000 Hz mouse. Minecraft 26.2 with Vulkan, 1920×1080, Ryzen 7 7700, RTX 4060 Ti.
+
+## Installing
+
+Install [Fabric Loader](https://fabricmc.net/use/installer/), then put the file for your Minecraft version from [Releases](https://github.com/Joker2377/free-frames/releases) into your `mods` folder, together with [Fabric API](https://modrinth.com/mod/fabric-api).
+
+Everything is on from the start. To change something, open the video settings of Sodium, use Mod Menu, or type `/freeframes`.
+
+## Supported versions
+
+| | 26.2 | 26.3 | 26.4 | 26.4.1 |
+| --- | :---: | :---: | :---: | :---: |
+| Players, mobs and items | ✓ | ✓ | ✓ | ✓ |
+| Steady frames | ✓ | ✓ | ✓ | ✓ |
+| World and HUD | ✓ | ✓ | ✓ | ✓ |
+| Loading | ✓ | ✓ | ✓ | ✓ |
+| Fabric Loader, or newer | 0.19.5 | 0.20.1 | 0.20.1 | 0.20.1 |
+| Fabric API, or newer | 0.152.1 | 0.160.5 | 0.169.2 | 0.169.5 |
+
+## Good to know
+
+- The speedup for players, mobs and items pauses while a shader pack is on.
+- *Steady frames* needs Vulkan, VSync off and unlimited FPS. It keeps one CPU core busy, so turn it off on a laptop.
+- When another mod changes the same part of the game, that part is left to it. The settings show which mod it is.
+- Speed has been measured on Windows with an NVIDIA card only.
+
+## Bug reports
+
+Free Frames is under development and has not been widely tested across different mods and devices yet. If something breaks, looks wrong or runs slower, feel free to [open an issue](https://github.com/Joker2377/free-frames/issues/new/choose).
+
+The form asks for these:
+
+- what happened and how to make it happen again
+- whether it is gone after you choose the *All off* preset in `/freeframes` and restart the game
+- your versions of Minecraft and Free Frames, and whether you use Vulkan or OpenGL
+- your system, graphics card and other mods
+- `logs/latest.log`, and the crash report if there is one
+
+## Building
+
+With JDK 25 and Python 3, run `python tools/build.py 26.2`. The jar ends up in `dist`.
+
+## License
+
+[Apache License 2.0](LICENSE). You may use, change and share Free Frames, including in modpacks. When you share it, keep the license and the [NOTICE](NOTICE) that credits this project.
