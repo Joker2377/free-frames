@@ -4,9 +4,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.freeframes.SidebarText;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.FontManager;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.network.chat.Component;
@@ -35,14 +35,16 @@ public final class ScoreTrial {
         return (System.nanoTime() - start) / frames;
     }
 
-    private static void reloadFont() {
+    private static void forgetGlyphs() {
         try {
             var manager = Minecraft.class.getDeclaredField("fontManager");
             var sets = FontManager.class.getDeclaredField("fontSets");
             manager.setAccessible(true);
             sets.setAccessible(true);
             var fonts = (Map<?, ?>)sets.get(manager.get(Minecraft.getInstance()));
-            ((FontSet)fonts.get(Minecraft.DEFAULT_FONT)).reload(Set.of());
+            var glyphs = FontSet.class.getDeclaredField("glyphCache");
+            glyphs.setAccessible(true);
+            ((CodepointMap<?>)glyphs.get(fonts.get(Minecraft.DEFAULT_FONT))).clear();
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
@@ -59,7 +61,7 @@ public final class ScoreTrial {
         var prefix = Component.literal("繁體 Player تصنيف").withStyle(ChatFormatting.BOLD);
         for (int frame = 0; frame < 4; frame++) {
             if (frame == 2) prefix.append(" 100");
-            if (frame == 3) reloadFont();
+            if (frame == 3) forgetGlyphs();
             var name = Component.empty().append(prefix);
             cache.begin();
             if (cache.width(font, name, measure) != font.width(name)) throw new AssertionError("stale width");
