@@ -61,6 +61,7 @@ OPTIONS = {
     "skipMultiplayerWarning": "true", "joinedFirstServer": "true", "inactivityFpsLimit": '"minimized"', "musicToast": '"never"', "lang": "en_us",
     "chunkSectionFadeInTime": "0.0", "vignette": "false", "resourcePacks": '["vanilla","fabric","file/styled-folder","file/styled.zip"]',
 }
+FPS_COUNTER = ("sodium-extra-options.json", "extra_settings/show_fps", "false")
 launching = threading.Lock()
 serial = itertools.count(time.time_ns() // 1_000_000)
 
@@ -163,6 +164,8 @@ class Bench:
         if self.args.player:
             shutil.copytree(PLAYER_PROFILE / "mods", run / "mods", ignore=shutil.ignore_patterns("FreeFrames*", "LoadWeave*"))
             shutil.copytree(PLAYER_PROFILE / "config", run / "config")
+            if (run / "config" / FPS_COUNTER[0]).is_file():
+                java_run.write_configs(run, ["+cfg:" + "~".join(FPS_COUNTER)])
         else:
             (run / "mods").mkdir()
             (run / "config").mkdir()
