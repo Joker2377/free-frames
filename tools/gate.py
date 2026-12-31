@@ -30,6 +30,9 @@ MORE_SPEED_ROUNDS = 6
 NOTICED = {"avg": 3, "low1": 15}
 REFUSED = {"avg": 10, "low1": 15}
 FASTEST = "12"
+NEW_FEATURES = VERSION.endswith(".0")
+REVIEWED_SINCE = (0, 5, 0)
+MEMORY_ROUNDS = 24
 STAGES = ("static", "games", "speed", "manual")
 BESIDE = ("sodium-fabric-0.9.2-beta.1+mc26.2.jar", "ImmediatelyFast-Fabric-1.16.4+26.2.jar", "modernfix-5.27.19-build.1.jar", "entityculling-fabric-1.10.5-mc26.2.jar")
 CHECK_TOOLS = ("build.py", "check.py", "compat.json", "environment.py", "inputs.json", "packs.py", "suite.py")
@@ -94,6 +97,10 @@ def steps():
         yield Step(f"sodium-menu-{version}", "games", [tool("check.py", "gametest", version, "--sodium")], game=version)
         yield Step(f"oldest-api-{version}", "games", [tool("check.py", "gametest", version, "--oldest")], game=version, goal="用宣告的最低 Fabric API 跑完遊戲內測試")
         yield Step(f"old-opengl-{version}", "games", [tool("check.py", "gametest", version, "--old-opengl")], game=version)
+    if NEW_FEATURES:
+        for version in VERSIONS:
+            yield Step(f"memory-{version}", "games", [tool("check.py", "soak", version, "--rounds", MEMORY_ROUNDS)], game=version,
+                       goal=f"重載、換維度、進出世界 {MEMORY_ROUNDS} 輪，記憶體、舊世界與畫面複本不累積")
     yield Step("vulkan-26.2", "games", [tool("check.py", "gametest", "26.2", "--backend", "vulkan")], game="26.2")
     yield Step("two-threads", "games", [tool("check.py", "world", "26.2", "--processors", 2)], game="26.2")
     yield Step("player-world", "games", [tool("check.py", "world", "26.2", "--stack", "local")])
@@ -112,6 +119,8 @@ def steps():
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
     yield Step("speed-fastest", "speed", kind="speed", goal=f"與歷來最快的 {FASTEST} 相比，標準同上", excusable=True)
     yield Step("read-diff", "manual", goal="讀過與上一版的全部差異，沒有未完成的程式、別人的程式或寫死的裝置假設")
+    if NEW_FEATURES and tuple(map(int, VERSION.split("."))) >= REVIEWED_SINCE:
+        yield Step("review", "manual", goal="沒看過這些改動的子代理審過規則與記憶體洩漏，找到的問題都已處理")
     yield Step("changelog", "manual", goal="更新內容與說明文件已寫好，含已知問題")
 
 
