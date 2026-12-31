@@ -128,7 +128,7 @@ def mod_ids(jar):
 def wait_until_free():
     question = "(Get-CimInstance Win32_Process -Filter \"Name like 'python%' or Name='java.exe'\").CommandLine"
     while True:
-        running = subprocess.run(["powershell", "-NoProfile", "-Command", question], capture_output=True, text=True).stdout
+        running = subprocess.run(["powershell", "-NoProfile", "-Command", question], capture_output=True, text=True, errors="replace").stdout
         busy = any(re.search(rf"[\\/ ]{re.escape(name)}\b", running) for name in BUSY)
         free = "LOADWEAVE_GATE" in os.environ or not LOCK.exists() and not busy
         if free and running.count("@args.txt") < MOST_GAMES:
