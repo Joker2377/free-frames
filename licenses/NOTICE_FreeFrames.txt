@@ -1,0 +1,6 @@
+Free Frames
+
+An independent Fabric client mod. This archive contains Free Frames code and resources only.
+Minecraft, Fabric API and Mod Menu are separate projects. Working with another project does not imply endorsement.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

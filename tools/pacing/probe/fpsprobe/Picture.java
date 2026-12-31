@@ -39,7 +39,7 @@ final class Picture {
 
     private static void meshes(boolean on) {
         try {
-            var field = Class.forName("dev.loadweave.entity.EntityMeshes").getDeclaredField("failed");
+            var field = Class.forName("dev.freeframes.entity.EntityMeshes").getDeclaredField("failed");
             field.setAccessible(true);
             if (on && step >= 0 && step % NAMES.length == 1 && System.nanoTime() - start > 1.4e9 && field.getBoolean(null)) System.out.println("PROBE meshes failed");
             field.setBoolean(null, !on);
@@ -56,7 +56,7 @@ final class Picture {
 
     private static void items() {
         try {
-            var type = Class.forName("dev.loadweave.entity.ItemMeshes");
+            var type = Class.forName("dev.freeframes.entity.ItemMeshes");
             System.out.println("PROBE items count=" + read(null, type, "count"));
             int shown = 0;
             for (var variants : ((java.util.Map<?, ?>) read(null, type, "items")).values()) {

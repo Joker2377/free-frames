@@ -45,7 +45,7 @@ jobs:
         run: python tools/check.py paths 26.2
       - uses: actions/upload-artifact@v7
         with:
-          name: LoadWeave-${{ matrix.minecraft }}
+          name: FreeFrames-${{ matrix.minecraft }}
           path: dist/*.jar
           if-no-files-found: error
 
@@ -77,7 +77,7 @@ jobs:
           restore-keys: inputs-${{ matrix.minecraft }}-
       - uses: actions/download-artifact@v8
         with:
-          name: LoadWeave-${{ matrix.minecraft }}
+          name: FreeFrames-${{ matrix.minecraft }}
           path: dist
       - name: Install a software renderer
         run: |

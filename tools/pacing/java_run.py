@@ -12,11 +12,11 @@ import zipfile
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from environment import META, PLAYER_PROFILE, Game, jdk, write_args
+from environment import META, OWN_MODS, PLAYER_PROFILE, Game, jdk, write_args
 
 WORK = ROOT / ".work/pacing"
 LONGEST_RUN = 240
-OWN_CONFIGS = ("noloadingscreen.json", "loadweave.json")
+OWN_CONFIGS = tuple(name + ".json" for name in OWN_MODS)
 FIXED_OPTIONS = {
     "fullscreen": "false",
     "preferredGraphicsBackend": '"vulkan"',
@@ -46,7 +46,9 @@ def mod_id(path):
 
 def copy_mods(folder, removed, added, only=()):
     shutil.copytree(PLAYER_PROFILE / "mods", folder)
-    missing = {*removed, *only}
+    if "freeframes" in removed:
+        removed = {*removed, *OWN_MODS}
+    missing = {*removed, *only} - {*OWN_MODS}
     for path in folder.glob("*.jar"):
         found = mod_id(path)
         missing.discard(found)

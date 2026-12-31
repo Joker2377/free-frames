@@ -7,7 +7,7 @@ from pathlib import Path
 
 from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, sha
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 RESOURCES = ROOT / "src/main/resources"
 
 
@@ -47,7 +47,7 @@ def version_layers(v):
 
 
 def filename(v):
-    return f"LoadWeave-{VERSION}-Fabric-{v}.jar"
+    return f"FreeFrames-{VERSION}-Fabric-{v}.jar"
 
 
 def metadata(v):
@@ -67,12 +67,12 @@ def build(v):
     entries = tree(compiled)
     for layer in layers:
         entries.update(tree(layer / "resources"))
-    mixins = json.loads(entries["loadweave.mixins.json"])
-    mixins["client"] = sorted(Path(name).stem for name in sources if name.startswith("dev/loadweave/optimize/"))
-    entries["loadweave.mixins.json"] = json_bytes(mixins)
+    mixins = json.loads(entries["freeframes.mixins.json"])
+    mixins["client"] = sorted(Path(name).stem for name in sources if name.startswith("dev/freeframes/optimize/"))
+    entries["freeframes.mixins.json"] = json_bytes(mixins)
     entries["fabric.mod.json"] = json_bytes(metadata(v))
     entries["META-INF/MANIFEST.MF"] = b"Manifest-Version: 1.0\r\nFabric-Mapping-Namespace: official\r\n\r\n"
-    entries["NOTICE_LoadWeave.txt"] = (ROOT / "licenses/NOTICE_LoadWeave.txt").read_bytes()
+    entries["NOTICE_FreeFrames.txt"] = (ROOT / "licenses/NOTICE_FreeFrames.txt").read_bytes()
     entries["LICENSE"] = (ROOT / "LICENSE").read_bytes()
     for key in entries:
         if key.endswith((".json", ".txt")) or key == "LICENSE":
@@ -92,25 +92,25 @@ def verify(path, v):
         if len(files) != len(z.namelist()) or z.testzip() is not None:
             raise ValueError(f"Invalid archive {path}")
         meta = json.loads(z.read("fabric.mod.json"))
-        if meta != metadata(v) or meta["id"] != "loadweave" or meta.get("jars") or meta["environment"] != "client":
+        if meta != metadata(v) or meta["id"] != "freeframes" or meta.get("jars") or meta["environment"] != "client":
             raise ValueError("Invalid standalone mod metadata")
-        if meta["mixins"] != ["loadweave.mixins.json"]:
+        if meta["mixins"] != ["freeframes.mixins.json"]:
             raise ValueError("Unexpected mixin configuration")
-        allowed = {"fabric.mod.json", "loadweave.mixins.json", "META-INF/MANIFEST.MF", "LICENSE", "NOTICE_LoadWeave.txt",
-                   *("assets/loadweave/lang/" + lang + ".json" for lang in ("en_us", "zh_tw", "zh_cn"))}
-        allowed.add("assets/loadweave/menu.png")
+        allowed = {"fabric.mod.json", "freeframes.mixins.json", "META-INF/MANIFEST.MF", "LICENSE", "NOTICE_FreeFrames.txt",
+                   *("assets/freeframes/lang/" + lang + ".json" for lang in ("en_us", "zh_tw", "zh_cn"))}
+        allowed.add("assets/freeframes/menu.png")
         if "icon" in meta:
             allowed.add(meta["icon"])
         if missing := allowed - files:
             raise ValueError(f"Missing resources {missing}")
         sources = ROOT / "src"
         for name in files - allowed:
-            if not name.startswith("dev/loadweave/") or not name.endswith(".class") or ".." in name or "\\" in name:
+            if not name.startswith("dev/freeframes/") or not name.endswith(".class") or ".." in name or "\\" in name:
                 raise ValueError(f"Non-project file in release: {name}")
             source = name[:-6].split("$")[0] + ".java"
             if not any(sources.glob("*/java/" + source)):
                 raise ValueError(f"Unexpected class: {name}")
-        config = json.loads(z.read("loadweave.mixins.json"))
+        config = json.loads(z.read("freeframes.mixins.json"))
         hooks = config["client"]
         if len(set(hooks)) != len(hooks):
             raise ValueError("Duplicate mixin")

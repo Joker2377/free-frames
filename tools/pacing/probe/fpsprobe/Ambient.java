@@ -18,7 +18,7 @@ final class Ambient {
     static void tick(Minecraft mc) throws Exception {
         if (mc.level == null || mc.player == null) return;
         if (area == null) {
-            var type = Class.forName("dev.loadweave.AmbientArea");
+            var type = Class.forName("dev.freeframes.AmbientArea");
             area = type.getConstructor().newInstance();
             scan = type.getMethod("scan", Level.class, int.class, int.class, int.class);
             has = type.getMethod("hasEffect", int.class, int.class, int.class);

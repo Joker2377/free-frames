@@ -1,22 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "loadweave",
+  "id": "freeframes",
   "version": "0.0.0",
-  "name": "LoadWeave",
-  "description": "Less work per frame in busy worlds, faster loading and smoother loading screens. No setup needed. Open /loadweave to change it.",
-  "authors": ["LoadWeave contributors"],
+  "name": "Free Frames",
+  "description": "More FPS in busy multiplayer worlds and smoother loading. The game looks and plays the same. No setup needed. Open /freeframes to change it.",
+  "authors": ["Free Frames contributors"],
   "license": "LicenseRef-All-Rights-Reserved",
-  "icon": "assets/loadweave/icon.png",
+  "icon": "assets/freeframes/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["dev.loadweave.LoadWeave"],
-    "modmenu": ["dev.loadweave.MenuIntegration"],
-    "sodium:config_api_user": ["dev.loadweave.SodiumMenu"]
+    "client": ["dev.freeframes.FreeFrames"],
+    "modmenu": ["dev.freeframes.MenuIntegration"],
+    "sodium:config_api_user": ["dev.freeframes.SodiumMenu"]
   },
-  "mixins": ["loadweave.mixins.json"],
+  "mixins": ["freeframes.mixins.json"],
   "depends": {
     "java": ">=25",
     "fabric-api": "*"
   },
+  "breaks": {"loadweave": "*"},
   "suggests": {"modmenu": "*", "sodium": "*", "polydium": "*", "ixeris": "*"}
 }

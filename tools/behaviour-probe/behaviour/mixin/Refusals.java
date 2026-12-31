@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Pseudo
-@Mixin(targets = "dev.loadweave.entity.EntityMeshes")
+@Mixin(targets = "dev.freeframes.entity.EntityMeshes")
 abstract class Refusals {
     @Inject(method = "take", at = @At("RETURN"), require = 0)
     private static void behaviour$taken(ModelFeatureRenderer.Submit<?> submit, @Coerce Object group, int before, CallbackInfoReturnable<Boolean> cir) {

@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.loadweave.transit.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["FrameMixin", "ScreenProbe", "TerrainProbe", "SidebarProbe", "LoginPackMixin", "AcceptTransferMixin", "CopyProbe", "CopyFailure", "LateTerrain", "ClosingDelay", "PageProbe"],
-  "injectors": {"defaultRequire": 1}
-}

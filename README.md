@@ -1,3 +1,3 @@
-# LoadWeave
+# Free Frames
 
-A client-side Fabric mod that smooths loading screens and resource reloads and trims repeated work in busy multiplayer worlds.
+A client-side Fabric mod that gives you more FPS in busy multiplayer worlds and smoother loading, without changing how the game looks or plays.

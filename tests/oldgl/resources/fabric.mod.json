@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "loadweave_oldgl",
+  "id": "freeframes_oldgl",
   "version": "1.0.0",
   "environment": "client",
-  "mixins": ["loadweave.oldgl.mixins.json"]
+  "mixins": ["freeframes.oldgl.mixins.json"]
 }

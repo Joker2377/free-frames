@@ -11,8 +11,8 @@ import java.util.TreeSet;
 import net.fabricmc.loader.api.FabricLoader;
 
 final class Switches {
-    static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("loadweave");
-    private static final String MESHES = "dev.loadweave.entity.EntityMeshes";
+    static final boolean PRESENT = FabricLoader.getInstance().isModLoaded("freeframes");
+    private static final String MESHES = "dev.freeframes.entity.EntityMeshes";
     private static boolean on = true;
 
     private Switches() {}
@@ -47,7 +47,7 @@ final class Switches {
 
     static void force() {
         try {
-            for (var area : Class.forName("dev.loadweave.Area").getEnumConstants()) field(area.getClass(), "others").set(area, Set.of());
+            for (var area : Class.forName("dev.freeframes.Area").getEnumConstants()) field(area.getClass(), "others").set(area, Set.of());
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -56,7 +56,7 @@ final class Switches {
     static void frame() {
         if (!PRESENT || on) return;
         try {
-            Class.forName("dev.loadweave.SidebarText").getMethod("invalidateFonts").invoke(null);
+            Class.forName("dev.freeframes.SidebarText").getMethod("invalidateFonts").invoke(null);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -65,17 +65,17 @@ final class Switches {
     static void report(String when) {
         if (!PRESENT) return;
         try {
-            for (var feature : Class.forName("dev.loadweave.Feature").getEnumConstants()) {
+            for (var feature : Class.forName("dev.freeframes.Feature").getEnumConstants()) {
                 System.out.println("PROBE feature " + feature + " " + call(feature, feature.getClass(), "active"));
             }
-            for (var area : Class.forName("dev.loadweave.Area").getEnumConstants()) {
+            for (var area : Class.forName("dev.freeframes.Area").getEnumConstants()) {
                 System.out.println("PROBE yields " + area + " " + call(area, area.getClass(), "others"));
             }
-            var parts = Class.forName("dev.loadweave.entity.MeshPart");
+            var parts = Class.forName("dev.freeframes.entity.MeshPart");
             for (var part : parts.getEnumConstants()) System.out.println("PROBE part " + part + " " + call(part, parts, "ready"));
             System.out.println("PROBE meshes " + when + " enabled=" + call(null, Class.forName(MESHES), "enabled")
                 + " models=" + ((Collection<?>) field(MESHES, "meshes").get(null)).size()
-                + " items=" + field("dev.loadweave.entity.ItemMeshes", "count").get(null));
+                + " items=" + field("dev.freeframes.entity.ItemMeshes", "count").get(null));
             shapes();
             Effects.models();
         } catch (ReflectiveOperationException e) {

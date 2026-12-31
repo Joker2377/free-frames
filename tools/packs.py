@@ -33,7 +33,7 @@ def generate(g, folder, heavy=False, missing_language=False):
     dest = folder / "resourcepacks"
     dest.mkdir()
     for i in range(3):
-        meta = {"pack": {"description": f"LoadWeave test pack {i}", **rng}}
+        meta = {"pack": {"description": f"Free Frames test pack {i}", **rng}}
         if i == 0:
             meta["overlays"] = {"entries": [{"directory": "layer", **rng}]}
             if missing_language:

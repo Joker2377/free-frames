@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.loadweave.gametest.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["TestThreadMixin"],
-  "injectors": {"defaultRequire": 1}
-}

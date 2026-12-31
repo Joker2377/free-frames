@@ -18,6 +18,7 @@ LOCK = json.loads((ROOT / "tools/inputs.json").read_bytes())
 VERSIONS = tuple(LOCK["games"])
 APPDATA = Path(os.environ.get("APPDATA", Path.home() / ".local/share"))
 META = Path(os.environ.get("MODRINTH_META", APPDATA / "ModrinthApp/meta"))
+OWN_MODS = ("freeframes", "loadweave", "noloadingscreen")
 PLAYER_PROFILE = META.parent / "profiles/26.2  vanilla (1)"
 OS = {"Windows": "windows", "Darwin": "osx", "Linux": "linux"}[platform.system()]
 MAVEN = "https://maven.fabricmc.net/"
@@ -55,7 +56,7 @@ def fetch(path, url, expected, cached=()):
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED:
         raise ValueError("非預期的下載位置 " + url)
-    if os.environ.get("LOADWEAVE_OFFLINE") == "1":
+    if os.environ.get("FREEFRAMES_OFFLINE") == "1":
         raise FileNotFoundError(f"離線快取缺少 {path.name}")
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".part")

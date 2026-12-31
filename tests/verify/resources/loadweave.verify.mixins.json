@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.loadweave.verify.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["SpriteInfo", "AtlasProbe", "Frame"],
-  "injectors": {"defaultRequire": 1}
-}

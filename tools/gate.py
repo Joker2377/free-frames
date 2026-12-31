@@ -59,12 +59,12 @@ def previous_release():
 
 
 def previous_jar(version):
-    name = f"LoadWeave-{version}-Fabric-26.2.jar"
-    return next((path for path in (DIST / name, DIST / "old" / name) if path.is_file()), None)
+    names = [f"{brand}-{version}-Fabric-26.2.jar" for brand in ("FreeFrames", "LoadWeave")]
+    return next((path for name in names for path in (DIST / name, DIST / "old" / name) if path.is_file()), None)
 
 
 def steps():
-    jar = f"-loadweave,{DIST / filename('26.2')}"
+    jar = f"-freeframes,{DIST / filename('26.2')}"
     pictures = {
         "geared": "+D:-Dprobe.scene=geared,+D:-Dprobe.ages=60",
         "vanilla-pack": "+D:-Dprobe.scene=geared,+nopacks",
@@ -85,8 +85,8 @@ def steps():
     yield Step("paths", "static", [tool("check.py", "paths", "26.2")])
     yield Step("paths-beside", "static", [tool("check.py", "paths", "26.2", "--beside", mod) for mod in BESIDE], goal="和常見模組一起裝時，網格仍逐點等於原版")
     yield Step("clean", "static", [tool("release.py", "check")])
-    yield Step("conflicts", "static", [tool("conflicts.py")], env={"LOADWEAVE_OFFLINE": "0"})
-    yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"LOADWEAVE_OFFLINE": "0"})
+    yield Step("conflicts", "static", [tool("conflicts.py")], env={"FREEFRAMES_OFFLINE": "0"})
+    yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"FREEFRAMES_OFFLINE": "0"})
     for version in VERSIONS:
         for section in ("core", "compat"):
             yield Step(f"{section}-{version}", "games", [tool("suite.py", section, "--game", version)], game=version)
@@ -104,9 +104,9 @@ def steps():
         yield Step(f"picture-{name}", "games", [tool("pacing/java_run.py", 1, case)], "picture",
                    goal="與原版不同的像素不超過 0.003%，對照組為 0", excusable=True)
     behaviour = ["behaviour.py", "--jar", DIST / filename("26.2"), "--learn", 5]
-    yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True, env={"LOADWEAVE_GATE": "1", "LOADWEAVE_OFFLINE": "0"},
+    yield Step("behaviour", "games", [tool(*behaviour, "none", f"@{ROOT / 'tools/behaviour-mods.txt'}")], alone=True, env={"FREEFRAMES_GATE": "1", "FREEFRAMES_OFFLINE": "0"},
                goal="和常見的衝突模組一起裝時畫面與效果正確，全部關閉時等於沒安裝")
-    yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, env={"LOADWEAVE_GATE": "1", "LOADWEAVE_OFFLINE": "0"}, goal="使用者的模組組：同上")
+    yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, env={"FREEFRAMES_GATE": "1", "FREEFRAMES_OFFLINE": "0"}, goal="使用者的模組組：同上")
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
     yield Step("speed-fastest", "speed", kind="speed", goal=f"與歷來最快的 {FASTEST} 相比，標準同上", excusable=True)
     yield Step("read-diff", "manual", goal="讀過與上一版的全部差異，沒有未完成的程式、別人的程式或寫死的裝置假設")
@@ -199,7 +199,7 @@ class Results:
 
 
 def execute(step, command, log):
-    env = {**os.environ, "LOADWEAVE_OFFLINE": "1", **step.env}
+    env = {**os.environ, "FREEFRAMES_OFFLINE": "1", **step.env}
     with log.open("ab") as out:
         code = subprocess.call(command, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT, env=env)
     return code, log.read_text(encoding="utf8", errors="replace")
@@ -228,7 +228,7 @@ def judge(step, log):
 
 
 def measure(rounds, old, new, log):
-    command = tool("pacing/compare.py", rounds, f"old=-loadweave,{old}", f"new=-loadweave,{new}")
+    command = tool("pacing/compare.py", rounds, f"old=-freeframes,{old}", f"new=-freeframes,{new}")
     code, text = execute(Step("speed", "speed"), command, log)
     rows = {name: (float(avg), float(low1)) for name, avg, low1 in
             re.findall(rf"^(old|new)\s+{rounds}\s+([\d.]+)\s+([\d.]+)", text, re.M)}
@@ -316,7 +316,7 @@ def graphics():
 
 def report(results):
     words = {"pass": "通過", "excused": "例外", "fail": "**沒過**", "missing": "**沒做**", "unexplained": "**原因沒寫**"}
-    lines = [f"# LoadWeave {VERSION} 發佈報告", "", "由 `tools/gate.py` 產生，不要手動修改。", "",
+    lines = [f"# Free Frames {VERSION} 發佈報告", "", "由 `tools/gate.py` 產生，不要手動修改。", "",
              f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M')}", f"- 程式：`{commit()}`", f"- JAR 內容：`{contents()}`",
              f"- 對照版本：{previous_release()}", f"- 電腦：{platform.platform()}，{os.cpu_count()} 執行緒，{graphics()}", ""]
     ready = True

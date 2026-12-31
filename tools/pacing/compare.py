@@ -9,7 +9,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 COMMON = "+opt:particles~2,+opt:fullscreen~false,+D:-Dprobe.fight=true"
-ENV = {**os.environ, "LOADWEAVE_OFFLINE": "1"}
+ENV = {**os.environ, "FREEFRAMES_OFFLINE": "1"}
 KEYS = ("avg", "low1", "p99", "tick_ms", "tick_frame_ms")
 
 

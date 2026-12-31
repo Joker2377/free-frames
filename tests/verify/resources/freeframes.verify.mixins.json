@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.freeframes.verify.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SpriteInfo", "AtlasProbe", "Frame"],
+  "injectors": {"defaultRequire": 1}
+}

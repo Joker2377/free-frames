@@ -27,7 +27,7 @@ PAGES = {"all": 30}
 MAX_ENTRY = 256 << 20
 CLIENT = ["client_side:required", "client_side:optional"]
 KNOWN = json.loads(Path(__file__).with_suffix(".json").read_bytes())
-SOURCE = ROOT / "src/main/java/dev/loadweave"
+SOURCE = ROOT / "src/main/java/dev/freeframes"
 LEVELS = ["low", "job", "medium", "high", "declared"]
 READ = {"source": "原始碼", "bytecode": "位元組碼", "hook": "只看掛載位置"}
 STATES = {"new": "未審", "pending": "待修改", "reviewed": "已審", "yields": "已讓出"}
@@ -41,7 +41,7 @@ PLAIN = {"Unique", "Shadow", "Accessor", "Invoker", "Intrinsic"}
 def ask(path, max_age, **query):
     url = API + path + "?" + urlencode({k: v if isinstance(v, (str, int)) else json.dumps(v) for k, v in query.items()})
     file = CACHE / "api" / (hashlib.sha256(url.encode()).hexdigest()[:24] + ".json")
-    offline = os.environ.get("LOADWEAVE_OFFLINE") == "1"
+    offline = os.environ.get("FREEFRAMES_OFFLINE") == "1"
     if file.is_file() and (offline or time.time() - file.stat().st_mtime < max_age * 3600):
         return json.loads(file.read_bytes())
     if offline:
@@ -297,7 +297,7 @@ class Area:
 
 
 def own_mixins(version):
-    jars = DIST.glob(f"LoadWeave-*-Fabric-{version}.jar")
+    jars = DIST.glob(f"FreeFrames-*-Fabric-{version}.jar")
     path = max(jars, key=lambda p: [int(n) for n in p.name.split("-")[1].split(".")])
     mods, problems = read_mod(path, path.name)
     if problems:

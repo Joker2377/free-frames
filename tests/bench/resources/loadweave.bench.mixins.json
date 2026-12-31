@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.loadweave.bench.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["Frame", "OverlayAccess", "Ready"],
-  "injectors": {"defaultRequire": 1}
-}

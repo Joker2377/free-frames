@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "loadweave_bench",
+  "id": "freeframes_bench",
   "version": "1.0.0",
   "environment": "client",
-  "mixins": ["loadweave.bench.mixins.json"]
+  "mixins": ["freeframes.bench.mixins.json"]
 }

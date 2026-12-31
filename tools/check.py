@@ -14,23 +14,23 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from build import filename, jar, tree, verify
-from environment import BUILD, DIST, META, PLAYER_PROFILE, ROOT, VERSIONS, Game, artifact, assets, jdk, layer_sources, sha, write_args
+from environment import BUILD, DIST, META, OWN_MODS, PLAYER_PROFILE, ROOT, VERSIONS, Game, artifact, assets, jdk, layer_sources, sha, write_args
 
 GAMETEST = "fabric-client-gametest-api-v1"
 MARKERS = {
-    "gametest": ["LOADWEAVE_GAMETEST_OK"],
-    "audit": ["LOADWEAVE_AUDIT_OK"],
-    "paths": ["LOADWEAVE_PATHS_OK"],
-    "world": ["LOADWEAVE_WORLD_OK", "LOADWEAVE_HOP_OK", "LOADWEAVE_WORLD_REOPENED", "LOADWEAVE_COMMAND_OK", "LOADWEAVE_PREVIEW_OK"],
-    "soak": ["LOADWEAVE_SOAK_OK"],
-    "packs": ["LOADWEAVE_PACKS_OK"],
-    "transit": ["LOADWEAVE_TRANSIT_OK"],
-    "bench": ["LOADWEAVE_BENCH_OK"],
-    "verify": ["LOADWEAVE_VERIFIED", "LOADWEAVE_SHAPES_OK", "LOADWEAVE_REPORT_OK", "LOADWEAVE_LAYOUT_OK",
-               "LOADWEAVE_STITCH_OK", "LOADWEAVE_FONTS_OK"],
-    "startup": ["LOADWEAVE_STARTUP_OK"],
-    "sidebar": ["LOADWEAVE_TEXT_OK"],
-    "vulkan": ["LOADWEAVE_VULKAN_OK", "Using graphics backend Vulkan"],
+    "gametest": ["FREEFRAMES_GAMETEST_OK"],
+    "audit": ["FREEFRAMES_AUDIT_OK"],
+    "paths": ["FREEFRAMES_PATHS_OK"],
+    "world": ["FREEFRAMES_WORLD_OK", "FREEFRAMES_HOP_OK", "FREEFRAMES_WORLD_REOPENED", "FREEFRAMES_COMMAND_OK", "FREEFRAMES_PREVIEW_OK"],
+    "soak": ["FREEFRAMES_SOAK_OK"],
+    "packs": ["FREEFRAMES_PACKS_OK"],
+    "transit": ["FREEFRAMES_TRANSIT_OK"],
+    "bench": ["FREEFRAMES_BENCH_OK"],
+    "verify": ["FREEFRAMES_VERIFIED", "FREEFRAMES_SHAPES_OK", "FREEFRAMES_REPORT_OK", "FREEFRAMES_LAYOUT_OK",
+               "FREEFRAMES_STITCH_OK", "FREEFRAMES_FONTS_OK"],
+    "startup": ["FREEFRAMES_STARTUP_OK"],
+    "sidebar": ["FREEFRAMES_TEXT_OK"],
+    "vulkan": ["FREEFRAMES_VULKAN_OK", "Using graphics backend Vulkan"],
 }
 
 WINDOWLESS = ("audit", "paths")
@@ -79,7 +79,7 @@ def prepare(g, mode, opts, host=None):
         source = pinned_mod(name)
         shutil.copyfile(source, mods / name)
     if opts.disable:
-        (instance / "config/loadweave.json").write_text(
+        (instance / "config/freeframes.json").write_text(
             json.dumps({name: False for name in opts.disable}), encoding="utf-8")
     if mode in ("packs", "bench", "verify") or (mode == "transit" and not host):
         from packs import generate
@@ -98,11 +98,11 @@ def prepare(g, mode, opts, host=None):
             "--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED", "-Dfabric.log.disableAnsi=true",
             "-Dfabric.skipErrorGUI=true", "-Dfabric.gameJarPath=" + str(g.jar),
             "-Djava.awt.headless=" + ("true" if mode in WINDOWLESS else "false"),
-            "-Dloadweave.test.hash=" + sha(actual),
-            "-Dloadweave.test.disabled=" + ",".join(opts.disable),
-            "-Dloadweave.test.baseline=" + str(opts.baseline).lower(),
-            "-Dloadweave.test.heavy=" + str(opts.heavy).lower(),
-            "-Dloadweave.test.mode=" + mode,
+            "-Dfreeframes.test.hash=" + sha(actual),
+            "-Dfreeframes.test.disabled=" + ",".join(opts.disable),
+            "-Dfreeframes.test.baseline=" + str(opts.baseline).lower(),
+            "-Dfreeframes.test.heavy=" + str(opts.heavy).lower(),
+            "-Dfreeframes.test.mode=" + mode,
             "-Dorg.lwjgl.system.SharedLibraryExtractPath=" + str(instance / "natives/lwjgl"),
             "-Djna.tmpdir=" + str(instance / "natives/jna"), "-Dio.netty.native.workdir=" + str(instance / "natives/netty")]
     if opts.processors:
@@ -112,25 +112,25 @@ def prepare(g, mode, opts, host=None):
     if mode == "transit":
         link = (host or instance) / "link"
         link.mkdir(exist_ok=True)
-        args += ["-Dloadweave.test.link=" + str(link), "-Dloadweave.test.guest=" + str(bool(host)).lower()]
+        args += ["-Dfreeframes.test.link=" + str(link), "-Dfreeframes.test.guest=" + str(bool(host)).lower()]
     if opts.refuse_copies:
-        args.append("-Dloadweave.test.refuseCopies=true")
+        args.append("-Dfreeframes.test.refuseCopies=true")
     if mode == "gametest":
-        args += ["-Dfabric.client.gametest=true", f"-Dloadweave.test.sodium={str(opts.sodium).lower()}"]
+        args += ["-Dfabric.client.gametest=true", f"-Dfreeframes.test.sodium={str(opts.sodium).lower()}"]
     if mode == "soak":
-        args.append(f"-Dloadweave.test.rounds={opts.rounds}")
+        args.append(f"-Dfreeframes.test.rounds={opts.rounds}")
     if opts.latency and mode == "transit":
-        args += [f"-Dloadweave.test.latency={opts.latency}", f"-Dloadweave.test.mbit={opts.mbit}"]
+        args += [f"-Dfreeframes.test.latency={opts.latency}", f"-Dfreeframes.test.mbit={opts.mbit}"]
     if opts.screenshots and mode in ("world", "transit"):
-        args.append("-Dloadweave.test.captures=" + str(instance / "captures"))
+        args.append("-Dfreeframes.test.captures=" + str(instance / "captures"))
     if opts.film and mode in ("world", "transit"):
-        args.append("-Dloadweave.test.film=" + str(instance / "film"))
+        args.append("-Dfreeframes.test.film=" + str(instance / "film"))
     if not opts.compat and not opts.beside:
         args.append("-Dmixin.debug.countInjections=true")
     if opts.debug:
         args.extend(["-Dmixin.debug.verbose=true", "-Dmixin.dumpTargetOnFailure=true"])
     args += ["-cp", os.pathsep.join(map(str, g.cp)), "net.fabricmc.loader.impl.launch.knot.KnotClient",
-             "--username", "LoadGuest" if host else "LoadWeaveTest", "--version", v, "--gameDir", str(instance),
+             "--username", "LoadGuest" if host else "FreeFramesTest", "--version", v, "--gameDir", str(instance),
              "--assetsDir", str(assets(g)), "--assetIndex", g.meta["assets"], "--accessToken", "0",
              "--uuid", "f65f9885ff7848b48e480061dc3c3695" if host else "03cddf78532646b99ef6378088cb15b4",
              "--width", "854", "--height", "480"]
@@ -142,7 +142,7 @@ def add_installed(mods):
     for source in (PLAYER_PROFILE / "mods").glob("*.jar"):
         with zipfile.ZipFile(source) as z:
             mod = json.loads(z.read("fabric.mod.json"), strict=False)["id"]
-        if mod not in ("loadweave", "noloadingscreen"):
+        if mod not in OWN_MODS:
             shutil.copyfile(source, mods / source.name)
     shutil.copytree(PLAYER_PROFILE / "config", mods.parent / "config", dirs_exist_ok=True)
 
@@ -207,7 +207,7 @@ def launch(g, opts, instance, host=None):
                     proc.wait()
             rc = -1
     text = log.read_text(encoding="utf-8", errors="replace")
-    missing = [m for m in [*MARKERS[mode], *(["LOADWEAVE_OLD_OPENGL"] if opts.old_opengl else [])] if m not in text]
+    missing = [m for m in [*MARKERS[mode], *(["FREEFRAMES_OLD_OPENGL"] if opts.old_opengl else [])] if m not in text]
     failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "Entity meshes disabled", "---- Minecraft Crash Report ----"))
     ok = not rc and not missing and not failed
     if host and not ok:
@@ -242,7 +242,7 @@ if __name__ == "__main__":
     cli.add_argument("--sodium", action="store_true", help="gametest also uses the video settings of Sodium")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--heavy", action="store_true")
-    source = (ROOT / "src/main/java/dev/loadweave/Feature.java").read_text(encoding="utf8")
+    source = (ROOT / "src/main/java/dev/freeframes/Feature.java").read_text(encoding="utf8")
     features = re.findall(r'\b[A-Z_]+\("([a-zA-Z]+)", (?:true|false)[,)]', source)
     cli.add_argument("--disable", action="append", default=[], choices=[*features, "all"])
     cli.add_argument("--compare", choices=[*features, "all"])

@@ -38,7 +38,7 @@ LIMIT = 200
 MAX_AGE = 240
 STRONGEST_NOISE = 2
 MAX_CHANGED = 0.0002
-ACCOUNT = re.compile("authlib|MinecraftClientHttp|Realms|JWT|dev/loadweave|pack metadata|JsonParse|DataResult|NONE")
+ACCOUNT = re.compile("authlib|MinecraftClientHttp|Realms|JWT|dev/freeframes|pack metadata|JsonParse|DataResult|NONE")
 SLUGS = {"yet_another_config_lib_v3": "yacl", "cloth-config2": "cloth-config", "fabric": "fabric-api",
          "player-animator": "playeranimator", "architectury": "architectury-api"}
 UNMASKED = 10
@@ -130,7 +130,7 @@ def wait_until_free():
     while True:
         running = subprocess.run(["powershell", "-NoProfile", "-Command", question], capture_output=True, text=True, errors="replace").stdout
         busy = any(re.search(rf"[\\/ ]{re.escape(name)}\b", running) for name in BUSY)
-        free = "LOADWEAVE_GATE" in os.environ or not LOCK.exists() and not busy
+        free = "FREEFRAMES_GATE" in os.environ or not LOCK.exists() and not busy
         if free and running.count("@args.txt") < MOST_GAMES:
             return
         time.sleep(10)
@@ -157,7 +157,7 @@ class Bench:
         run = HOME / "runs" / f"{name[:40]}-{mode}-{next(serial)}"
         (run / "natives").mkdir(parents=True)
         if self.args.player:
-            shutil.copytree(PLAYER_PROFILE / "mods", run / "mods", ignore=shutil.ignore_patterns("LoadWeave*"))
+            shutil.copytree(PLAYER_PROFILE / "mods", run / "mods", ignore=shutil.ignore_patterns("FreeFrames*", "LoadWeave*"))
             shutil.copytree(PLAYER_PROFILE / "config", run / "config")
         else:
             (run / "mods").mkdir()
@@ -168,8 +168,8 @@ class Bench:
                 shutil.copyfile(path, run / "mods" / filename)
         shutil.copyfile(self.probe, run / "mods/behaviour-probe.jar")
         if mode != "absent":
-            shutil.copyfile(self.jar, run / "mods/loadweave.jar")
-            (run / "config/loadweave.json").write_text(json.dumps(dict.fromkeys(self.features, mode in ("on", "forced"))), "utf-8")
+            shutil.copyfile(self.jar, run / "mods/freeframes.jar")
+            (run / "config/freeframes.json").write_text(json.dumps(dict.fromkeys(self.features, mode in ("on", "forced"))), "utf-8")
         shutil.copytree(java_run.WORK / "world2", run / "saves/fps")
         options = dict(OPTIONS, preferredGraphicsBackend=f'"{self.args.backend}"')
         (run / "options.txt").write_text("".join(f"{k}:{v}\n" for k, v in options.items()), "utf-8")
@@ -218,8 +218,8 @@ class Run:
             found.append("使用光影時實體網格沒有停用")
         if enabled.get("without-shaders") is False and self.features().get("MESHES") and not PICTURED_AREAS & self.yields().keys():
             found.append("關閉光影後實體網格沒有恢復")
-        found += sorted({re.sub(r"^\[[\d:]+\] ", "", line)[:300] for line in self.log.splitlines() if "Error loading class: dev/loadweave" not in line
-                         and (re.search(r"/(WARN|ERROR|FATAL)\]", line) and "loadweave" in line.lower() or re.match(r"\s+at .*dev\.loadweave", line))})[:5]
+        found += sorted({re.sub(r"^\[[\d:]+\] ", "", line)[:300] for line in self.log.splitlines() if "Error loading class: dev/freeframes" not in line
+                         and (re.search(r"/(WARN|ERROR|FATAL)\]", line) and "freeframes" in line.lower() or re.match(r"\s+at .*dev\.freeframes", line))})[:5]
         return found
 
     def reason(self):
@@ -481,7 +481,7 @@ def main():
     cli.add_argument("--group", type=int, default=1, metavar="MODS", help="test this many mods in one game, split them when something is wrong")
     cli.add_argument("--modes", nargs="+", choices=["toggle", "pair", "hooked"], default=["toggle", "pair"],
                      help="hooked: pair only when a feature stands aside")
-    cli.add_argument("--learn", type=int, metavar="RUNS", help="first find the pixels that differ between runs without LoadWeave")
+    cli.add_argument("--learn", type=int, metavar="RUNS", help="first find the pixels that differ between runs without Free Frames")
     cli.add_argument("--jar", type=Path, default=CANDIDATE)
     cli.add_argument("--jobs", type=int, default=4, choices=range(1, MOST_GAMES + 1))
     cli.add_argument("--extra", nargs="*", default=[], help="mods installed in every run")

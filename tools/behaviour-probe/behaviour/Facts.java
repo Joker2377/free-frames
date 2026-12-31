@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.SupportType;
 
 final class Facts {
     private static final String LANGUAGE = "de_de";
-    private static final String OWN = "loadweave";
+    private static final String OWN = "freeframes";
 
     private Facts() {}
 

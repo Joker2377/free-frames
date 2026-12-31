@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.loadweave.vulkan.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": ["Frame", "Encoder", "Pipelines"],
-  "injectors": {"defaultRequire": 1}
-}

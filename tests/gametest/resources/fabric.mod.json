@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "loadweave_gametest",
+  "id": "freeframes_gametest",
   "version": "1.0.0",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "dev.loadweave.gametest.SettingsTest", "dev.loadweave.gametest.VideoSettingsTest",
-      "dev.loadweave.gametest.WorldTest",
-      "dev.loadweave.gametest.ReloadTest"
+      "dev.freeframes.gametest.SettingsTest", "dev.freeframes.gametest.VideoSettingsTest",
+      "dev.freeframes.gametest.WorldTest",
+      "dev.freeframes.gametest.ReloadTest"
     ]
   },
   "mixins": [
-    "loadweave.gametest.mixins.json"
+    "freeframes.gametest.mixins.json"
   ]
 }
