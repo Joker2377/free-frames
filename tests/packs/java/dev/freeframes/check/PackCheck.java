@@ -3,6 +3,7 @@ package dev.freeframes.check;
 import dev.freeframes.Feature;
 import dev.freeframes.FreeFrames;
 import dev.freeframes.OptionsScreen;
+import dev.freeframes.ReloadListeners;
 import dev.freeframes.Settings;
 import dev.freeframes.optimize.GuiOverlayAccess;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
@@ -20,6 +22,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.AbstractSelectionList;
@@ -37,7 +40,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 public final class PackCheck {
-    private enum Stage { START, SETTINGS, ACTIVATE, SWITCH, AGAIN, REMOVE, REPLACE, FAIL, RECOVER, LAST, QUEUE, FOREGROUND,
+    private enum Stage { START, SETTINGS, ACTIVATE, SWITCH, SWITCHED, AGAIN, REMOVE, REPLACE, FAIL, RECOVER, LAST, QUEUE, FOREGROUND,
                          CHANGE, EMPTY_LANGUAGE, EMPTY_SYNC, SYNC_LANGUAGE, NATIVE_FADE, LISTENER, HEARD, DONE }
     private static Stage stage = Stage.START;
     private static long start;
@@ -128,7 +131,7 @@ public final class PackCheck {
                 return;
             }
             if (stage == Stage.QUEUE && !queued.isDone()) return;
-            if (stage != Stage.SWITCH) {
+            if (stage != Stage.SWITCH && stage != Stage.SWITCHED) {
                 boolean recovery = stage == Stage.RECOVER;
                 check(completed - count == (recovery || stage == Stage.QUEUE ? 2 : 1), "unexpected completion count " + (completed - count));
                 check(recovery || pending.isDone() && !pending.isCompletedExceptionally(), "completion future missing");
@@ -143,11 +146,17 @@ public final class PackCheck {
                     validate(client);
                     check(workerReads.get() == 1 && mainReads.get() == 0, "language parsing duplicated or not moved");
                     check(client.getLanguageManager().getLanguages().containsKey("lw_zz"), "missing language not registered");
-                    language(client, "en_us", "from ZIP");
+                    check(FabricLoader.getInstance().getAllMods().stream().anyMatch(PackCheck::added) || !ReloadListeners.foreign(), "no quick language change");
+                    language(client, "en_us");
                     stage = Stage.SWITCH;
                 }
                 case SWITCH -> {
-                    language(client, "zh_tw", "繁中資源包");
+                    translated(client, "en_us", "from ZIP");
+                    language(client, "zh_tw");
+                    stage = Stage.SWITCHED;
+                }
+                case SWITCHED -> {
+                    translated(client, "zh_tw", "繁中資源包");
                     begin(client, Stage.AGAIN);
                 }
                 case AGAIN -> {
@@ -246,6 +255,11 @@ public final class PackCheck {
         } finally {
             nested = false;
         }
+    }
+
+    private static boolean added(ModContainer mod) {
+        String id = mod.getMetadata().getId();
+        return mod.getContainingMod().isEmpty() && !Set.of("minecraft", "java", "fabricloader", "mixinextras", "fabric-api", "freeframes", "freeframes_packcheck").contains(id);
     }
 
     private static void replace(Path pack) throws IOException {
@@ -374,9 +388,12 @@ public final class PackCheck {
         done.invoke(select);
     }
 
-    private static void language(Minecraft client, String code, String expected) throws Exception {
+    private static void language(Minecraft client, String code) throws Exception {
         choose(client, code);
-        check(actual(client) == null, "language change started a full reload");
+        check(actual(client) == null == (Feature.FAST_LANGUAGE.active() && !ReloadListeners.foreign()), "wrong kind of language change");
+    }
+
+    private static void translated(Minecraft client, String code, String expected) {
         check(code.equals(client.getLanguageManager().getSelected()) &&
                 Component.translatable("lwcheck.test").getString().equals(expected), "translation missing " + code);
         System.out.println("FREEFRAMES_LANGUAGE_OK " + code);
