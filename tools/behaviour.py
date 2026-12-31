@@ -145,6 +145,9 @@ class Bench:
         self.args = args
         self.game = Game(GAME, "0.20.1")
         self.probe = build_probe(self.game)
+        with zipfile.ZipFile(args.jar) as z:
+            if (found := json.loads(z.read("fabric.mod.json"))["id"]) != "freeframes":
+                raise SystemExit(f"{args.jar} 的模組 id 是 {found}，探針無法切換它的功能")
         self.key = sha(args.jar)
         self.jar = HOME / "jars" / (self.key + ".jar")
         self.jar.parent.mkdir(exist_ok=True)
