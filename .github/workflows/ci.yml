@@ -57,6 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         minecraft: ["26.2", "26.3", "26.4", "26.4.1"]
+        backend: [opengl, vulkan]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -82,12 +83,17 @@ jobs:
       - name: Client game tests
         env:
           SDL_VIDEO_FORCE_EGL: "1"
-        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python tools/check.py gametest ${{ matrix.minecraft }} --backend opengl --timeout 600
+        run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" python tools/check.py gametest ${{ matrix.minecraft }} --backend ${{ matrix.backend }} --timeout 600
+      - name: Vulkan without a graphics card
+        if: matrix.backend == 'vulkan'
+        run: |
+          grep -h "Using graphics backend Vulkan" run/*/gametest-*/console.log | grep llvmpipe
+          xvfb-run -a -s "-screen 0 1280x720x24" python tools/check.py vulkan ${{ matrix.minecraft }} --timeout 600
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: gametest-${{ matrix.minecraft }}
+          name: gametest-${{ matrix.minecraft }}-${{ matrix.backend }}
           path: |
-            run/*/gametest-*/console.log
+            run/*/*/console.log
             run/*/gametest-*/screenshots/
             run/*/gametest-*/crash-reports/
