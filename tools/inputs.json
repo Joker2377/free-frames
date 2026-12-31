@@ -155,6 +155,42 @@
       "url": "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar",
       "filename": "sodium-fabric-0.9.4+mc26.4.jar",
       "sha512": "e4dea8840af5397584f0b665b6acc551ce0170e41f47428b11f18755269203c7ab3133d89e171ea28af14dfdad279e328252246e7d1d137315e258df6cb3f391"
+    },
+    "oldest-fabric-api-26.2": {
+      "project": "oldest-fabric-api",
+      "versions": [
+        "26.2"
+      ],
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/3kB7XVBv/fabric-api-0.152.1%2B26.2.jar",
+      "filename": "fabric-api-0.152.1+26.2.jar",
+      "sha512": "8dcbcabcb71443e57bf5b7da4c2b4fb0e3b98cd576146db989cb6886484b2422c802624082215e23e10e8e67441cd894744aa68d4d9b68ea1bd182afb15dd22b"
+    },
+    "oldest-fabric-api-26.3": {
+      "project": "oldest-fabric-api",
+      "versions": [
+        "26.3"
+      ],
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/oCYG2H4L/fabric-api-0.160.5%2B26.3.jar",
+      "filename": "fabric-api-0.160.5+26.3.jar",
+      "sha512": "494378477dd9571f49c27cc1eaee3f78f140b9d8bd860c757f453bee198fd5b8a9eee444069c595b0fb6f8cb6bc86d51ccddbcec8d782fd46ef2fb1d9ac22f16"
+    },
+    "oldest-fabric-api-26.4": {
+      "project": "oldest-fabric-api",
+      "versions": [
+        "26.4"
+      ],
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/6dNjdXKe/fabric-api-0.169.2%2B26.4.jar",
+      "filename": "fabric-api-0.169.2+26.4.jar",
+      "sha512": "50d2cff72a6ddeae4c29bf627a5725b9215325f375af92d5f8ce6e2fe1a19be5f4b446e40fefb0271f48e16faab28b10cb1504e9c8d4dbf46273512089a27035"
+    },
+    "oldest-fabric-api-26.4.1": {
+      "project": "oldest-fabric-api",
+      "versions": [
+        "26.4.1"
+      ],
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/tqkeSlzt/fabric-api-0.169.5%2B26.4.1.jar",
+      "filename": "fabric-api-0.169.5+26.4.1.jar",
+      "sha512": "18d5126a2fa03c64a53cb04f37f30e860a5aab08f90ab6bcae4ed15f3cf93458053cf95f7ea2ee9ea1e43395eff07c14c5b26e45fd353ae151a8e8d608ad5527"
     }
   }
 }

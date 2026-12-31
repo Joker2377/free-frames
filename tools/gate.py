@@ -92,6 +92,7 @@ def steps():
         for section in ("core", "compat"):
             yield Step(f"{section}-{version}", "games", [tool("suite.py", section, "--game", version)], game=version)
         yield Step(f"sodium-menu-{version}", "games", [tool("check.py", "gametest", version, "--sodium")], game=version)
+        yield Step(f"oldest-api-{version}", "games", [tool("check.py", "gametest", version, "--oldest")], game=version, goal="用宣告的最低 Fabric API 跑完遊戲內測試")
         yield Step(f"old-opengl-{version}", "games", [tool("check.py", "gametest", version, "--old-opengl")], game=version)
     yield Step("vulkan-26.2", "games", [tool("check.py", "gametest", "26.2", "--backend", "vulkan")], game="26.2")
     yield Step("two-threads", "games", [tool("check.py", "world", "26.2", "--processors", 2)], game="26.2")

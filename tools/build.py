@@ -5,7 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, sha
+from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, oldest_fabric_api, sha
 
 VERSION = "0.4.0"
 RESOURCES = ROOT / "src/main/resources"
@@ -53,7 +53,7 @@ def filename(v):
 def metadata(v):
     meta = json.loads((RESOURCES / "fabric.mod.json").read_bytes())
     meta["version"] = f"{VERSION}+mc{v}"
-    meta["depends"].update(minecraft="=" + v, fabricloader=">=" + LOCK["games"][v]["loader"])
+    meta["depends"].update(minecraft="=" + v, fabricloader=">=" + LOCK["games"][v]["loader"], **{"fabric-api": ">=" + oldest_fabric_api(v)})
     return meta
 
 

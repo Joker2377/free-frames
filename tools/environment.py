@@ -78,6 +78,11 @@ def artifact(version, project):
     return fetch(WORK / "mods" / name, info["url"], info["sha512"], local)
 
 
+def oldest_fabric_api(version):
+    info, = [x for x in LOCK["artifacts"].values() if x["project"] == "oldest-fabric-api" and version in x["versions"]]
+    return info["filename"].removeprefix("fabric-api-").split("+")[0]
+
+
 def assets(game):
     index = game.meta["assetIndex"]
     if (META / "assets/indexes" / (index["id"] + ".json")).is_file():

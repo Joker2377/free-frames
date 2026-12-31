@@ -69,7 +69,7 @@ def prepare(g, mode, opts, host=None):
     if opts.compat and not plain_host:
         add_compat(g, mods, opts.stack)
     elif mode == "gametest" or not opts.baseline:
-        source = artifact(v, "fabric-api")
+        source = artifact(v, "oldest-fabric-api" if opts.oldest else "fabric-api")
         shutil.copyfile(source, mods / source.name)
     if mode == "gametest":
         for project in (GAMETEST, *(["sodium"] if opts.sodium else [])):
@@ -240,6 +240,7 @@ if __name__ == "__main__":
     cli.add_argument("--stack", choices=["common", "extended", "modern", "polydium", "local"])
     cli.add_argument("--beside", action="append", default=[], metavar="JAR", help="add one pinned mod of tools/compat.json")
     cli.add_argument("--sodium", action="store_true", help="gametest also uses the video settings of Sodium")
+    cli.add_argument("--oldest", action="store_true", help="use the oldest supported Fabric API")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--heavy", action="store_true")
     source = (ROOT / "src/main/java/dev/freeframes/Feature.java").read_text(encoding="utf8")

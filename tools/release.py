@@ -6,7 +6,7 @@ import zipfile
 from pathlib import Path
 
 from build import VERSION, checksums, filename, verify
-from environment import BUILD, DIST, LOCK, PLAYER_PROFILE, ROOT, VERSIONS, WORK, artifact, sha
+from environment import BUILD, DIST, LOCK, PLAYER_PROFILE, ROOT, VERSIONS, WORK, artifact, oldest_fabric_api, sha
 
 HEADINGS = ("Added", "Changed", "Fixed", "Removed", "Known issues", "Upgrading")
 COMPANIONS = {"sodium": "Sodium", "polydium": "Polydium", "ixeris": "Ixeris", "entityculling": "Entity Culling", "immediatelyfast": "ImmediatelyFast",
@@ -87,7 +87,7 @@ def installed(version):
     compat = json.loads((ROOT / "tools/compat.json").read_bytes())["groups"][version]
     names = {name for group in compat.values() for name in group}
     jars = [WORK / "compat" / name for name in names]
-    jars += [artifact(version, project) for project in ("fabric-api", "modmenu", "sodium")]
+    jars += [artifact(version, project) for project in ("modmenu", "sodium")]
     if version == "26.2":
         jars += sorted((PLAYER_PROFILE / "mods").glob("*.jar"))
     found = {}
@@ -114,16 +114,15 @@ def notes():
     if "Known issues" not in headings or set(headings) - set(HEADINGS):
         sys.exit(f"The section needs Known issues and may only use: {', '.join(HEADINGS)}")
     tested = {version: installed(version) for version in VERSIONS}
-    if missing := [f"Fabric API for {version}" for version in VERSIONS if "fabric-api" not in tested[version]]:
-        sys.exit("No tested version of " + ", ".join(missing))
 
     def cell(version, mod):
-        return ", ".join(sorted(tested[version].get(mod, ()), key=order)) or "not tested"
+        found = tested[version].get(mod)
+        return min(found, key=order) + " or newer" if found else "not tested"
 
     lines = [body, "", "### Requirements", "", "Client only, Java 25. Pick the file for your Minecraft version.", "",
              "| Minecraft | File | Fabric Loader | Fabric API |", "| --- | --- | --- | --- |"]
-    lines += [f"| {v} | `{filename(v)}` | {LOCK['games'][v]['loader']} or newer | tested with {cell(v, 'fabric-api')} |" for v in VERSIONS]
-    lines += ["", "### Tested with", "", "None of these are required. Other versions may work too.", "",
+    lines += [f"| {v} | `{filename(v)}` | {LOCK['games'][v]['loader']} or newer | {oldest_fabric_api(v)} or newer |" for v in VERSIONS]
+    lines += ["", "### Works with", "", "None of these are required. The version is the oldest one tested.", "",
               f"| Mod | {' | '.join(VERSIONS)} |", "| --- |" + " --- |" * len(VERSIONS)]
     lines += [f"| {title} | {' | '.join(cell(v, mod) for v in VERSIONS)} |" for mod, title in COMPANIONS.items()]
     lines += ["", "`SHA256SUMS.txt` lists the checksums of all files.", ""]
