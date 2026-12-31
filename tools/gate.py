@@ -85,6 +85,7 @@ def steps():
     yield Step("paths", "static", [tool("check.py", "paths", "26.2")])
     yield Step("paths-beside", "static", [tool("check.py", "paths", "26.2", "--beside", mod) for mod in BESIDE], goal="和常見模組一起裝時，網格仍逐點等於原版")
     yield Step("clean", "static", [tool("release.py", "check")])
+    yield Step("notes", "static", [tool("release.py", "notes")], goal="發佈說明有必要的段落與測試過的版本")
     yield Step("conflicts", "static", [tool("conflicts.py")], env={"FREEFRAMES_OFFLINE": "0"})
     yield Step("conflicts-all", "static", [tool("conflicts.py", "--category", "all")], env={"FREEFRAMES_OFFLINE": "0"})
     for version in VERSIONS:

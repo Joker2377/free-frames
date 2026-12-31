@@ -5,6 +5,11 @@
   "name": "Free Frames",
   "description": "More FPS in busy multiplayer worlds and smoother loading. The game looks and plays the same. No setup needed. Open /freeframes to change it.",
   "authors": ["Free Frames contributors"],
+  "contact": {
+    "homepage": "https://github.com/Joker2377/free-frames",
+    "sources": "https://github.com/Joker2377/free-frames",
+    "issues": "https://github.com/Joker2377/free-frames/issues"
+  },
   "license": "Apache-2.0",
   "icon": "assets/freeframes/icon.png",
   "environment": "client",
