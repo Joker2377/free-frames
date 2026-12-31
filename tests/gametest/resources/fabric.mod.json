@@ -5,7 +5,7 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "dev.loadweave.gametest.SettingsTest",
+      "dev.loadweave.gametest.SettingsTest", "dev.loadweave.gametest.VideoSettingsTest",
       "dev.loadweave.gametest.WorldTest",
       "dev.loadweave.gametest.ReloadTest"
     ]

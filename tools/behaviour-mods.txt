@@ -5,7 +5,6 @@ entity-model-features
 geckolib
 naturalist
 fusion-connected-textures
-physicsmod
 skyhanni
 xaeros-minimap
 xaeros-world-map

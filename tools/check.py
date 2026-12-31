@@ -66,7 +66,10 @@ def prepare(g, mode, opts, host=None):
     if opts.compat and not plain_host:
         add_compat(g, mods, opts.stack)
     elif mode == "gametest" or not opts.baseline:
-        for project in ("fabric-api", *([GAMETEST] if mode == "gametest" else [])):
+        source = artifact(v, "fabric-api")
+        shutil.copyfile(source, mods / source.name)
+    if mode == "gametest":
+        for project in (GAMETEST, *(["sodium"] if opts.sodium else [])):
             source = artifact(v, project)
             shutil.copyfile(source, mods / source.name)
     if opts.disable:
@@ -107,7 +110,7 @@ def prepare(g, mode, opts, host=None):
     if opts.refuse_copies:
         args.append("-Dloadweave.test.refuseCopies=true")
     if mode == "gametest":
-        args.append("-Dfabric.client.gametest=true")
+        args += ["-Dfabric.client.gametest=true", f"-Dloadweave.test.sodium={str(opts.sodium).lower()}"]
     if mode == "soak":
         args.append(f"-Dloadweave.test.rounds={opts.rounds}")
     if opts.latency and mode == "transit":
@@ -224,6 +227,7 @@ if __name__ == "__main__":
     cli.add_argument("--debug", action="store_true")
     cli.add_argument("--compat", action="store_true")
     cli.add_argument("--stack", choices=["common", "extended", "modern", "polydium", "local"])
+    cli.add_argument("--sodium", action="store_true", help="gametest also uses the video settings of Sodium")
     cli.add_argument("--baseline", action="store_true")
     cli.add_argument("--heavy", action="store_true")
     source = (ROOT / "src/main/java/dev/loadweave/Feature.java").read_text(encoding="utf8")

@@ -84,6 +84,7 @@ def steps():
     for version in VERSIONS:
         for section in ("core", "compat"):
             yield Step(f"{section}-{version}", "games", [tool("suite.py", section, "--game", version)])
+        yield Step(f"sodium-menu-{version}", "games", [tool("check.py", "gametest", version, "--sodium")])
         yield Step(f"old-opengl-{version}", "games", [tool("check.py", "gametest", version, "--old-opengl")])
     yield Step("vulkan-26.2", "games", [tool("check.py", "gametest", "26.2", "--backend", "vulkan")])
     yield Step("two-threads", "games", [tool("check.py", "world", "26.2", "--processors", 2)])
