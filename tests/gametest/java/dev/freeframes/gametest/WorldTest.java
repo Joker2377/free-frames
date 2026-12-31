@@ -16,7 +16,7 @@ import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.world.level.Level;
 
 public final class WorldTest implements FabricClientGameTest {
-    private static final List<String> CROWD = List.of(
+    static final List<String> CROWD = List.of(
         "execute as @a at @s run tp @s ~ ~ ~ 0 0",
         "execute at @a run summon zombie ~-2 ~ ~4 {NoAI:1b,PersistenceRequired:1b,equipment:{"
             + "head:{id:'minecraft:diamond_helmet',components:{'minecraft:enchantment_glint_override':true}},"

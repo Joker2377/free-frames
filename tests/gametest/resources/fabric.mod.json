@@ -6,7 +6,7 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "dev.freeframes.gametest.SettingsTest", "dev.freeframes.gametest.VideoSettingsTest",
-      "dev.freeframes.gametest.WorldTest",
+      "dev.freeframes.gametest.WorldTest", "dev.freeframes.gametest.MeshPictureTest",
       "dev.freeframes.gametest.ReloadTest"
     ]
   },
