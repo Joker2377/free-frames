@@ -19,7 +19,8 @@ VERSIONS = tuple(LOCK["games"])
 APPDATA = Path(os.environ.get("APPDATA", Path.home() / ".local/share"))
 META = Path(os.environ.get("MODRINTH_META", APPDATA / "ModrinthApp/meta"))
 OWN_MODS = ("freeframes", "loadweave", "noloadingscreen")
-PLAYER_PROFILE = META.parent / "profiles/26.2  vanilla (1)"
+PROFILE_FILE = WORK / "profile.txt"
+PLAYER_PROFILE = Path(os.environ.get("FREEFRAMES_PROFILE") or (PROFILE_FILE.read_text(encoding="utf8").strip() if PROFILE_FILE.is_file() else META.parent / "profiles/Free Frames"))
 OS = {"Windows": "windows", "Darwin": "osx", "Linux": "linux"}[platform.system()]
 MAVEN = "https://maven.fabricmc.net/"
 ALLOWED = {"maven.fabricmc.net", "maven.terraformersmc.com", "piston-data.mojang.com",
@@ -36,7 +37,7 @@ def jdk():
         release = home / "release"
         if release.is_file() and 'JAVA_VERSION="25' in release.read_text() and (home / "bin" / ("javac.exe" if OS == "windows" else "javac")).is_file():
             return home / "bin"
-    raise RuntimeError("請設定 JAVA25_HOME，指向 JDK 25 的根目錄。")
+    raise RuntimeError("JDK 25 not found. Set JAVA25_HOME to its folder.")
 
 
 def sha(path, alg="sha256"):
@@ -55,17 +56,17 @@ def fetch(path, url, expected, cached=()):
         curl = "curl"
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED:
-        raise ValueError("非預期的下載位置 " + url)
+        raise ValueError("Unexpected download address " + url)
     if os.environ.get("FREEFRAMES_OFFLINE") == "1":
-        raise FileNotFoundError(f"離線快取缺少 {path.name}")
+        raise FileNotFoundError(f"Not in the offline cache: {path.name}")
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".part")
     if parsed.hostname != "resources.download.minecraft.net":
-        print("下載", path.name, flush=True)
+        print("Downloading", path.name, flush=True)
     subprocess.run([curl, "-fsSL", "--proto", "=https", "--retry", "2", "--max-time", "180",
                     "-A", "mod-build/1", url, "-o", str(temp)], check=True)
     if sha(temp, alg) != expected:
-        raise ValueError(f"校驗值不符，停止使用 {path.name}")
+        raise ValueError(f"Wrong checksum, not using {path.name}")
     temp.replace(path)
     return path
 

@@ -26,7 +26,7 @@ def jar(path, entries):
             z.writestr(zi, content)
     with zipfile.ZipFile(tmp) as z:
         if z.testzip() is not None:
-            raise ValueError(f"封裝損毀 {tmp}")
+            raise ValueError(f"Damaged archive {tmp}")
     tmp.replace(path)
 
 
@@ -58,7 +58,7 @@ def metadata(v):
 
 
 def build(v):
-    print(f"建置 Minecraft {v}", flush=True)
+    print(f"Building for Minecraft {v}", flush=True)
     game = Game(v)
     libraries = game.fabric_modules()
     layers = version_layers(v)
@@ -136,6 +136,6 @@ if __name__ == "__main__":
     args = cli.parse_args()
     for version in args.versions or VERSIONS:
         if version not in VERSIONS:
-            cli.error("不支援的版本 " + version)
+            cli.error("Unsupported version " + version)
         build(version)
     checksums()

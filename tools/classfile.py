@@ -113,7 +113,7 @@ class Reader:
 def parse(data):
     reader = Reader(data)
     if reader.take("I") != 0xCAFEBABE:
-        raise ValueError("不是 class 檔")
+        raise ValueError("Not a class file")
     reader.take("I")
     reader.constants()
     reader.take("H")
