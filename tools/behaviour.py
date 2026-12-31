@@ -568,7 +568,7 @@ def main():
             note(slug, dict(result, slug=slug, group=members, yields=yields, status="aside" if yields else "pass"), began)
 
     asked = slugs[:args.limit]
-    slugs = [slug for slug in asked if args.again or not known(slug)]
+    slugs = [slug for slug in asked if args.again or wrong(known(slug))]
     if slugs and args.learn:
         with ThreadPoolExecutor(args.jobs) as pool:
             learn(list(pool.map(lambda _: bench.play("none", "absent", resolve(bench.always)), range(args.learn))), bench.masks)
