@@ -26,9 +26,8 @@ def steps(versions, section):
         if newer := [v for v in versions if v != "26.2"]:
             for mode in ("transit", "world", "vulkan"):
                 yield [mode, *newer, "--stack", "polydium"]
-        if "26.2" in versions:
-            for mode in ("world", "packs"):
-                yield [mode, "26.2", "--stack", "modern"]
+        for mode in ("world", "packs"):
+            yield [mode, *versions, "--stack", "modern"]
     if section in ("all", "speed"):
         for i, version in enumerate(versions):
             for j, size in enumerate((["--heavy"], [])):

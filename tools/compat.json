@@ -40,6 +40,12 @@
         "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
         "OneConfig-26.3-fabric-1.13.0.jar",
         "polycompose-26.3-fabric-3.3.0.jar"
+      ],
+      "modern": [
+        "sodium-fabric-0.9.4+mc26.3.jar",
+        "Ixeris-4.7.1+26.3-fabric.jar",
+        "modernfix-fabric-5.29.1-build.2+mc26.3.jar",
+        "ferritecore-9.0.0-fabric.jar"
       ]
     },
     "26.4": {
@@ -52,13 +58,20 @@
         "entityculling-fabric-1.12.3-mc26.4.jar",
         "serverpingerfixer+26.1-1.1.1.jar",
         "lithium-fabric-0.27.1+mc26.4.jar",
-        "myresourcepack-1.2.13+26.4.jar"
+        "myresourcepack-1.2.13+26.4.jar",
+        "sodium-extra-fabric-0.9.9+mc26.4.jar"
       ],
       "polydium": [
         "polydium-1.5.3+26.4.jar",
         "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
         "OneConfig-26.4-fabric-1.13.0.jar",
         "polycompose-26.4-fabric-3.3.0.jar"
+      ],
+      "modern": [
+        "sodium-fabric-0.9.4+mc26.4.jar",
+        "Ixeris-4.7.1+26.4-fabric.jar",
+        "modernfix-fabric-5.29.1-build.2+mc26.4.1.jar",
+        "ferritecore-9.0.0-fabric.jar"
       ]
     },
     "26.4.1": {
@@ -80,6 +93,12 @@
         "fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar",
         "OneConfig-26.4-fabric-1.13.0.jar",
         "polycompose-26.4-fabric-3.3.0.jar"
+      ],
+      "modern": [
+        "sodium-fabric-0.9.4+mc26.4.jar",
+        "Ixeris-4.7.1+26.4-fabric.jar",
+        "modernfix-fabric-5.29.1-build.2+mc26.4.1.jar",
+        "ferritecore-9.0.0-fabric.jar"
       ]
     }
   },
@@ -87,6 +106,8 @@
     "ImmediatelyFast-Fabric-1.16.4+26.2.jar": "c5ed022ebce7f46606cbd20a0a725787627f5ce486da5a602c9cda496f1aeb69",
     "ImmediatelyFast-Fabric-1.17.2+26.3.jar": "8a352b89a4c855203dc6e541242e545519b3963947c78b9dc312bbd2fecc898b",
     "ImmediatelyFast-Fabric-1.18.0+26.4.jar": "bdfe21f1d48af0ae51b2fe07ffd935883062e004009c4fb197193fb3fcfd65df",
+    "Ixeris-4.7.1+26.3-fabric.jar": "6c2cfb4744565f5de32b0faa90147c38d404bff18923666a7510257500a6ba55",
+    "Ixeris-4.7.1+26.4-fabric.jar": "44fdea33f33097a5622f2a988a36d0b61b5b7cc74428befb26cf639c0f217f80",
     "OneConfig-26.3-fabric-1.13.0.jar": "ed65a761fe1770b4378dd3c37cc8ed45f8ed65e529350098c16a6c685f98b286",
     "OneConfig-26.4-fabric-1.13.0.jar": "62861faeecf021a37ee949c1b3f8f923db71893984e02f1bc1485c3d8d2bda26",
     "ViaFabricPlus-5.0.2.jar": "bb6a5e5c5b8f68b2523ab027f62fb2eee835cff0cc3a111c49cd69bb099c5ce9",
@@ -104,6 +125,8 @@
     "lithium-fabric-0.26.6+mc26.3.jar": "1105ac94bed633f32e5d79de00139dd2425dca322ba6da74550aceaa889695af",
     "lithium-fabric-0.27.1+mc26.4.jar": "bacc39d892276ee41d9936f1eb6b192a7c47bb430ff35eefa1cc6b05d270e927",
     "modernfix-5.27.19-build.1.jar": "f9d0b89ae51e4436466ded48c45fec3528b3cca05799cb29837cf0ae81a08a9d",
+    "modernfix-fabric-5.29.1-build.2+mc26.3.jar": "f2a869e96bf1a84e2ccfc20ddb1f60a37bda569ff17970eafc0a86608b16116b",
+    "modernfix-fabric-5.29.1-build.2+mc26.4.1.jar": "77f43457796e3057d3958a22c59d88dc9473731319a3a04f8ef6bc1f55b9b997",
     "modmenu-20.0.1.jar": "81bfbca06012c57c74949072f2ffaad06360badee4d00dc59bfaeac80dd24bd8",
     "myresourcepack-1.2.13+26.4.jar": "9deffb5192fbf4abd9ce1020577e736edbab373d08ca53da3ce5a2e3bb3ffb8d",
     "polycompose-26.3-fabric-3.3.0.jar": "9870ea63b35d06d331d68f4aaaa54d3efa51e40032e391cb5350063ef408fb15",
@@ -116,6 +139,7 @@
     "serverpingerfixer+26.1-1.1.1.jar": "8fa48384b610a472f1f491257100ea8a492f2283c4edc56e7463e2471bbd5b66",
     "sodium-extra-fabric-0.9.10+mc26.4.1.jar": "c842a1cee44b1b65bf897e4f9b90e625ec23ddfd3e5dacc21eef547028e93375",
     "sodium-extra-fabric-0.9.7+mc26.3.jar": "c36a08cc9a5b1cab3c0063236e422491c4948ecfd70694eebc504a456dc49488",
+    "sodium-extra-fabric-0.9.9+mc26.4.jar": "f94c0850ce68baf2114441ba9f037b91cdd740cdcf9af7fac68602e31986fc88",
     "sodium-fabric-0.9.2-beta.1+mc26.2.jar": "6652b40ee7f0f6d146c668cd288f861d271bc935c12f767d33b6b07bdcb7857a",
     "sodium-fabric-0.9.4+mc26.3.jar": "eaabe835d00c45d27fecdaeb41f4a1d8b2152882619f8732b0f4a8c79667462f",
     "sodium-fabric-0.9.4+mc26.4.jar": "bc0ba7ee823b83b141064d7cc6a6c4ad1c364675ca9004d0bfa39dcb3e1004ce"

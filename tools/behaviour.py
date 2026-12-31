@@ -344,7 +344,8 @@ def total_effects(runs):
 
 def judge_pair(off, absent, masks):
     views, wrong = pictures(off, "o", absent, "o", masks)
-    ours, theirs = total_effects(off), total_effects(absent)
+    rounds = min(len(off), len(absent))
+    ours, theirs = total_effects(off[:rounds]), total_effects(absent[:rounds])
     return views, wrong + rates({key: (ours[key], theirs[key]) for key in ours | theirs}, ("全部關閉", "未安裝"))
 
 

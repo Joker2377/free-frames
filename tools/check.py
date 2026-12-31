@@ -162,7 +162,7 @@ def add_compat(g, mods, group):
     v = g.version
     pinned = json.loads((ROOT / "tools/compat.json").read_bytes())
     groups = pinned["groups"][v]
-    if group != "modern":
+    if not any(name.startswith("fabric-api-") for name in groups.get(group, ())):
         for project in ["fabric-api", "modmenu"]:
             source = artifact(v, project)
             shutil.copyfile(source, mods / source.name)
@@ -202,6 +202,8 @@ def launch(g, opts, instance, host=None):
                 try:
                     subprocess.run([str(jdk() / "jcmd"), str(proc.pid), "Thread.print"], cwd=instance,
                                    stdout=dump, stderr=subprocess.STDOUT, timeout=12)
+                except subprocess.TimeoutExpired:
+                    dump.write(b"The game did not answer.\n")
                 finally:
                     proc.kill()
                     proc.wait()
@@ -267,7 +269,7 @@ if __name__ == "__main__":
         args.compat = True
     elif args.compat:
         args.stack = "common"
-    if args.stack in ("modern", "local") and args.versions != ["26.2"]:
+    if args.stack == "local" and args.versions != ["26.2"]:
         cli.error("這個測試組僅有 26.2。")
     if args.mode == "paths" and args.versions != ["26.2"]:
         cli.error("只有 26.2 有實體網格。")
