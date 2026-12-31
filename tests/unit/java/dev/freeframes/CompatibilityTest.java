@@ -14,7 +14,7 @@ class CompatibilityTest {
 
     @Test
     void followsTheComputerAndTheGame() {
-        assertEquals("version", new Compatibility(false, 16).unavailable(Feature.PACING));
+        assertNull(new Compatibility(false, 16).unavailable(Feature.PACING));
         assertEquals("version", new Compatibility(false, 16).unavailable(Feature.RELOAD_FIX));
         assertNull(new Compatibility(false, 16).unavailable(Feature.MESHES));
         assertNull(new Compatibility(true, 2).unavailable(Feature.PACING));

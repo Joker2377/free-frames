@@ -29,7 +29,7 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
                  "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "MeshSourceMixin", "PipelineOwnerMixin", "DownloadedSkinMixin", "PackSkinMixin", "TextureSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Settings.chosen(Feature.MESHES);
             case "PipelineLifetimeMixin" -> Settings.chosen(Feature.RELOAD_FIX);
             case "SkyStateMixin", "SkyExtractionMixin", "SkyPassMixin" -> Settings.chosen(Feature.SKY_FIX);
-            case "PacedSurfaceMixin", "PacedEncoderMixin" -> Settings.chosen(Feature.PACING);
+            case "PacedSurfaceMixin", "PacedWindowsSurfaceMixin", "PacedEncoderMixin" -> Settings.chosen(Feature.PACING);
             default -> throw new IllegalStateException("Unknown Free Frames mixin " + name);
         };
     }

@@ -6,16 +6,12 @@ import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vulkan.VulkanDevice;
 import com.mojang.blaze3d.vulkan.VulkanGpuSurface;
-import dev.freeframes.DevicePolicy;
 import dev.freeframes.FramePacing;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.vulkan.VK10;
-import org.lwjgl.vulkan.VkPhysicalDeviceMemoryProperties;
+import dev.freeframes.PresentModes;
 import org.lwjgl.vulkan.VkSurfaceCapabilitiesKHR;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -34,27 +30,13 @@ abstract class PacedSurfaceMixin {
         at = @At(value = "INVOKE", target = "Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;minImageCount(I)Lorg/lwjgl/vulkan/VkSwapchainCreateInfoKHR;"))
     private int freeframes$spareImages(int count, @Local(argsOnly = true) GpuSurface.Configuration config,
                                      @Local VkSurfaceCapabilitiesKHR capabilities) {
-        if (!FramePacing.supports(config)) return count;
-        return DevicePolicy.imageCount(count, capabilities.maxImageCount(), config.width(), config.height(), freeframes$videoMemory());
-    }
-
-    @Unique
-    private long freeframes$videoMemory() {
-        try (var stack = MemoryStack.stackPush()) {
-            var memory = VkPhysicalDeviceMemoryProperties.malloc(stack);
-            VK10.vkGetPhysicalDeviceMemoryProperties(device.vkDevice().getPhysicalDevice(), memory);
-            long largest = 0;
-            for (int i = 0; i < memory.memoryHeapCount(); i++) {
-                var heap = memory.memoryHeaps(i);
-                if ((heap.flags() & VK10.VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) largest = Math.max(largest, heap.size());
-            }
-            return largest;
-        }
+        if (!PresentModes.canPace(config)) return count;
+        return FramePacing.imageCount(count, capabilities.maxImageCount(), config.width(), config.height(), device.vkDevice());
     }
 
     @Inject(method = "configure", at = @At("RETURN"))
     private void freeframes$configured(GpuSurface.Configuration config, CallbackInfo ci) {
-        if (FramePacing.supports(config)) FramePacing.attach(this);
+        if (PresentModes.canPace(config)) FramePacing.attach(this);
     }
 
     @Inject(method = "blitFromTexture", at = @At("RETURN"))
