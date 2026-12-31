@@ -153,7 +153,7 @@ def pinned_mod(name):
     expected = json.loads((ROOT / "tools/compat.json").read_bytes())["sha256"].get(name)
     source = next((p for p in options if p.is_file() and sha(p) == expected), None)
     if not source:
-        raise FileNotFoundError("找不到指定的測試模組 " + name)
+        raise FileNotFoundError("Test mod not found: " + name)
     return source
 
 
@@ -271,15 +271,15 @@ if __name__ == "__main__":
     elif args.compat:
         args.stack = "common"
     if args.stack == "local" and args.versions != ["26.2"]:
-        cli.error("這個測試組僅有 26.2。")
+        cli.error("This stack only exists for 26.2.")
     if args.stack == "polydium" and "26.2" in args.versions:
-        cli.error("26.2 的 Polydium 由 local 組測試。")
+        cli.error("On 26.2, Polydium is covered by the local stack.")
     if args.baseline and (args.mode != "bench" or args.compat):
-        cli.error("--baseline 只能在純 Fabric 的 bench 測試中使用。")
+        cli.error("--baseline only works with bench and without other mods.")
     if args.heavy and args.mode not in ("bench", "verify"):
-        cli.error("--heavy 只適用於 bench 與 verify 測試。")
+        cli.error("--heavy only works with bench and verify.")
     if args.compare and (args.disable or args.baseline or args.mode not in ("startup", "verify", "bench")):
-        cli.error("--compare 僅適用於 startup、verify 與 bench，不能與 --disable 或 --baseline 合用。")
+        cli.error("--compare only works with startup, verify and bench, and not together with --disable or --baseline.")
     results = []
     for v in args.versions or VERSIONS:
         groups = [args.disable]
