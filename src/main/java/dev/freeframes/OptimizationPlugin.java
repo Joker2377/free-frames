@@ -25,8 +25,8 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
             case "BlocksMixin", "SupportMixin" -> Settings.chosen(Feature.SHAPES);
             case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Settings.chosen(Feature.SIDEBAR);
             case "AmbientSectionMixin", "AmbientEffectsMixin", "AttributeSystemAccess", "AttributeLayersAccess" -> Settings.chosen(Feature.AMBIENT);
-            case "PartAccessMixin", "DrawOrderMixin", "FeatureMeshMixin", "MeshUploadMixin", "MeshSubmitMixin", "MeshFrameMixin",
-                 "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "DownloadedSkinMixin", "PackSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Settings.chosen(Feature.MESHES);
+            case "PartAccessMixin", "DrawOrderMixin", "FeatureMeshMixin", "FeatureDrawMixin", "MeshUploadMixin", "MeshSubmitMixin", "MeshFrameMixin",
+                 "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "MeshSourceMixin", "PipelineOwnerMixin", "DownloadedSkinMixin", "PackSkinMixin", "TextureSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Settings.chosen(Feature.MESHES);
             case "PipelineLifetimeMixin" -> Settings.chosen(Feature.RELOAD_FIX);
             case "SkyStateMixin", "SkyExtractionMixin", "SkyPassMixin" -> Settings.chosen(Feature.SKY_FIX);
             case "PacedSurfaceMixin", "PacedEncoderMixin" -> Settings.chosen(Feature.PACING);

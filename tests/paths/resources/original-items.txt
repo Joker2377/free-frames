@@ -10,7 +10,6 @@ brown_stained_glass_pane
 cyan_banner
 cyan_stained_glass
 cyan_stained_glass_pane
-filled_map
 firework_star
 glass
 grass_block

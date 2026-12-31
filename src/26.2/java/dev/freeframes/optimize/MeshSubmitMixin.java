@@ -18,6 +18,6 @@ abstract class MeshSubmitMixin {
     private void freeframes$checkLayer(CallbackInfo ci, @Local(argsOnly = true) Model<?> model, @Local(argsOnly = true) Object state,
         @Local(argsOnly = true) RenderType type, @Local(argsOnly = true) TextureAtlasSprite sprite) {
         MeshHook.SUBMIT.ran();
-        EntityMeshes.submitted(model, state, type, sprite);
+        EntityMeshes.submitted(model, state, type, sprite, true);
     }
 }

@@ -82,7 +82,7 @@ def steps():
     yield Step("build", "static", [tool("build.py")])
     yield Step("unit", "static", [tool("unit.py")])
     yield Step("audit", "static", [tool("check.py", "audit")])
-    yield Step("paths", "static", [tool("check.py", "paths", "26.2")])
+    yield Step("paths", "static", [tool("check.py", "paths")])
     yield Step("paths-beside", "static", [tool("check.py", "paths", "26.2", "--beside", mod) for mod in BESIDE], goal="和常見模組一起裝時，網格仍逐點等於原版")
     yield Step("clean", "static", [tool("release.py", "check")])
     yield Step("notes", "static", [tool("release.py", "notes")], goal="發佈說明有必要的段落與測試過的版本")

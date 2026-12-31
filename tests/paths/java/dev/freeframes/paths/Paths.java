@@ -2,6 +2,7 @@ package dev.freeframes.paths;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.freeframes.entity.EntityMeshes;
+import dev.freeframes.entity.PlainSkin;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -11,14 +12,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.CreeperRenderer;
 import net.minecraft.client.renderer.entity.WardenRenderer;
@@ -32,7 +34,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -61,6 +62,8 @@ public final class Paths implements PreLaunchEntrypoint {
             everyModel();
             creeper();
             warden();
+            layeredTransparency();
+            playerSkin();
             reload();
             check(stage.gpu.broken.isEmpty(), "shaders do not compile: " + stage.gpu.broken);
             check(stage.gpu.compiled.stream().anyMatch(name -> name.startsWith("freeframes:")), "our shaders were not compiled");
@@ -78,7 +81,7 @@ public final class Paths implements PreLaunchEntrypoint {
         for (var item : BuiltInRegistries.ITEM) {
             if (++seen % ITEMS_BETWEEN_RELOADS == 0) EntityMeshes.reloaded();
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
-            if (!settled(scene(item)).stream().allMatch(FakeGpu.Draw::meshed)) slow.add(name);
+            if (!settled(scene(item)).stream().allMatch(Recording.Draw::meshed)) slow.add(name);
             var state = state(item);
             for (int i = 0; i < POSES; i++) {
                 var pose = pose(true);
@@ -89,8 +92,10 @@ public final class Paths implements PreLaunchEntrypoint {
         }
         System.out.println("Items with meshes: " + (seen - slow.size()) + " of " + seen);
         var known = new TreeSet<String>();
-        try (var file = Paths.class.getResourceAsStream("/original-items.txt")) {
-            new String(file.readAllBytes(), StandardCharsets.UTF_8).lines().forEach(known::add);
+        for (var list : List.of("/original-items.txt", "/original-items-here.txt")) {
+            try (var file = Paths.class.getResourceAsStream(list)) {
+                if (file != null) new String(file.readAllBytes(), StandardCharsets.UTF_8).lines().forEach(known::add);
+            }
         }
         var lost = new TreeSet<>(slow);
         lost.removeAll(known);
@@ -102,17 +107,19 @@ public final class Paths implements PreLaunchEntrypoint {
     private void everyModel() {
         var shapes = EntityModelSet.vanilla();
         var layers = ModelLayers.getKnownLocations().toList();
+        var textures = Host.textures(stage.sprite());
         int meshed = 0;
         for (var layer : layers) {
             var root = shapes.bakeLayer(layer);
             var model = new Model.Simple(root, RenderTypes::entityCutout);
             for (int i = 0; i < POSES; i++) {
+                var texture = textures.get(i % textures.size());
                 root.getAllParts().forEach(this::move);
                 var pose = pose(random.nextBoolean());
                 int light = light();
                 int overlay = random.nextInt(16) | random.nextInt(16) << 16;
                 int color = random.nextInt();
-                if (compare(layer.toString(), out -> out.submitModel(model, Unit.INSTANCE, copy(pose), SKIN, light, overlay, color, null, 0, null))) meshed++;
+                if (compare(layer.toString(), out -> Host.submit(out, model, copy(pose), SKIN, light, overlay, color, texture))) meshed++;
             }
         }
         System.out.println("Models with equal corners: " + layers.size() + ", " + meshed + " of " + layers.size() * POSES + " poses meshed");
@@ -129,7 +136,7 @@ public final class Paths implements PreLaunchEntrypoint {
 
     private boolean compare(String name, Consumer<SubmitNodeStorage> scene) {
         var expected = stage.original(scene);
-        check(expected.stream().noneMatch(FakeGpu.Draw::meshed), name + " was not drawn like the original");
+        check(expected.stream().noneMatch(Recording.Draw::meshed), name + " was not drawn like the original");
         var expectedCorners = corners(expected);
         var drawn = stage.frame(scene);
         var corners = corners(drawn);
@@ -147,7 +154,7 @@ public final class Paths implements PreLaunchEntrypoint {
                 next++;
             }
         });
-        return drawn.stream().anyMatch(FakeGpu.Draw::meshed);
+        return drawn.stream().anyMatch(Recording.Draw::meshed);
     }
 
     private static List<List<Corner>> faces(List<Corner> corners) {
@@ -161,22 +168,16 @@ public final class Paths implements PreLaunchEntrypoint {
         return true;
     }
 
-    private static Map<Object, List<Corner>> corners(List<FakeGpu.Draw> draws) {
+    private static Map<Object, List<Corner>> corners(List<Recording.Draw> draws) {
         var corners = new HashMap<Object, List<Corner>>();
-        for (var draw : draws) if (!draw.corners().isEmpty()) corners.computeIfAbsent(List.of(draw.shader(), inputs(draw)), shader -> new ArrayList<>()).addAll(draw.corners());
+        for (var draw : draws) if (!draw.corners().isEmpty()) corners.computeIfAbsent(List.of(draw.shader(), draw.inputs()), shader -> new ArrayList<>()).addAll(draw.corners());
         return corners;
-    }
-
-    private static Map<String, Object> inputs(FakeGpu.Draw draw) {
-        var inputs = new HashMap<>(draw.inputs());
-        if (draw.shader().equals(RenderPipelines.GLINT.getLocation().getPath())) inputs.remove("DynamicTransforms");
-        return inputs;
     }
 
     private PoseStack pose(boolean even) {
         var pose = new PoseStack();
         pose.translate(random.nextFloat() * 64 - 32, random.nextFloat() * 64 - 32, random.nextFloat() * 64 - 32);
-        pose.mulPose(new Quaternionf().rotationXYZ(angle(), angle(), angle()));
+        pose.last().rotate(new Quaternionf().rotationXYZ(angle(), angle(), angle()));
         float size = 0.25f + random.nextFloat() * 2;
         pose.scale(size, even ? size : size * 1.5f, size);
         return pose;
@@ -202,7 +203,7 @@ public final class Paths implements PreLaunchEntrypoint {
         state.lightCoords = BRIGHT;
         state.scale = state.ageScale = 1;
         var draws = settled(out -> renderer.submit(state, new PoseStack(), out, new CameraRenderState()));
-        check(!draws.isEmpty() && draws.stream().allMatch(FakeGpu.Draw::meshed), "creeper without a mesh: " + draws);
+        check(!draws.isEmpty() && draws.stream().allMatch(Recording.Draw::meshed), "creeper without a mesh: " + draws);
     }
 
     private void warden() {
@@ -215,17 +216,30 @@ public final class Paths implements PreLaunchEntrypoint {
             state.ageInTicks = age;
             var draws = stage.frame(out -> renderer.submit(state, new PoseStack(), out, new CameraRenderState()));
             check(draws.size() > 1, "the warden lost its glowing layers");
-            check(draws.stream().map(FakeGpu.Draw::meshed).distinct().count() == 1, "the layers of the warden differ: " + draws);
+            check(draws.stream().map(Recording.Draw::meshed).distinct().count() == 1, "the layers of the warden differ: " + draws);
         }
     }
 
-    private void reload() throws ReflectiveOperationException {
+    private void layeredTransparency() {
+        if (!Host.drawsTransparencyInStages()) return;
+        stage.improveTransparency(true);
+        creeper();
+        check(settled(scene(Items.GLASS)).stream().noneMatch(Recording.Draw::meshed), "a mesh is drawn in the stages of improved transparency");
+        stage.improveTransparency(false);
+    }
+
+    private static void playerSkin() {
+        var skin = Minecraft.getInstance().getTextureManager().getTexture(Identifier.withDefaultNamespace("textures/entity/player/wide/steve.png"));
+        check(skin instanceof PlainSkin plain && plain.freeframes$plain(), "the default skin is not known to be free of blending");
+    }
+
+    private void reload() throws InterruptedException {
         settled(scene(Items.DIAMOND_SWORD));
         var meshes = new ArrayList<>(stage.gpu.meshes);
-        check(meshes.stream().anyMatch(buffer -> !buffer.isClosed()), "no mesh was kept");
+        check(meshes.stream().anyMatch(buffer -> !buffer.getAsBoolean()), "no mesh was kept");
         stage.reloadShaders();
-        check(meshes.stream().allMatch(FakeGpu.Buffer::isClosed), "a reload leaks meshes");
-        check(settled(scene(Items.DIAMOND_SWORD)).stream().allMatch(FakeGpu.Draw::meshed), "no meshes after a reload");
+        check(meshes.stream().allMatch(BooleanSupplier::getAsBoolean), "a reload leaks meshes");
+        check(settled(scene(Items.DIAMOND_SWORD)).stream().allMatch(Recording.Draw::meshed), "no meshes after a reload");
     }
 
     private ItemStackRenderState state(Item item) {
@@ -239,7 +253,7 @@ public final class Paths implements PreLaunchEntrypoint {
         return out -> state.submit(new PoseStack(), out, BRIGHT, OverlayTexture.NO_OVERLAY, 0);
     }
 
-    private List<FakeGpu.Draw> settled(Consumer<SubmitNodeStorage> scene) {
+    private List<Recording.Draw> settled(Consumer<SubmitNodeStorage> scene) {
         for (int i = 1; i < SETTLED; i++) stage.frame(scene);
         return stage.frame(scene);
     }

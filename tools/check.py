@@ -13,7 +13,7 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from build import filename, jar, tree, verify
+from build import filename, jar, tree, verify, version_layers
 from environment import BUILD, DIST, META, OWN_MODS, PLAYER_PROFILE, ROOT, VERSIONS, Game, artifact, assets, jdk, layer_sources, sha, write_args
 
 GAMETEST = "fabric-client-gametest-api-v1"
@@ -40,9 +40,10 @@ def fixture(g, mode, release):
     suite = {"startup": "verify", "sidebar": "verify", "world": "transit", "soak": "transit"}.get(mode, mode)
     src = ROOT / "tests" / suite
     name = f"test-{mode}-{os.getpid()}"
-    classes = g.javac(name, layer_sources(src / "java").values(), [release, *g.fabric_modules(), *([artifact(g.version, GAMETEST)] if mode == "gametest" else [])])
+    layers = version_layers(g.version, src)
+    classes = g.javac(name, layer_sources(*(layer / "java" for layer in layers)).values(), [release, *g.fabric_modules(), *([artifact(g.version, GAMETEST)] if mode == "gametest" else [])])
     output = g.dir / (name + ".jar")
-    jar(output, {**tree(classes), **tree(src / "resources")})
+    jar(output, {**tree(classes), **{name: data for layer in layers for name, data in tree(layer / "resources").items()}})
     shutil.rmtree(classes)
     (g.dir / (name + ".args")).unlink(missing_ok=True)
     return output
@@ -210,7 +211,7 @@ def launch(g, opts, instance, host=None):
             rc = -1
     text = log.read_text(encoding="utf-8", errors="replace")
     missing = [m for m in [*MARKERS[mode], *(["FREEFRAMES_OLD_OPENGL"] if opts.old_opengl else [])] if m not in text]
-    failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "Entity meshes disabled", "---- Minecraft Crash Report ----"))
+    failed = any(m in text for m in ("Mixin apply for mod", "Mixin transformation of ", "InvalidInjectionException", "InjectionError", "Entity meshes disabled", "---- Minecraft Crash Report ----", *(["Cannot draw "] if mode in ("paths", "gametest") else [])))
     ok = not rc and not missing and not failed
     if host and not ok:
         (host / "link/failed").touch()
@@ -271,8 +272,6 @@ if __name__ == "__main__":
         args.stack = "common"
     if args.stack == "local" and args.versions != ["26.2"]:
         cli.error("這個測試組僅有 26.2。")
-    if args.mode == "paths" and args.versions != ["26.2"]:
-        cli.error("只有 26.2 有實體網格。")
     if args.stack == "polydium" and "26.2" in args.versions:
         cli.error("26.2 的 Polydium 由 local 組測試。")
     if args.baseline and (args.mode != "bench" or args.compat):

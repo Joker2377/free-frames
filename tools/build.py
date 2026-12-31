@@ -34,13 +34,13 @@ def tree(root):
     return {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
 
 
-def version_layers(v):
+def version_layers(v, base=ROOT / "src"):
     order = list(VERSIONS)
-    layers = [ROOT / "src/main"]
-    for folder in sorted((ROOT / "src").iterdir()):
-        if folder.name == "main":
-            continue
+    layers = [base / "main"] if (base / "main").is_dir() else [base]
+    for folder in sorted(base.iterdir()):
         first, _, last = folder.name.partition("-")
+        if first not in order:
+            continue
         if order.index(first) <= order.index(v) <= order.index(last or first):
             layers.append(folder)
     return layers

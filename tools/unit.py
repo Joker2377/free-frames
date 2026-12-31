@@ -12,7 +12,7 @@ def run(version):
     game = Game(version)
     junit = artifact(version, "junit")
     libraries = [*game.fabric_modules(), junit]
-    sources = {**layer_sources(*(layer / "java" for layer in version_layers(version))), **layer_sources(ROOT / "tests/unit/java", ROOT / "tests/unit" / version / "java")}
+    sources = layer_sources(*(layer / "java" for base in ("src", "tests/unit") for layer in version_layers(version, ROOT / base)))
     classes = game.javac("unit", sources.values(), libraries)
     path = os.pathsep.join(map(str, [classes, *game.compile_cp, *libraries]))
     return subprocess.call([str(jdk() / "java"), "-jar", str(junit), "execute", "--class-path", path, "--scan-class-path", str(classes),

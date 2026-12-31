@@ -12,7 +12,7 @@ public enum Area {
         touched("net.minecraft.client.renderer.feature.ItemFeatureRenderer", "buildGroup", "prepareSubmit", "prepareMainSubmit", "prepareFoilSubmit",
             "getFoilBuffer", "computeFoilDecalPose", "useTransparentGlint", "getLayerColorSafe"),
         touched("com.mojang.blaze3d.vertex.VertexConsumer", "putBakedQuad", "addVertex"),
-        touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer"),
+        touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer", "draw"),
         touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group", "<init>", "getVertexBuilder", "getOrAddDraw"),
         touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
         touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),
@@ -53,7 +53,7 @@ public enum Area {
         static final Place[] PLACES = {
             touched("net.minecraft.client.renderer.feature.ModelFeatureRenderer", "buildGroup", "prepareModel"),
             touched("com.mojang.blaze3d.vertex.VertexConsumer", "addVertex"),
-            touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer"),
+            touched("net.minecraft.client.renderer.rendertype.PreparedRenderType", "drawFromBuffer", "draw"),
             touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group", "<init>", "getVertexBuilder", "getOrAddDraw"),
             touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
             touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),

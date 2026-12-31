@@ -41,8 +41,7 @@ jobs:
       - name: Mixin audit
         run: python tools/check.py audit ${{ matrix.minecraft }}
       - name: Mesh paths without a window
-        if: matrix.minecraft == '26.2'
-        run: python tools/check.py paths 26.2
+        run: python tools/check.py paths ${{ matrix.minecraft }}
       - uses: actions/upload-artifact@v7
         with:
           name: FreeFrames-${{ matrix.minecraft }}
