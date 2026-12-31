@@ -28,6 +28,7 @@ SPEED_ROUNDS = 3
 MORE_SPEED_ROUNDS = 6
 NOTICED = {"avg": 3, "low1": 15}
 REFUSED = {"avg": 10, "low1": 15}
+FASTEST = "12"
 STAGES = ("static", "games", "speed", "manual")
 TITLES = {"static": "建置與靜態檢查", "games": "遊戲內檢查與畫面比對", "speed": "效能", "manual": "人工確認"}
 
@@ -100,6 +101,7 @@ def steps():
                goal="和常見的衝突模組一起裝時畫面與效果正確，全部關閉時等於沒安裝")
     yield Step("behaviour-player", "games", [tool(*behaviour, "none", "--player")], alone=True, env={"LOADWEAVE_GATE": "1", "LOADWEAVE_OFFLINE": "0"}, goal="使用者的模組組：同上")
     yield Step("speed", "speed", kind="speed", goal="與上一版相比：平均不低 3%，最低 1% 不低 15%", excusable=True)
+    yield Step("speed-fastest", "speed", kind="speed", goal=f"與歷來最快的 {FASTEST} 相比，標準同上", excusable=True)
     yield Step("read-diff", "manual", goal="讀過與上一版的全部差異，沒有未完成的程式、別人的程式或寫死的裝置假設")
     yield Step("changelog", "manual", goal="更新內容與說明文件已寫好，含已知問題")
 
@@ -167,7 +169,7 @@ def newest_run(text):
 
 def judge(step, log):
     if step.kind == "speed":
-        return speed(log)
+        return speed(log, FASTEST if step.name == "speed-fastest" else previous_release())
     code, text = 0, ""
     for command in step.commands:
         code, text = execute(step, command, log)
@@ -193,11 +195,10 @@ def measure(rounds, old, new, log):
     return {key: (rows["old"][i], rows["new"][i], 100 * (1 - rows["new"][i] / rows["old"][i])) for i, key in enumerate(("avg", "low1"))}
 
 
-def speed(log):
-    version = previous_release()
+def speed(log, version):
     old = previous_jar(version)
     if old is None:
-        return False, f"找不到上一版 {version} 的 JAR", False
+        return False, f"找不到 {version} 的 JAR", False
     batches = []
     for rounds in (SPEED_ROUNDS, MORE_SPEED_ROUNDS):
         batch = measure(rounds, old, DIST / filename("26.2"), log)

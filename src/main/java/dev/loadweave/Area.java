@@ -17,6 +17,8 @@ public enum Area {
         touched("net.minecraft.client.renderer.StagedVertexBuffer", "getVertexBuilder"),
         touched("net.minecraft.client.renderer.StagedVertexBuffer$Draw", "append"),
         touched("net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer", "getVertexBuilder")),
+    ITEM_COLORS(Set.of(),
+        touched("net.minecraft.client.renderer.feature.ItemFeatureRenderer", "getLayerColorSafe")),
     MODEL_MESHES(Models.TRUSTED_FOR_MOBS, Models.PLACES),
     PLAYER_MESHES(Models.TRUSTED, Models.PLACES),
     SIDEBAR(Set.of("polydium"),
