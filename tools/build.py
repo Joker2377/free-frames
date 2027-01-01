@@ -7,7 +7,7 @@ from pathlib import Path
 
 from environment import DIST, LOCK, ROOT, VERSIONS, Game, layer_sources, oldest_fabric_api, sha
 
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 RESOURCES = ROOT / "src/main/resources"
 
 

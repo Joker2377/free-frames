@@ -26,6 +26,8 @@
   "freeframes.sidebarText.hint": "记住右侧计分板的文字排列，不必每帧重算。在计分板很长的服务器上有帮助。计分板显示不正常时请关闭。",
   "freeframes.ambientEffects": "略过无效的环境检查",
   "freeframes.ambientEffects.hint": "游戏会不断检查周围方块有没有环境粒子和音效，这会略过一定没有的方块。粒子设置不变。其他模组的环境效果消失时请关闭。",
+  "freeframes.playerMotion": "减轻其他玩家的移动计算",
+  "freeframes.playerMotion.hint": "其他玩家与生物移动时，游戏每次都会检查有没有撞到方块，即使答案不影响结果。这会略过那些检查。Minecraft 26.3 起已内置。其他玩家移动不正常时请关闭。",
   "freeframes.steadyFrames": "稳定帧时间",
   "freeframes.steadyFrames.hint": "主动等待显卡，减少突然变慢的帧，转动视角更流畅。需要 Vulkan、关闭垂直同步且不限帧。会增加 CPU 用量：使用笔记本、CPU 过热或感觉没有变流畅时请关闭。",
   "freeframes.vulkanReload": "修复 Vulkan 重载崩溃",

@@ -16,6 +16,7 @@ class CompatibilityTest {
     void followsTheComputerAndTheGame() {
         assertNull(new Compatibility(false, 16).unavailable(Feature.PACING));
         assertEquals("version", new Compatibility(false, 16).unavailable(Feature.RELOAD_FIX));
+        assertEquals("version", new Compatibility(false, 16).unavailable(Feature.MOTION));
         assertNull(new Compatibility(false, 16).unavailable(Feature.MESHES));
         assertNull(new Compatibility(true, 2).unavailable(Feature.PACING));
         assertEquals("cpu", new Compatibility(true, 2).unavailable(Feature.REPORT));

@@ -26,6 +26,8 @@
   "freeframes.sidebarText.hint": "Remembers the text of the scoreboard on the right instead of arranging it again every frame. Helps on servers with a large scoreboard. Turn it off if the scoreboard looks wrong.",
   "freeframes.ambientEffects": "Skip empty ambient checks",
   "freeframes.ambientEffects.hint": "The game checks many blocks around you for ambient particles and sounds. This skips blocks that can never have any. Your particle setting stays the same. Turn it off if ambient effects of another mod are missing.",
+  "freeframes.playerMotion": "Lighter player movement",
+  "freeframes.playerMotion.hint": "For every other player and mob that moves, the game looks for blocks in the way even when the answer changes nothing. This skips that search. Minecraft 26.3 and later already do this. Turn off if others move oddly.",
   "freeframes.steadyFrames": "Steady frame times",
   "freeframes.steadyFrames.hint": "Waits actively for the graphics card, so fewer frames arrive late and turning feels smoother. Works with Vulkan, VSync off and an unlimited frame rate. Uses more CPU: turn it off on a laptop, when the CPU gets hot, or when it does not feel smoother.",
   "freeframes.vulkanReload": "Fix Vulkan reload crash",

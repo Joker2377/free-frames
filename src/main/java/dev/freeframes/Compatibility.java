@@ -20,7 +20,7 @@ public record Compatibility(boolean game262, int processors) {
     public String unavailable(Feature feature) {
         return switch (feature) {
             case REPORT -> processors < DevicePolicy.REPORT_PROCESSORS ? "cpu" : null;
-            case RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
+            case MOTION, RELOAD_FIX, SKY_FIX -> game262 ? null : "version";
             default -> null;
         };
     }

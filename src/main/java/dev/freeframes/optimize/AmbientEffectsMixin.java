@@ -1,12 +1,16 @@
 package dev.freeframes.optimize;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.freeframes.AmbientArea;
+import dev.freeframes.AmbientPicks;
+import dev.freeframes.Area;
 import dev.freeframes.Feature;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class AmbientEffectsMixin {
     @Unique private final AmbientArea freeframes$area = new AmbientArea();
     @Unique private boolean freeframes$scanning;
+    @Unique private boolean freeframes$picked;
 
     @ModifyExpressionValue(method = "animateTick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMarkerParticleTarget()Lnet/minecraft/world/level/block/Block;"))
@@ -26,9 +31,21 @@ abstract class AmbientEffectsMixin {
         return marker;
     }
 
+    @WrapWithCondition(method = "animateTick", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/multiplayer/ClientLevel;doAnimateTick(IIIILnet/minecraft/util/RandomSource;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos$MutableBlockPos;)V"))
+    private boolean freeframes$pick(ClientLevel level, int x, int y, int z, int reach, RandomSource random, Block marker, BlockPos.MutableBlockPos pos) {
+        if (freeframes$picked) return false;
+        if (!freeframes$scanning || Area.AMBIENT_PICKS.shared() || level.getRandom().getClass() != LegacyRandomSource.class) return true;
+        freeframes$picked = true;
+        AmbientPicks.run(((RandomSeedAccess) level.getRandom()).freeframes$seed(), x, y, z, freeframes$area::hasEffect,
+            found -> level.doAnimateTick(x, y, z, found, random, null, pos));
+        return false;
+    }
+
     @Inject(method = "animateTick", at = @At("RETURN"))
     private void freeframes$finish(CallbackInfo ci) {
         freeframes$scanning = false;
+        freeframes$picked = false;
     }
 
     @Inject(method = "doAnimateTick", cancellable = true, at = @At(value = "INVOKE", ordinal = 0,

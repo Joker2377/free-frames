@@ -8,6 +8,7 @@ public enum Feature {
     MESHES("entityMeshes", true, Area.ITEM_MESHES, Area.MODEL_MESHES, Area.PLAYER_MESHES),
     SIDEBAR("sidebarText", true, Area.SIDEBAR),
     AMBIENT("ambientEffects", true, Area.AMBIENT),
+    MOTION("playerMotion", false, Area.MOTION),
     PACING("steadyFrames", true),
     RELOAD_FIX("vulkanReload", true),
     SKY_FIX("firstSky", true),

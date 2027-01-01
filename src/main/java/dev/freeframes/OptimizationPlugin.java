@@ -24,7 +24,8 @@ public final class OptimizationPlugin implements IMixinConfigPlugin {
             case "StartupMixin", "ReserveMixin" -> Settings.chosen(Feature.REPORT);
             case "BlocksMixin", "SupportMixin" -> Settings.chosen(Feature.SHAPES);
             case "SidebarHudMixin", "SidebarGraphicsMixin", "FontInvalidationMixin" -> Settings.chosen(Feature.SIDEBAR);
-            case "AmbientSectionMixin", "AmbientEffectsMixin", "AttributeSystemAccess", "AttributeLayersAccess" -> Settings.chosen(Feature.AMBIENT);
+            case "AmbientSectionMixin", "AmbientEffectsMixin", "AttributeSystemAccess", "AttributeLayersAccess", "RandomSeedAccess" -> Settings.chosen(Feature.AMBIENT);
+            case "MotionMixin" -> available(Feature.MOTION);
             case "PartAccessMixin", "DrawOrderMixin", "FeatureMeshMixin", "FeatureDrawMixin", "MeshUploadMixin", "MeshSubmitMixin", "MeshFrameMixin",
                  "MeshLevelMixin", "MeshReloadMixin", "MeshShadersMixin", "MeshSourceMixin", "PipelineOwnerMixin", "DownloadedSkinMixin", "PackSkinMixin", "TextureSkinMixin", "PlayerSkinMixin", "ItemBlendingMixin" -> Settings.chosen(Feature.MESHES);
             case "PipelineLifetimeMixin" -> Settings.chosen(Feature.RELOAD_FIX);
