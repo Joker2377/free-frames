@@ -5,6 +5,7 @@ import static dev.freeframes.gametest.Checks.check;
 import static dev.freeframes.gametest.Checks.waitUntilIdle;
 
 import com.mojang.authlib.GameProfile;
+import dev.freeframes.Area;
 import dev.freeframes.Preset;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public final class CombatTest implements FabricClientGameTest {
@@ -28,6 +30,8 @@ public final class CombatTest implements FabricClientGameTest {
         "execute at @a run fill ~-4 ~ ~5 ~4 ~3 ~5 stone", "execute at @a run fill ~5 ~ ~-4 ~5 ~3 ~4 glass",
         "execute at @a run fill ~-3 ~ ~-3 ~3 ~ ~-3 torch", "execute at @a run fill ~-7 ~ ~-7 ~-5 ~2 ~-5 glass",
         "execute at @a run setblock ~-6 ~1 ~-6 water", "execute at @a run fill ~-8 ~3 ~-8 ~8 ~3 ~-8 end_rod");
+    private static final List<String> ONLY_TORCHES = List.of(
+        "execute at @a run fill ~-8 ~ ~-8 ~8 ~4 ~8 air", "execute at @a run fill ~-8 ~ ~-8 ~8 ~ ~8 torch");
 
     private record Result(List<Long> motion, int blocked) {}
 
@@ -49,6 +53,14 @@ public final class CombatTest implements FabricClientGameTest {
             var expected = context.computeOnClient(client -> lookAround(client, CombatTest::playAmbienceLikeTheGame));
             check(context.computeOnClient(client -> lookAround(client, CombatTest::playAmbienceLikeTheGame)).equals(expected), "the ambient script itself is not repeatable");
             check(picked.equals(expected), "ambient effects differ, first at tick " + firstDifference(picked, expected));
+            check(!Area.AMBIENT_PICKS.shared() && context.computeOnClient(client -> client.level.getRandom().getClass() == LegacyRandomSource.class),
+                "the picks are left to the game, so nothing was compared");
+            for (var command : ONLY_TORCHES) world.getServer().runCommand(command);
+            context.waitTicks(20);
+            var smoke = context.computeOnClient(client -> particles(client, CombatTest::playAmbience));
+            var expectedSmoke = context.computeOnClient(client -> particles(client, CombatTest::playAmbienceLikeTheGame));
+            check(expectedSmoke.stream().distinct().count() > 3, "the torches rarely burn: " + expectedSmoke);
+            check(smoke.equals(expectedSmoke), "torches burn differently: " + smoke + " instead of " + expectedSmoke);
         } finally {
             Checks.use(context, Preset.MAXIMUM);
         }
@@ -128,6 +140,19 @@ public final class CombatTest implements FabricClientGameTest {
             ambience.play(client.level, client.player.getBlockX() + tick, client.player.getBlockY(), client.player.getBlockZ());
             record.add(random.nextLong());
         }
+        return record;
+    }
+
+    private static List<String> particles(Minecraft client, Ambience ambience) {
+        var record = new ArrayList<String>();
+        for (int tick = 0; tick < AMBIENT_TICKS; tick++) {
+            client.particleEngine.clearParticles();
+            client.level.getRandom().setSeed(tick);
+            ambience.play(client.level, client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
+            client.particleEngine.tick();
+            record.add(client.particleEngine.countParticles());
+        }
+        client.particleEngine.clearParticles();
         return record;
     }
 }

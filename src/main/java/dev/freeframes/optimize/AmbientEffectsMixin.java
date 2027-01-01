@@ -26,6 +26,7 @@ abstract class AmbientEffectsMixin {
     @ModifyExpressionValue(method = "animateTick", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/multiplayer/ClientLevel;getMarkerParticleTarget()Lnet/minecraft/world/level/block/Block;"))
     private Block freeframes$scan(Block marker, int x, int y, int z) {
+        freeframes$picked = false;
         freeframes$scanning = marker == null && Feature.AMBIENT.active();
         if (freeframes$scanning) freeframes$area.scan((ClientLevel) (Object) this, x, y, z);
         return marker;
