@@ -1,5 +1,5 @@
-name: Report your device
-description: Tell us how Free Frames runs on your computer, also when everything works
+name: Submit a test result
+description: How Free Frames runs on your system, including when everything works
 labels: [device]
 body:
   - type: input

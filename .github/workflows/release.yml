@@ -30,7 +30,4 @@ jobs:
       - name: Publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          title="Free Frames ${GITHUB_REF_NAME#v}"
-          case "$GITHUB_REF_NAME" in v0.*) title="$title (beta)" ;; esac
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$title" --generate-notes dist/*.jar dist/SHA256SUMS.txt
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "Free Frames ${GITHUB_REF_NAME#v}" --generate-notes dist/*.jar dist/SHA256SUMS.txt

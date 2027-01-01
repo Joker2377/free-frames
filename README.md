@@ -70,16 +70,16 @@ Everything is on from the start. To change something, open the video settings of
 
 ## Feedback
 
-Free Frames is in beta and has not been widely tested across different mods and devices yet. Your feedback helps, also when everything works. Pick a form, fill it in and press *Create*. It is posted as a public issue on GitHub, so you need a free GitHub account.
+Free Frames has been tested in depth on Windows 11 with an NVIDIA graphics card. Test results from other systems are welcome, in particular from AMD and Intel graphics cards, laptops, Linux and macOS. Reports that everything works are as useful as reports of a problem.
 
-| | Form |
+| Purpose | Form |
 | :--- | :--- |
-| Something breaks, looks wrong or runs slower | [Report a bug](https://github.com/Joker2377/free-frames/issues/new?template=bug_report.yml) |
-| It works, and you want to tell us about your computer | [Report your device](https://github.com/Joker2377/free-frames/issues/new?template=device_report.yml) |
+| Report a crash, a visual error or lower performance | [Report a bug](https://github.com/Joker2377/free-frames/issues/new?template=bug_report.yml) |
+| Submit a test result for your system | [Submit a test result](https://github.com/Joker2377/free-frames/issues/new?template=device_report.yml) |
 
-Device reports are most useful from AMD and Intel graphics cards, laptops, Linux and macOS.
+Each form is posted as a public issue on GitHub and requires a GitHub account.
 
-For a bug, have these ready:
+A bug report asks for:
 
 - what happened and how to make it happen again
 - whether it is gone after you choose the *All off* preset in `/freeframes` and restart the game
