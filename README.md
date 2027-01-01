@@ -22,6 +22,8 @@ The **scoreboard** remembers its text layout and only redoes the lines that chan
 
 Every tick, Minecraft tests over a thousand blocks around you for **ambient particles and sounds**. Free Frames remembers which blocks can have any and skips the rest.
 
+When other **players and mobs** move, Minecraft searches for blocks in their way even when the answer changes nothing. Free Frames skips that search.
+
 ### Loading
 
 While the game starts, blocks with the same shape are checked once instead of one by one. When textures are arranged into one large image, gaps that are too small are skipped.
@@ -61,7 +63,8 @@ Everything is on from the start. To change something, open the video settings of
 ## Good to know
 
 - The speedup for players, mobs and items pauses while a shader pack is on.
-- *Steady frames* needs Vulkan, VSync off and unlimited FPS. It keeps one CPU core busy, so turn it off on a laptop.
+- *Steady frames* needs Vulkan, VSync off and unlimited FPS. It keeps one CPU core busy, so turn it off on a laptop. When the graphics card is the slowest part, it can add about 1 ms of input delay.
+- The lighter movement of other players is for 26.2 only, because the game already does it from 26.3.
 - When another mod changes the same part of the game, that part is left to it. The settings show which mod it is.
 - Speed has been measured on Windows with an NVIDIA card only.
 
