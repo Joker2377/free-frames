@@ -68,18 +68,11 @@ Everything is on from the start. To change something, open the video settings of
 - When another mod changes the same part of the game, that part is left to it. The settings show which mod it is.
 - Speed has been measured on Windows with an NVIDIA card only.
 
-## Feedback
+## Bug reports
 
-Free Frames has been tested in depth on Windows 11 with an NVIDIA graphics card. Test results from other systems are welcome, in particular from AMD and Intel graphics cards, laptops, Linux and macOS. Reports that everything works are as useful as reports of a problem.
+Free Frames has been tested in depth on Windows 11 with an NVIDIA graphics card. Other systems have had little or no testing. If something breaks, looks wrong or runs slower, please [report a bug](https://github.com/Joker2377/free-frames/issues/new?template=bug_report.yml). The report is posted as a public issue on GitHub and requires a GitHub account.
 
-| Purpose | Form |
-| :--- | :--- |
-| Report a crash, a visual error or lower performance | [Report a bug](https://github.com/Joker2377/free-frames/issues/new?template=bug_report.yml) |
-| Submit a test result for your system | [Submit a test result](https://github.com/Joker2377/free-frames/issues/new?template=device_report.yml) |
-
-Each form is posted as a public issue on GitHub and requires a GitHub account.
-
-A bug report asks for:
+The form asks for:
 
 - what happened and how to make it happen again
 - whether it is gone after you choose the *All off* preset in `/freeframes` and restart the game
