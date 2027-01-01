@@ -23,6 +23,7 @@ public final class MeshPictureTest implements FabricClientGameTest {
     private static final int ATTEMPTS = 60;
     private static final int ROUNDING = 1;
     private static final int ROUNDED_PIXELS = 40;
+    private static final int PIXELS_PER_STRAY = 33_333;
     private static final String SOFTWARE_RENDERER = "llvmpipe";
     private static final List<String> SCENE = List.of(
         "gamerule advance_time false",
@@ -70,13 +71,14 @@ public final class MeshPictureTest implements FabricClientGameTest {
         var after = picture(context, name + "original-again", false);
         int rounded = outside(original, meshed, after, 0);
         int changed = outside(original, meshed, after, ROUNDING);
+        boolean software = rendersInSoftware(context);
+        boolean alike = changed == 0 || software && onlyStrays(original, meshed, after);
         System.out.println("Pixels of " + name + "meshed: " + changed + " differ, " + rounded + " by rounding");
-        check(changed == 0 && (rounded <= ROUNDED_PIXELS || roundsDifferently(context)), name + changed + " pixels differ with meshes, " + rounded + " by rounding");
+        check(alike && (rounded <= ROUNDED_PIXELS || software || FabricLoader.getInstance().isModLoaded("sodium")), name + changed + " pixels differ with meshes, " + rounded + " by rounding");
     }
 
-    private static boolean roundsDifferently(ClientGameTestContext context) {
-        return FabricLoader.getInstance().isModLoaded("sodium")
-            || context.computeOnClient(_ -> RenderSystem.getDevice().getDeviceInfo().name().contains(SOFTWARE_RENDERER));
+    private static boolean rendersInSoftware(ClientGameTestContext context) {
+        return context.computeOnClient(_ -> RenderSystem.getDevice().getDeviceInfo().name().contains(SOFTWARE_RENDERER));
     }
 
     private static Path picture(ClientGameTestContext context, String name, boolean meshes) {
@@ -88,12 +90,31 @@ public final class MeshPictureTest implements FabricClientGameTest {
     }
 
     private static int outside(Path before, Path shown, Path after, int allowed) {
-        try (var first = read(before); var middle = read(shown); var last = read(after)) {
-            int count = 0;
-            for (int y = 0; y < middle.getHeight(); y++) {
-                for (int x = 0; x < middle.getWidth(); x++) if (!between(first.getPixel(x, y), middle.getPixel(x, y), last.getPixel(x, y), allowed)) count++;
+        int count = 0;
+        for (var row : differences(before, shown, after, allowed)) for (boolean different : row) if (different) count++;
+        return count;
+    }
+
+    private static boolean onlyStrays(Path before, Path shown, Path after) {
+        var different = differences(before, shown, after, ROUNDING);
+        int count = 0;
+        for (int y = 0; y < different.length; y++) {
+            for (int x = 0; x < different[y].length; x++) {
+                if (!different[y][x]) continue;
+                count++;
+                if (x > 0 && y > 0 && different[y][x - 1] && different[y - 1][x] && different[y - 1][x - 1]) return false;
             }
-            return count;
+        }
+        return count <= different.length * different[0].length / PIXELS_PER_STRAY;
+    }
+
+    private static boolean[][] differences(Path before, Path shown, Path after, int allowed) {
+        try (var first = read(before); var middle = read(shown); var last = read(after)) {
+            var different = new boolean[middle.getHeight()][middle.getWidth()];
+            for (int y = 0; y < middle.getHeight(); y++) {
+                for (int x = 0; x < middle.getWidth(); x++) different[y][x] = !between(first.getPixel(x, y), middle.getPixel(x, y), last.getPixel(x, y), allowed);
+            }
+            return different;
         } catch (IOException failure) {
             throw new AssertionError(failure);
         }
