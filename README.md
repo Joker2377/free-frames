@@ -87,3 +87,5 @@ With JDK 25 and Python 3, run `python tools/build.py 26.2`. The jar ends up in `
 ## License
 
 [Apache License 2.0](LICENSE). You may use, change and share Free Frames, including in modpacks. When you share it, keep the license and the [NOTICE](NOTICE) that credits this project.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
