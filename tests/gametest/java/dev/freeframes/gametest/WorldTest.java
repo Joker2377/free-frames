@@ -54,6 +54,7 @@ public final class WorldTest implements FabricClientGameTest {
             watch(context, client -> client.player.isAlive() && client.gui.screen() == null, client ->
                 check(LoadingPages.idle() && !(client.gui.screen() instanceof LevelLoadingScreen && LoadingPages.unified()), "respawn not left to the game"));
 
+            world.getServer().runCommand("gamemode creative @a");
             world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 90 0");
             boolean[] faded = {false};
             watch(context, client -> client.level.dimension() == Level.NETHER && client.gui.screen() == null, _ -> faded[0] |= !LoadingPages.idle());
