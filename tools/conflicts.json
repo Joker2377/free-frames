@@ -101,6 +101,7 @@
  },
  "reviewed": [
   {"mods": ["drippyloadingscreen"], "features": ["LOADING_PAGES", "TRANSITIONS", "SIDEBAR"], "level": "high", "decision": "yield", "read": "bytecode", "reason": "自訂整個 LoadingOverlay，統一載入畫面會取消它的進度條並畫自己的", "places": ["LoadingOverlay.*"]},
+  {"mods": ["polycompose"], "features": ["MESHES"], "level": "high", "decision": "none", "read": "bytecode", "reason": "只提供 polycompose 名稱空間的 fragment 著色器；我們只改寫 freeframes 名稱空間的 vertex 著色器", "places": ["ShaderManager$Configs.getShader"]},
   {"mods": ["skyhanni"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "在 Model.renderToBuffer 依實體改變透明度，實體網格不呼叫它", "places": ["Model.renderToBuffer"]},
   {"mods": ["leawind_third_person"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "在每個方塊寫入時改變鏡頭實體的透明度", "places": ["ModelPart*"]},
   {"mods": ["vivecraft"], "features": ["MESHES"], "level": "medium", "decision": "yield", "read": "source", "reason": "依視角改變手的狀態與霧，實體網格略過這些位置", "places": ["ModelFeatureRenderer.*"]},
