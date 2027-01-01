@@ -1,0 +1,52 @@
+name: Device report
+description: Tell us how Free Frames runs on your computer, also when everything works
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: System, processor and graphics card
+      placeholder: Windows 11, Ryzen 5 5600, Radeon RX 6600, driver 26.12.1
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft and Free Frames version
+      placeholder: 26.2, 0.5.0
+    validations:
+      required: true
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Graphics API
+      description: The F3 screen shows it.
+      options: [Vulkan, OpenGL, I don't know]
+    validations:
+      required: true
+  - type: dropdown
+    id: picture
+    attributes:
+      label: Do players, armor, items and mobs look right?
+      options:
+        - Everything looks right
+        - Something looks wrong
+    validations:
+      required: true
+  - type: dropdown
+    id: feeling
+    attributes:
+      label: How does it run compared to the preset "All off"?
+      description: Type /freeframes, choose "All off" and restart the game to compare.
+      options:
+        - Smoother
+        - No difference
+        - Worse
+        - I did not compare
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: FPS numbers, heat or fan noise, screenshots, other mods.

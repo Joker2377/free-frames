@@ -70,9 +70,11 @@ Everything is on from the start. To change something, open the video settings of
 
 ## Bug reports
 
-Free Frames is under development and has not been widely tested across different mods and devices yet. If something breaks, looks wrong or runs slower, feel free to [open an issue](https://github.com/Joker2377/free-frames/issues/new/choose).
+Free Frames is in beta and has not been widely tested across different mods and devices yet. If something breaks, looks wrong or runs slower, feel free to [open an issue](https://github.com/Joker2377/free-frames/issues/new/choose).
 
-The form asks for these:
+It also helps to know where it works. If you have an AMD or Intel graphics card, a laptop, Linux or macOS, the *Device report* form takes a minute.
+
+The bug form asks for these:
 
 - what happened and how to make it happen again
 - whether it is gone after you choose the *All off* preset in `/freeframes` and restart the game
