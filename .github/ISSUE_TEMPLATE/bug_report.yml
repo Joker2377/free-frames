@@ -1,4 +1,4 @@
-name: Bug report
+name: Report a bug
 description: A crash, a visual glitch, lower FPS or a problem with another mod
 labels: [bug]
 body:

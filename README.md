@@ -36,12 +36,12 @@ Zipped **resource packs** get an index, so files are found without searching the
 
 | Installed mods | Average FPS | 1% low |
 | :--- | :---: | :---: |
-| None | 524 → **988** | 292 → **486** |
-| [Sodium](https://modrinth.com/mod/sodium) | 631 → **1042** | 356 → **518** |
-| Sodium, [Polydium](https://modrinth.com/mod/polydium) | 826 → **1447** | 436 → **638** |
-| Sodium, Polydium, [Ixeris](https://modrinth.com/mod/ixeris) | 1256 → **2527** | 595 → **972** |
+| None | 516 → **1000** | 300 → **493** |
+| [Sodium](https://modrinth.com/mod/sodium) | 623 → **1117** | 343 → **558** |
+| Sodium, [Polydium](https://modrinth.com/mod/polydium) | 900 → **1572** | 454 → **674** |
+| Sodium, Polydium, [Ixeris](https://modrinth.com/mod/ixeris) | 1227 → **2491** | 595 → **957** |
 
-Without → **with Free Frames**, median of three runs. 60 armored players around you while you turn with a 1000 Hz mouse. Minecraft 26.2 with Vulkan, 1920×1080, Ryzen 7 7700, RTX 4060 Ti.
+Without → **with Free Frames 0.5.0**, median of three runs. 60 armored players around you while you turn with a 1000 Hz mouse. Minecraft 26.2 with Vulkan, 1920×1080, Ryzen 7 7700, RTX 4060 Ti.
 
 ## Installing
 
@@ -68,13 +68,18 @@ Everything is on from the start. To change something, open the video settings of
 - When another mod changes the same part of the game, that part is left to it. The settings show which mod it is.
 - Speed has been measured on Windows with an NVIDIA card only.
 
-## Bug reports
+## Feedback
 
-Free Frames is in beta and has not been widely tested across different mods and devices yet. If something breaks, looks wrong or runs slower, feel free to [open an issue](https://github.com/Joker2377/free-frames/issues/new/choose).
+Free Frames is in beta and has not been widely tested across different mods and devices yet. Your feedback helps, also when everything works. Pick a form, fill it in and press *Create*. It is posted as a public issue on GitHub, so you need a free GitHub account.
 
-It also helps to know where it works. If you have an AMD or Intel graphics card, a laptop, Linux or macOS, the *Device report* form takes a minute.
+| | Form |
+| :--- | :--- |
+| Something breaks, looks wrong or runs slower | [Report a bug](https://github.com/Joker2377/free-frames/issues/new?template=bug_report.yml) |
+| It works, and you want to tell us about your computer | [Report your device](https://github.com/Joker2377/free-frames/issues/new?template=device_report.yml) |
 
-The bug form asks for these:
+Device reports are most useful from AMD and Intel graphics cards, laptops, Linux and macOS.
+
+For a bug, have these ready:
 
 - what happened and how to make it happen again
 - whether it is gone after you choose the *All off* preset in `/freeframes` and restart the game
